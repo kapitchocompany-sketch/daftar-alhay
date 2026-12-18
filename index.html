@@ -182,6 +182,45 @@
 
   .verline{text-align:center; font-size:11px; color:#9b978c; padding:10px 0 14px; font-weight:700}
 
+  /* ===== شهادة السكنى ===== */
+  .certlog{display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line)}
+  .certlog:last-child{border-bottom:0}
+  .certlog .cb{flex:1; min-width:0}
+  .certlog .c1{font-weight:700; font-size:14px; line-height:1.4; word-break:break-word}
+  .certlog .c2{font-size:12px; color:var(--muted)}
+  .missing{background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-ink); border-radius:var(--r-sm); padding:10px 12px; font-size:12.5px; margin-bottom:14px; line-height:1.6}
+  #printArea{display:none}
+  @media print{
+    @page{size:A4; margin:16mm 18mm}
+    body{background:#fff; padding:0; font-size:14pt}
+    body > *{display:none !important}
+    body > #printArea{display:block !important}
+  }
+  .cert{color:#000; font-size:14pt; line-height:2}
+  .cert .chead{display:flex; justify-content:space-between; align-items:flex-start; gap:20px; font-size:11.5pt; line-height:1.6}
+  .cert .chead .r{white-space:pre-line; font-weight:700}
+  .cert .chead .l{text-align:left}
+  .cert h1{text-align:center; font-size:22pt; margin:34px 0 26px; font-weight:800; letter-spacing:.02em}
+  .cert h1 span{border-bottom:2px solid #000; padding-bottom:4px}
+  .cert p{margin:0 0 6px; text-align:justify}
+  .cert .lines{margin:14px 0 18px; border:1px solid #000; border-radius:4px; padding:8px 16px}
+  .cert .lines div{display:flex; gap:10px; border-bottom:1px dotted #777; padding:4px 0}
+  .cert .lines div:last-child{border-bottom:0}
+  .cert .lines b{flex:0 0 190px}
+  .cert .sign{display:flex; justify-content:space-between; margin-top:36px; gap:20px}
+  .cert .sign .box{width:46%; text-align:center; min-height:130px}
+  .cert .sign .box .t{font-weight:700; margin-bottom:6px}
+
+  /* ===== القفل ===== */
+  .lock{position:fixed; inset:0; z-index:100; background:var(--accent); color:#fff; display:none; align-items:center; justify-content:center; padding:24px}
+  .lock.on{display:flex}
+  .lock .lk{width:100%; max-width:340px; text-align:center}
+  .lock h2{margin:0 0 4px; font-size:22px; font-weight:800}
+  .lock .ls{font-size:13px; color:rgba(255,255,255,.75); margin-bottom:22px}
+  .lock input{text-align:center; font-size:26px; letter-spacing:.4em; margin-bottom:12px; border:0}
+  .lock .btn-primary{background:#fff; color:var(--accent); border-color:#fff}
+  .lock .forgot{background:transparent; color:rgba(255,255,255,.8); border:0; margin-top:14px; font-size:13px; text-decoration:underline; min-height:40px}
+
 </style>
 </head>
 <body>
@@ -315,6 +354,34 @@
       <div class="hint" id="storageNote"></div>
     </div>
     <div class="card">
+      <div class="sechead">شهادة السكنى</div>
+      <div class="field">
+        <label for="setSigner">اسم الموقّع</label>
+        <input id="setSigner" type="text" placeholder="الاسم الكامل اللي غادي يوقع">
+      </div>
+      <div class="field">
+        <label for="setSignerTitle">الصفة</label>
+        <input id="setSignerTitle" type="text" placeholder="مثال: مقدم الحي">
+      </div>
+      <div class="field">
+        <label for="setCity">حرر بـ (المدينة)</label>
+        <input id="setCity" type="text" placeholder="مثال: الرباط">
+      </div>
+      <div class="field" style="margin-bottom:6px">
+        <label for="setCertHead">رأس الشهادة (اختياري)</label>
+        <textarea id="setCertHead" placeholder="السطور اللي كتبان فوق على اليمين، كل سطر بوحدو"></textarea>
+      </div>
+      <div class="hint">هاد المعلومات كتبان فكل شهادة. كتسجل بوحدها.</div>
+    </div>
+    <div class="card">
+      <div class="sechead">سجل الشهادات <span class="count" id="certCount"></span></div>
+      <div id="certLog"></div>
+    </div>
+    <div class="card">
+      <div class="sechead">قفل التطبيق</div>
+      <div id="pinBox"></div>
+    </div>
+    <div class="card">
       <div class="sechead">حذف</div>
       <button class="btn-danger" id="wipeBtn" data-act="wipe">حذف كل المعلومات</button>
     </div>
@@ -330,14 +397,26 @@
 
 <div class="sheet" id="sheet"><div class="sheet-inner" id="sheetInner"></div></div>
 <div class="toast" id="toast"></div>
+<div class="lock" id="lock">
+  <form class="lk" id="lockForm" autocomplete="off">
+    <h2>دفتر الحي</h2>
+    <div class="ls">دخل الرمز باش تحل التطبيق</div>
+    <input id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+    <button type="submit" class="btn-primary">فتح</button>
+    <button type="button" class="forgot" data-act="pin-forgot">نسيت الرمز</button>
+  </form>
+</div>
+<div id="printArea"></div>
 <script>
 /* ===== دفتر الحي — سكريبت ES5 بلا Promises ولا async ===== */
 (function () {
   "use strict";
 
-  var VERSION_TEXT = "الإصدار 2";
+  var VERSION_TEXT = "الإصدار 3";
   var REL_ORDER = { "رب الأسرة": 0, "الزوجة": 1, "ابن": 2, "ابنة": 3, "أخرى": 4 };
-  var state = { addresses: [], families: [], persons: [], settings: { hay: "" } };
+  var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "pin_hash", "pin_salt"];
+  var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
+  var Lock = { hiddenAt: 0, after: 60000 };
   var form = { personId: null, addressId: null, familyId: null, forceNewAddr: false, forceNewFamily: false, photo: "" };
   var editPhoto = "";
   var Store = { mode: "memory", key: "daftar_alhay_v5", lastError: "" };
@@ -444,7 +523,12 @@
       state.addresses = isArr(d.addresses) ? d.addresses : [];
       state.families = isArr(d.families) ? d.families : [];
       state.persons = isArr(d.persons) ? d.persons : [];
-      state.settings = { hay: (d.settings && d.settings.hay) ? d.settings.hay : "" };
+      state.certs = isArr(d.certs) ? d.certs : [];
+      state.settings = {};
+      for (var si = 0; si < SETTING_KEYS.length; si++) {
+        var sk = SETTING_KEYS[si];
+        state.settings[sk] = (d.settings && d.settings[sk]) ? String(d.settings[sk]) : "";
+      }
     } catch (e) {}
   }
 
@@ -455,6 +539,7 @@
         addresses: state.addresses,
         families: state.families,
         persons: state.persons,
+        certs: state.certs,
         settings: state.settings,
         saved_at: nowISO()
       }));
@@ -1154,6 +1239,8 @@
         '<button class="btn-line" data-act="close-sheet">إغلاق</button>' +
       "</div>" +
       '<div style="height:10px"></div>' +
+      '<button class="btn-line" data-act="cert-form" data-pid="' + pid + '">طباعة شهادة السكنى' + (certsOf(pid).length ? " (" + certsOf(pid).length + " قبل)" : "") + "</button>" +
+      '<div style="height:8px"></div>' +
       (fam ? '<button class="btn-line" data-act="sheet-back-family" data-fid="' + fam.id + '">رجوع للأسرة</button><div style="height:8px"></div>' : "") +
       '<button class="btn-danger" data-act="sheet-del-person" data-pid="' + pid + '">حذف هاد الشخص</button>'
     );
@@ -1314,7 +1401,9 @@
 
   function exportJSON() {
     if (!state.persons.length && !state.families.length) { toast("ما كاين ما نحفظو."); return; }
-    var backup = { app: "daftar-alhay", version: 5, exported_at: nowISO(), settings: state.settings, addresses: state.addresses, families: state.families, persons: state.persons };
+    var pubSettings = {}, sk;
+    for (sk in state.settings) if (state.settings.hasOwnProperty(sk) && sk.indexOf("pin_") !== 0) pubSettings[sk] = state.settings[sk];
+    var backup = { app: "daftar-alhay", version: 6, exported_at: nowISO(), settings: pubSettings, addresses: state.addresses, families: state.families, persons: state.persons, certs: state.certs };
     download("daftar-alhay-backup-" + stamp() + ".json", JSON.stringify(backup, null, 1), "application/json");
     toast("تصاوبت النسخة الاحتياطية فـ التنزيلات.");
   }
@@ -1349,9 +1438,21 @@
         for (j = 0; j < state.persons.length; j++) if (state.persons[j].id === p.id) { state.persons[j] = p; foundP = true; pUp++; }
         if (!foundP) { state.persons.push(p); pAdd++; }
       }
-      if (data.settings && data.settings.hay && !state.settings.hay) {
-        state.settings.hay = data.settings.hay;
-        if ($("setHay")) $("setHay").value = data.settings.hay;
+      if (isArr(data.certs)) {
+        for (i = 0; i < data.certs.length; i++) {
+          var c = data.certs[i];
+          if (!c || !c.id) continue;
+          var foundC = false;
+          for (j = 0; j < state.certs.length; j++) if (state.certs[j].id === c.id) { state.certs[j] = c; foundC = true; }
+          if (!foundC) state.certs.push(c);
+        }
+      }
+      if (data.settings) {
+        var ik = ["hay", "signer", "signer_title", "city", "cert_head"];
+        for (i = 0; i < ik.length; i++) {
+          if (data.settings[ik[i]] && !state.settings[ik[i]]) state.settings[ik[i]] = String(data.settings[ik[i]]);
+        }
+        fillSettings();
       }
       storeSave();
       render();
@@ -1365,16 +1466,274 @@
     if (!state.addresses.length && !state.persons.length) { toast("ما كاين حتى سجل."); return; }
     if (!confirm("واش متأكد؟ غادي يتحذف " + state.addresses.length + " دار، " + state.families.length + " أسرة و " + state.persons.length + " شخص نهائيا.")) return;
     if (!confirm("آخر تأكيد: حذف كل المعلومات؟ دير نسخة احتياطية قبل.")) return;
-    state.addresses = []; state.families = []; state.persons = [];
+    state.addresses = []; state.families = []; state.persons = []; state.certs = [];
     storeSave();
-    render();
+    render(); renderCertLog();
     toast("تحذفو كل المعلومات");
+  }
+
+  /* ---------- إعدادات الشهادة ---------- */
+  var SET_FIELDS = { setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head" };
+  function fillSettings() {
+    if ($("setHay")) $("setHay").value = state.settings.hay || "";
+    var k;
+    for (k in SET_FIELDS) if (SET_FIELDS.hasOwnProperty(k) && $(k)) $(k).value = state.settings[SET_FIELDS[k]] || "";
+  }
+
+  /* ---------- شهادة السكنى ---------- */
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+  function dmy(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : String(iso || "");
+  }
+  function todayDMY() { var d = new Date(); return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear(); }
+  function isFemale(p) {
+    if (p.rel === "الزوجة" || p.rel === "ابنة") return true;
+    var h = String(p.hala || "");
+    return h.length > 0 && h.charAt(h.length - 1) === "ة";
+  }
+  function certById(id) {
+    var i;
+    for (i = 0; i < state.certs.length; i++) if (state.certs[i].id === id) return state.certs[i];
+    return null;
+  }
+  function certsOf(pid) {
+    var out = [], i;
+    for (i = 0; i < state.certs.length; i++) if (state.certs[i].person_id === pid) out.push(state.certs[i]);
+    return out;
+  }
+  function nextCertNo() {
+    var y = (new Date()).getFullYear(), n = 0, i, m;
+    for (i = 0; i < state.certs.length; i++) {
+      m = /^(\d+)\/(\d{4})$/.exec(String(state.certs[i].no || ""));
+      if (m && parseInt(m[2], 10) === y) n = Math.max(n, parseInt(m[1], 10));
+    }
+    return (n + 1) + "/" + y;
+  }
+
+  function openCertForm(pid) {
+    var p = personById(pid);
+    if (!p) return;
+    var fam = familyById(p.family_id), a = fam ? addrById(fam.address_id) : null;
+    var miss = [];
+    if (!trim(p.cin)) miss.push("رقم البطاقة الوطنية");
+    if (!p.birth) miss.push("تاريخ الازدياد");
+    if (!trim(p.birth_place)) miss.push("مكان الازدياد");
+    var noSigner = !trim(state.settings.signer) || !trim(state.settings.city);
+    var fem = isFemale(p);
+    openSheet(
+      "<h3>شهادة السكنى</h3>" +
+      '<div class="sub">' + esc(pFull(p)) + (a ? " · " + esc(addrLine(a)) : "") + "</div>" +
+      (miss.length ? '<div class="missing">ناقص: ' + esc(miss.join("، ")) + '. تقدر تطبع، ولكن الخانة غادي تبقى خاوية. <button type="button" class="btn-small" data-act="sheet-edit-person" data-pid="' + pid + '" style="margin-top:8px">كمّل المعلومات</button></div>' : "") +
+      (noSigner ? '<div class="missing">اسم الموقّع ولا المدينة ما مسجلينش. دخلهم فـ «البيانات ← شهادة السكنى».</div>' : "") +
+      '<div class="row"><div class="field"><label for="cTitle">اللقب</label><select id="cTitle">' +
+        '<option' + (fem ? "" : " selected") + '>السيد</option><option' + (fem ? " selected" : "") + ">السيدة</option></select></div>" +
+      '<div class="field"><label for="cSince">ساكن من (اختياري)</label><input id="cSince" type="text" placeholder="مثال: 2015"></div></div>' +
+      '<div class="field"><label for="cPurpose">الغرض من الشهادة</label><input id="cPurpose" type="text" placeholder="مثال: ملف البطاقة الوطنية" list="cPurposes">' +
+        '<datalist id="cPurposes"><option value="ملف البطاقة الوطنية"><option value="ملف جواز السفر"><option value="ملف إداري"><option value="التسجيل المدرسي"><option value="ملف بنكي"></datalist></div>' +
+      '<div class="hint" style="margin:-4px 2px 14px">رقم الشهادة: ' + ltr(nextCertNo()) + " · التاريخ: " + ltr(todayDMY()) + "</div>" +
+      '<div class="sheet-actions"><button class="btn-primary" data-act="cert-print" data-pid="' + pid + '">طباعة</button>' +
+      '<button class="btn-line" data-act="cert-back" data-pid="' + pid + '">رجوع</button></div>'
+    );
+  }
+
+  function issueCert(pid) {
+    var p = personById(pid);
+    if (!p) return;
+    var fam = familyById(p.family_id), a = fam ? addrById(fam.address_id) : null;
+    var c = {
+      id: uid(),
+      no: nextCertNo(),
+      person_id: pid,
+      issued_at: nowISO(),
+      date: todayDMY(),
+      title: $("cTitle") ? $("cTitle").value : "السيد",
+      purpose: $("cPurpose") ? trim($("cPurpose").value) : "",
+      since: $("cSince") ? trim($("cSince").value) : "",
+      name: pFull(p),
+      cin: trim(p.cin),
+      birth: dmy(p.birth),
+      birth_place: trim(p.birth_place),
+      mihna: trim(p.mihna),
+      address: a ? addrLine(a) : "",
+      signer: trim(state.settings.signer),
+      signer_title: trim(state.settings.signer_title),
+      city: trim(state.settings.city),
+      head: state.settings.cert_head || ""
+    };
+    state.certs.push(c);
+    storeSave();
+    openPerson(pid);
+    printCert(c);
+  }
+
+  function printCert(c) {
+    if (!c) return;
+    var box = $("printArea");
+    if (!box) return;
+    var fem = c.title === "السيدة";
+    var line = function (k, v) { return "<div><b>" + k + "</b><span>" + (v ? esc(v) : "&nbsp;") + "</span></div>"; };
+    var ltrLine = function (k, v) { return "<div><b>" + k + "</b><span>" + (v ? ltr(v) : "&nbsp;") + "</span></div>"; };
+    box.innerHTML =
+      '<div class="cert">' +
+        '<div class="chead"><div class="r">' + esc(c.head) + '</div><div class="l">رقم: ' + ltr(c.no) + "</div></div>" +
+        "<h1><span>شهادة السكنى</span></h1>" +
+        "<p>" + (c.signer ? "يشهد الموقّع أسفله " + esc(c.signer) + (c.signer_title ? "، " + esc(c.signer_title) + "،" : "") : "يُشهد") +
+          " أن " + esc(c.title) + ":</p>" +
+        '<div class="lines">' +
+          line("الاسم الكامل", c.name) +
+          ltrLine("رقم البطاقة الوطنية", c.cin) +
+          ltrLine("تاريخ الازدياد", c.birth) +
+          line("مكان الازدياد", c.birth_place) +
+          (c.mihna ? line("المهنة", c.mihna) : "") +
+        "</div>" +
+        "<p>" + (fem ? "تقطن" : "يقطن") + " فعلياً بالعنوان: <b>" + esc(c.address || "........................................") + "</b>" +
+          (c.since ? "، وذلك منذ " + esc(c.since) : "") + ".</p>" +
+        "<p>وقد سُلّمت هذه الشهادة " + (fem ? "للمعنية" : "للمعني") + " بالأمر بطلب " + (fem ? "منها" : "منه") +
+          (c.purpose ? " قصد: " + esc(c.purpose) : " للإدلاء بها عند الحاجة") + ".</p>" +
+        '<p style="text-align:left; margin-top:18px">حرر بـ ' + esc(c.city || "............") + " في " + ltr(c.date) + "</p>" +
+        '<div class="sign">' +
+          '<div class="box"><div class="t">توقيع ' + (fem ? "المعنية" : "المعني") + " بالأمر</div></div>" +
+          '<div class="box"><div class="t">' + esc(c.signer_title || "الإمضاء") + "</div>" + (c.signer ? esc(c.signer) : "") + "</div>" +
+        "</div>" +
+      "</div>";
+    setTimeout(function () {
+      try { window.print(); } catch (e) { toast("ما قدرناش نطبعو. حل التطبيق بـ Chrome وعاود."); }
+    }, 60);
+  }
+
+  function renderCertLog() {
+    var box = $("certLog");
+    if (!box) return;
+    if ($("certCount")) $("certCount").innerHTML = state.certs.length ? String(state.certs.length) : "";
+    if (!state.certs.length) { box.innerHTML = '<div class="hint" style="margin-top:0">مازال ما تطبعات حتى شهادة. حل شي شخص ودوس على «طباعة شهادة السكنى».</div>'; return; }
+    var list = state.certs.slice(0).reverse(), html = "", i, c;
+    for (i = 0; i < list.length && i < 30; i++) {
+      c = list[i];
+      html += '<div class="certlog"><div class="cb"><div class="c1">' + esc(c.name) + "</div>" +
+        '<div class="c2">رقم ' + ltr(c.no) + " · " + ltr(c.date) + (c.purpose ? " · " + esc(c.purpose) : "") + "</div></div>" +
+        '<button type="button" class="btn-small" data-act="cert-reprint" data-id="' + c.id + '">عاود اطبع</button></div>';
+    }
+    if (list.length > 30) html += '<div class="hint">كاينين ' + (list.length - 30) + " شهادات قدام. كاملين كاينين فالنسخة الاحتياطية.</div>";
+    box.innerHTML = html;
+  }
+
+  /* ---------- القفل بالرمز ---------- */
+  function sha256(str) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var s = unescape(encodeURIComponent(str)), bytes = [], i, j;
+    for (i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (i = 7; i >= 0; i--) bytes.push(i >= 4 ? 0 : (bitLen >>> (i * 8)) & 0xff);
+    var W = [], a, b, c, d, e, f, g, h, t1, t2;
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (i = 0; i < bytes.length; i += 64) {
+      for (j = 0; j < 16; j++) W[j] = (bytes[i + j * 4] << 24) | (bytes[i + j * 4 + 1] << 16) | (bytes[i + j * 4 + 2] << 8) | bytes[i + j * 4 + 3];
+      for (j = 16; j < 64; j++) {
+        var s0 = rr(W[j - 15], 7) ^ rr(W[j - 15], 18) ^ (W[j - 15] >>> 3);
+        var s1 = rr(W[j - 2], 17) ^ rr(W[j - 2], 19) ^ (W[j - 2] >>> 10);
+        W[j] = (W[j - 16] + s0 + W[j - 7] + s1) | 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (j = 0; j < 64; j++) {
+        t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + W[j]) | 0;
+        t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = "";
+    for (i = 0; i < 8; i++) out += ("00000000" + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+  function pinHash(pin, salt) { return sha256(salt + ":" + pin); }
+  function pinOk(pin) { return !!state.settings.pin_hash && pinHash(pin, state.settings.pin_salt || "") === state.settings.pin_hash; }
+
+  function renderPinBox() {
+    var box = $("pinBox");
+    if (!box) return;
+    if (state.settings.pin_hash) {
+      box.innerHTML = '<div class="hint" style="margin:0 2px 12px">القفل خدام. التطبيق كيتسد بوحدو إلا خرجتي منو أكثر من دقيقة.</div>' +
+        '<button type="button" class="btn-line" data-act="pin-lock" style="margin-bottom:10px">سد دابا</button>' +
+        '<button type="button" class="btn-line" data-act="pin-remove">حيد القفل</button>';
+    } else {
+      box.innerHTML = '<div class="row"><div class="field"><label for="pinNew">رمز جديد (4 حتى 8 أرقام)</label>' +
+        '<input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></div>' +
+        '<div class="field"><label for="pinNew2">عاود الرمز</label>' +
+        '<input id="pinNew2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></div></div>' +
+        '<button type="button" class="btn-primary" data-act="pin-set">فعّل القفل</button>' +
+        '<div class="hint">القفل كيمنع اللي شد التليفون يشوف المعلومات. حفظ الرمز مزيان: إلا نسيتيه، الحل الوحيد هو حذف كل شي ورجوع النسخة الاحتياطية.</div>';
+    }
+  }
+
+  function pinSet() {
+    var a = trim($("pinNew") ? $("pinNew").value : ""), b = trim($("pinNew2") ? $("pinNew2").value : "");
+    if (!/^\d{4,8}$/.test(a)) { flagField("pinNew", "الرمز خاصو يكون من 4 حتى 8 أرقام."); return; }
+    if (a !== b) { flagField("pinNew2", "الرمزين ماشي بحال بحال."); return; }
+    state.settings.pin_salt = uid();
+    state.settings.pin_hash = pinHash(a, state.settings.pin_salt);
+    storeSave();
+    renderPinBox();
+    toast("تفعّل القفل");
+  }
+
+  function pinRemove() {
+    var cur = window.prompt("دخل الرمز الحالي باش تحيد القفل:");
+    if (cur === null) return;
+    if (!pinOk(trim(cur))) { toast("الرمز غالط."); return; }
+    state.settings.pin_hash = ""; state.settings.pin_salt = "";
+    storeSave();
+    renderPinBox();
+    toast("تحيد القفل");
+  }
+
+  function showLock() {
+    var l = $("lock");
+    if (!l) return;
+    closeSheet();
+    l.className = "lock on";
+    if ($("lockPin")) { $("lockPin").value = ""; try { $("lockPin").focus(); } catch (e) {} }
+  }
+  function lockNow() { if (state.settings.pin_hash) showLock(); }
+  function isLocked() { var l = $("lock"); return !!l && classHas(l, "on"); }
+
+  function tryUnlock() {
+    var v = trim($("lockPin") ? $("lockPin").value : "");
+    if (pinOk(v)) {
+      $("lock").className = "lock";
+      $("lockPin").value = "";
+      return;
+    }
+    $("lockPin").value = "";
+    toast("الرمز غالط.");
+  }
+
+  function pinForgot() {
+    if (!confirm("بلا الرمز ما يمكنش نحلو المعلومات. الحل الوحيد: نحذفو كل شي، ومن بعد ترجع النسخة الاحتياطية من «البيانات ← استيراد». نكملو؟")) return;
+    if (!confirm("آخر تأكيد: حذف كل المعلومات اللي فهاد التليفون؟")) return;
+    state.addresses = []; state.families = []; state.persons = []; state.certs = [];
+    state.settings.pin_hash = ""; state.settings.pin_salt = "";
+    storeSave();
+    $("lock").className = "lock";
+    render(); renderCertLog(); renderPinBox();
+    toast("تحذف كل شي. رجع النسخة الاحتياطية من «البيانات».");
+  }
+
+  function onVisibility() {
+    if (!state.settings.pin_hash) return;
+    if (document.hidden) { Lock.hiddenAt = (new Date()).getTime(); return; }
+    if (Lock.hiddenAt && (new Date()).getTime() - Lock.hiddenAt > Lock.after) showLock();
+    Lock.hiddenAt = 0;
   }
 
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
-    else { render(); showView(view); }
+    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); } showView(view); }
   }
 
   function doAct(act, el) {
@@ -1412,6 +1771,14 @@
     if (act === "export-json") { exportJSON(); return; }
     if (act === "wipe") { wipeAll(); return; }
     if (act === "warn-backup") { showView("data"); exportJSON(); return; }
+    if (act === "cert-form") { openCertForm(pid); return; }
+    if (act === "cert-print") { issueCert(pid); return; }
+    if (act === "cert-reprint") { printCert(certById(id)); return; }
+    if (act === "cert-back") { openPerson(pid); return; }
+    if (act === "pin-set") { pinSet(); return; }
+    if (act === "pin-remove") { pinRemove(); return; }
+    if (act === "pin-lock") { lockNow(); return; }
+    if (act === "pin-forgot") { pinForgot(); return; }
   }
 
   function saveFamilyEdit(fid) {
@@ -1485,6 +1852,12 @@
         state.settings.hay = trim(t.value);
         storeSave();
         toast("تسجل اسم الحي");
+        return;
+      }
+      if (SET_FIELDS[t.id]) {
+        state.settings[SET_FIELDS[t.id]] = t.tagName.toLowerCase() === "textarea" ? String(t.value).replace(/\s+$/, "") : trim(t.value);
+        storeSave();
+        toast("تسجلت معلومات الشهادة");
       }
     } catch (e) { showFatal(e && e.message); }
   }
@@ -1494,6 +1867,11 @@
       if (ev.target && ev.target.id === "personForm") {
         ev.preventDefault();
         savePerson();
+        return;
+      }
+      if (ev.target && ev.target.id === "lockForm") {
+        ev.preventDefault();
+        tryUnlock();
       }
     } catch (e) { showFatal(e && e.message); }
   }
@@ -1507,7 +1885,8 @@
       Store.lastError = (e && e.message) || "init";
     }
     try {
-      if ($("setHay")) $("setHay").value = state.settings.hay || "";
+      if (state.settings.pin_hash) showLock();
+      fillSettings();
       updateStorageUI();
       render();
       if ($("verLine")) {
@@ -1522,6 +1901,7 @@
     document.addEventListener("change", onChange, false);
     document.addEventListener("submit", onSubmit, false);
     window.onerror = function (msg) { showFatal(msg); };
+    document.addEventListener("visibilitychange", onVisibility, false);
   } catch (e) { showFatal("ما قدرناش نربطو الأزرار: " + (e && e.message)); }
 
   boot();
