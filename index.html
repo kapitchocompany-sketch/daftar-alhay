@@ -608,11 +608,11 @@
       </div>
       <div class="field" style="margin-bottom:6px">
         <label for="setPref">العمالة أو الإقليم</label>
-        <input id="setPref" type="text" placeholder="مثال: عمالة سلا">
+        <input id="setPref" type="text" placeholder="عمالة أكادير إداوتنان">
       </div>
       <div class="field" style="margin-bottom:6px">
         <label for="setPrefFr">العمالة بالفرنسية</label>
-        <input id="setPrefFr" type="text" dir="ltr" placeholder="Préfecture de Salé" autocorrect="off" spellcheck="false" list="prefsFr">
+        <input id="setPrefFr" type="text" dir="ltr" placeholder="Préfecture d'Agadir Ida-Outanane" autocorrect="off" spellcheck="false" list="prefsFr">
         <datalist id="prefsFr"><option value="Préfecture de Rabat"><option value="Préfecture de Salé"><option value="Préfecture de Skhirate-Témara"><option value="Province de Kénitra"><option value="Préfecture de Casablanca"><option value="Préfecture de Mohammedia"><option value="Préfecture de Fès"><option value="Préfecture de Meknès"><option value="Préfecture de Marrakech"><option value="Préfecture d'Agadir Ida-Outanane"><option value="Préfecture de Tanger-Assilah"><option value="Préfecture de Tétouan"><option value="Préfecture d'Oujda-Angad"><option value="Province de Nador"><option value="Province de Béni Mellal"><option value="Province de Khémisset"><option value="Province d'El Jadida"><option value="Province de Safi"></datalist>
       </div>
       <div class="hint" id="storageNote"></div>
@@ -1552,11 +1552,12 @@
     if (cf) return kvBi(T("الجماعة"), c, cf);
     return '<div class="kv"><span class="k">' + T("الجماعة") + '</span><span class="v">' + esc(c) + ' <button type="button" class="linkbtn" data-act="goto-city" data-id="setCommuneFr">+ ' + T("زيد الجماعة بالفرنسية") + "</button></span></div>";
   }
+  function prefAr() { return trim(state.settings.pref) || "عمالة أكادير إداوتنان"; }
+  function prefFr() { var c = trim(state.settings.pref_fr); if (c) return c; return trim(state.settings.pref) ? "" : "Préfecture d'Agadir Ida-Outanane"; }
   function prefRow() {
-    var c = trim(state.settings.pref), cf = trim(state.settings.pref_fr);
-    if (c && cf) return kvBi(T("العمالة"), c, cf);
-    var link = '<button type="button" class="linkbtn" data-act="goto-city" data-id="' + (c ? "setPrefFr" : "setPref") + '">+ ' + T(c ? "زيد العمالة بالفرنسية" : "زيد العمالة") + "</button>";
-    return '<div class="kv"><span class="k">' + T("العمالة") + '</span><span class="v">' + (c ? esc(c) + " " : "") + (cf ? ltr(cf) + " " : "") + link + "</span></div>";
+    var c = prefAr(), cf = prefFr();
+    if (cf) return kvBi(T("العمالة"), c, cf);
+    return '<div class="kv"><span class="k">' + T("العمالة") + '</span><span class="v">' + esc(c) + ' <button type="button" class="linkbtn" data-act="goto-city" data-id="setPrefFr">+ ' + T("زيد العمالة بالفرنسية") + "</button></span></div>";
   }
   function cityRow() {
     var c = trim(state.settings.city), cf = trim(state.settings.city_fr);
@@ -2552,7 +2553,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], trim(state.settings.pref), trim(state.settings.pref_fr), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.work || "", p.work_fr || "", studyAr(p), studyFr(p), p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.since || "", p.since ? stayFrText(p) : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], prefAr(), prefFr(), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.work || "", p.work_fr || "", studyAr(p), studyFr(p), p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.since || "", p.since ? stayFrText(p) : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -2728,6 +2729,8 @@
     for (k in SET_FIELDS) if (SET_FIELDS.hasOwnProperty(k) && $(k)) $(k).value = state.settings[SET_FIELDS[k]] || "";
     if ($("setRegion")) $("setRegion").value = regionKey();
     if ($("setCommune")) $("setCommune").value = communeAr();
+    if ($("setPref")) $("setPref").value = prefAr();
+    if ($("setPrefFr")) $("setPrefFr").value = prefFr();
     if ($("setCommuneFr")) $("setCommuneFr").value = communeFr();
     renderLogo();
     renderHeadPrev();
