@@ -163,6 +163,8 @@
   .person .pbody{flex:1; min-width:0}
   .callbtn{flex:none; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); border:1px solid var(--line); text-decoration:none; -webkit-tap-highlight-color:transparent}
   .callbtn:active{transform:scale(.94)}
+  .latname{font-size:13px; font-weight:700; color:var(--muted); letter-spacing:.3px; margin:-4px 0 4px; text-align:right}
+  html[dir=ltr] .latname{text-align:left}
   .callbtn svg{width:18px; height:18px; fill:currentColor}
   .prow.hascall{display:flex; gap:10px; align-items:center}
   .prow.hascall .pbody{flex:1; min-width:0}
@@ -414,6 +416,17 @@
           <input id="pLast" type="text" placeholder="أزناك">
         </div>
       </div>
+      <div class="row">
+        <div class="field">
+          <label for="pFirstFr">الاسم الشخصي بالفرنسية</label>
+          <input id="pFirstFr" type="text" dir="ltr" placeholder="Mohamed" autocapitalize="words" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="pLastFr">الاسم العائلي بالفرنسية</label>
+          <input id="pLastFr" type="text" dir="ltr" placeholder="AZNAG" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase">
+        </div>
+      </div>
+      <div class="hint" style="margin:-6px 2px 12px">بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.</div>
       <div class="field">
         <label for="pRel">العلاقة برب الأسرة</label>
         <select id="pRel">
@@ -1074,6 +1087,16 @@
 "رقم بطاقة غالط": "CIN au format invalide"
 };
   (function () { var k; for (k in FR8) if (FR8.hasOwnProperty(k)) FR2[k] = FR8[k]; })();
+  var FR9 = {
+    "الاسم الشخصي بالفرنسية": "Prénom (lettres latines)",
+    "الاسم العائلي بالفرنسية": "Nom (lettres latines)",
+    "بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.": "Comme sur la CIN. Facultatif ; sert à remplir le certificat en français.",
+    "الاسم بالفرنسية": "Nom en lettres latines",
+    "الاسم الشخصي (فرنسي)": "Prénom (latin)",
+    "الاسم العائلي (فرنسي)": "Nom (latin)",
+    "بلا اسم بالفرنسية": "Sans nom en lettres latines"
+  };
+  (function () { var k; for (k in FR9) if (FR9.hasOwnProperty(k)) FR2[k] = FR9[k]; })();
   (function () { var k; for (k in FR7) if (FR7.hasOwnProperty(k)) FR2[k] = FR7[k]; })();
   (function () { var k; for (k in FR6) if (FR6.hasOwnProperty(k) && !FR2.hasOwnProperty(k)) FR2[k] = FR6[k]; })();
   (function () { var k; for (k in FR5) if (FR5.hasOwnProperty(k)) FR2[k] = FR5[k]; })();
@@ -1209,6 +1232,28 @@
     Store.mode = "memory";
   }
 
+  /* الأرقام المعتمدة: 0-9 (ماشي ٠-٩) */
+  var AR_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+  function latinDigits(v) {
+    if (typeof v !== "string" || !AR_DIGITS.test(v)) { AR_DIGITS.lastIndex = 0; return v; }
+    AR_DIGITS.lastIndex = 0;
+    return v.replace(AR_DIGITS, function (c) { var n = c.charCodeAt(0); return String(n >= 0x6F0 ? n - 0x6F0 : n - 0x660); });
+  }
+  function latinizeObj(o) {
+    var k, changed = false, v;
+    for (k in o) if (o.hasOwnProperty(k)) {
+      v = o[k];
+      if (typeof v === "string") { var nv = latinDigits(v); if (nv !== v) { o[k] = nv; changed = true; } }
+      else if (v && typeof v === "object") { if (latinizeObj(v)) changed = true; }
+    }
+    return changed;
+  }
+  function latinizeState() {
+    var c = false;
+    c = latinizeObj(state.addresses) || c; c = latinizeObj(state.families) || c;
+    c = latinizeObj(state.persons) || c; c = latinizeObj(state.certs) || c; c = latinizeObj(state.settings) || c;
+    return c;
+  }
   function storeLoad() {
     if (Store.mode !== "local") return;
     var keys = ["daftar_alhay_v5", "daftar_alhay_v4", "daftar_alhay_v3", "daftar_alhay_v2", "daftar_alhay_v1"];
@@ -1228,6 +1273,7 @@
         var sk = SETTING_KEYS[si];
         state.settings[sk] = (d.settings && d.settings[sk]) ? String(d.settings[sk]) : "";
       }
+      latinizeState();
     } catch (e) {}
   }
 
@@ -1324,6 +1370,10 @@
     if (a.apt) bits.push(T("شقة ") + a.apt);
     return bits.join(" · ");
   }
+  function pFullFr(p) {
+    if (!p) return "";
+    return trim(String(p.last_fr || "").toUpperCase() + " " + trim(p.first_fr));
+  }
   function pFull(p) {
     if (!p) return T("بلا اسم");
     var s = trim(p.first) + " " + trim(p.last);
@@ -1373,7 +1423,7 @@
   }
 
   function matchPerson(p, q) {
-    var s = [p.first, p.last, p.name, p.cin, p.tel, p.mihna, p.rel, p.birth_place, p.notas].join(" ");
+    var s = [p.first, p.last, p.name, p.first_fr, p.last_fr, p.cin, p.tel, p.mihna, p.rel, p.birth_place, p.notas].join(" ");
     return has(s.toLowerCase(), q);
   }
   function matchFamily(f, q) {
@@ -1696,7 +1746,7 @@
   }
 
   function resetPersonFields() {
-    var ids = ["pFirst", "pLast", "pCin", "pBirth", "pBirthPlace", "pMihna", "pTel", "pNotas"], i;
+    var ids = ["pFirst", "pLast", "pFirstFr", "pLastFr", "pCin", "pBirth", "pBirthPlace", "pMihna", "pTel", "pNotas"], i;
     for (i = 0; i < ids.length; i++) if ($(ids[i])) $(ids[i]).value = "";
     if ($("pHala")) $("pHala").value = "";
     if ($("pRel")) $("pRel").value = "";
@@ -1720,6 +1770,8 @@
     resetPersonFields();
     if ($("pFirst")) $("pFirst").value = p.first || p.name || "";
     if ($("pLast")) $("pLast").value = p.last || "";
+    if ($("pFirstFr")) $("pFirstFr").value = p.first_fr || "";
+    if ($("pLastFr")) $("pLastFr").value = p.last_fr || "";
     if ($("pRel")) $("pRel").value = p.rel || "";
     if ($("pCin")) $("pCin").value = p.cin || "";
     updateCinHint();
@@ -1809,6 +1861,8 @@
       family_id: fam.id,
       first: first,
       last: last,
+      first_fr: $("pFirstFr") ? trim($("pFirstFr").value).replace(/\s+/g, " ") : "",
+      last_fr: $("pLastFr") ? trim($("pLastFr").value).replace(/\s+/g, " ").toUpperCase() : "",
       rel: rel,
       cin: cinVal,
       birth: $("pBirth") ? $("pBirth").value : "",
@@ -1931,6 +1985,7 @@
         var p = ps[i];
         var meta = [p.mihna, p.hala];
         var parts = [];
+        if (pFullFr(p)) parts.push(ltr(pFullFr(p)));
         if (p.mihna) parts.push(esc(p.mihna));
         if (p.hala) parts.push(esc(T(p.hala)));
         if (p.tel) parts.push(ltr(p.tel));
@@ -2010,6 +2065,7 @@
     };
     openSheet(
       "<h3>" + esc(pFull(p)) + "</h3>" +
+      (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kv(T("مكان الازدياد"), p.birth_place) +
       kv(T("المهنة"), p.mihna) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
@@ -2121,7 +2177,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("المهنة"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("المهنة"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2134,7 +2190,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, famTitle(f), f.wife, kidNames(f), p.first, p.last, p.rel, p.cin, p.birth, p.birth_place, p.mihna, p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.mihna, p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -2283,6 +2339,7 @@
         }
         fillSettings();
       }
+      latinizeState();
       storeSave();
       render();
       toast(T("تزادو ") + pAdd + T(" أشخاص، ") + fAdd + T(" أسر و ") + aAdd + T(" دور"));
@@ -3085,6 +3142,7 @@
     var kv = function (k, v, latin) { return v ? '<div class="kv"><span class="k">' + k + '</span><span class="v">' + (latin ? ltr(v) : esc(v)) + "</span></div>" : ""; };
     openSheet(
       "<h3>" + esc(pFull(p)) + "</h3>" +
+      (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + "</div>" +
       '<div class="missing"><b>' + esc(statusText(p)) + "</b>" + (p.status_note ? "<br>" + esc(p.status_note) : "") + "</div>" +
       kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kv(T("مكان الازدياد"), p.birth_place) + kv(T("الهاتف"), p.tel, true) +
@@ -3305,6 +3363,15 @@
     try {
       var t = ev.target;
       if (!t) return;
+      if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.type !== "file" && typeof t.value === "string") {
+        var lv = latinDigits(t.value);
+        if (lv !== t.value) {
+          var cpos = null;
+          try { cpos = t.selectionStart; } catch (e0) {}
+          t.value = lv;
+          try { if (cpos !== null) t.setSelectionRange(cpos, cpos); } catch (e1) {}
+        }
+      }
       if (t.id === "q") { render(); return; }
       if (t.id === "pCin") { updateCinHint(); return; }
       if (t.id === "setCertHead" || t.id === "setCertHeadLeft") {
