@@ -1121,6 +1121,7 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "تاريخ الازدياد (فرنسي)": "Date de naissance (français)",
     "اللقب (فرنسي)": "Civilité (français)",
     "العلاقة (فرنسي)": "Lien (français)",
     "الحالة العائلية (فرنسي)": "Situation familiale (français)",
@@ -1412,6 +1413,22 @@
   function isFemTitle(p) { return p.title === "السيدة" ? true : p.title === "السيد" ? false : isFemale(p); }
   function titleAr(p) { return isFemTitle(p) ? "السيدة" : "السيد"; }
   function titleFr(p) { return isFemTitle(p) ? "Madame" : "Monsieur"; }
+  var MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "ماي", "يونيو", "يوليوز", "غشت", "شتنبر", "أكتوبر", "نونبر", "دجنبر"];
+  var MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  function isoParts(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    if (!m) return null;
+    var mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    return (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? { y: m[1], m: mo, d: d } : null;
+  }
+  function dateLongAr(iso) { var x = isoParts(iso); return x ? x.d + " " + MONTHS_AR[x.m - 1] + " " + x.y : String(iso || ""); }
+  function dateLongFr(iso) { var x = isoParts(iso); return x ? (x.d === 1 ? "1er" : String(x.d)) + " " + MONTHS_FR[x.m - 1] + " " + x.y : ""; }
+  function birthRow(p) {
+    if (!p.birth) return "";
+    var fr = dateLongFr(p.birth);
+    return '<div class="kv"><span class="k">' + T("تاريخ الازدياد") + '</span><span class="v">' + esc(dateLongAr(p.birth)) +
+      (fr ? ' <span style="color:var(--muted)">·</span> ' + ltr(fr) : "") + ' <span style="color:var(--muted); font-weight:400">(' + ltr(dmy(p.birth)) + ")</span></span></div>";
+  }
   function relFr(r) { return REL_FR.hasOwnProperty(r) ? REL_FR[r] : ""; }
   function halaFr(h) { return HALA_FR.hasOwnProperty(h) ? HALA_FR[h] : ""; }
   function kvBi(k, ar, fr) {
@@ -2121,7 +2138,7 @@
       "<h3>" + esc(pFull(p)) + "</h3>" +
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
-      kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
+      kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
       kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrFrRow(a, pid) + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
@@ -2240,7 +2257,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2253,7 +2270,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3225,7 +3242,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + "</div>" +
       '<div class="missing"><b>' + esc(statusText(p)) + "</b>" + (p.status_note ? "<br>" + esc(p.status_note) : "") + "</div>" +
-      kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) + kv(T("الهاتف"), p.tel, true) +
+      kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) + kv(T("الهاتف"), p.tel, true) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="status-restore" data-pid="' + p.id + '">' + T("رجع للحي") + "</button>" +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
