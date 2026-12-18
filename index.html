@@ -335,6 +335,12 @@
   .brand-chips{display:flex; gap:6px}
   @media print{ html[data-theme=dark]{color-scheme:light} html[data-theme=dark] body{background:#fff} }
 
+  .cinhint{font-size:12px; margin:6px 2px 0; min-height:0; line-height:1.5}
+  .cinhint:empty{display:none}
+  .cinhint.ok{color:var(--accent-ink)}
+  .cinhint.bad{color:var(--warn-ink); background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:8px; padding:6px 10px}
+  input.cinbad{border-color:var(--warn-line)}
+
   /* ===== القفل ===== */
   .lock{position:fixed; inset:0; z-index:100; background:var(--accent); color:#fff; display:none; align-items:center; justify-content:center; padding:24px}
   .lock.on{display:flex}
@@ -415,7 +421,8 @@
       </div>
       <div class="field">
         <label for="pCin">رقم البطاقة الوطنية</label>
-        <input id="pCin" type="text" placeholder="AB123456">
+        <input id="pCin" type="text" placeholder="AB123456" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase">
+        <div class="cinhint" id="cinHint"></div>
       </div>
       <div class="row">
         <div class="field">
@@ -1048,6 +1055,19 @@
 "الوضع الليلي": "Mode sombre",
 "الوضع الفاتح": "Mode clair"
 };
+  var FR8 = {
+"الصيغة صحيحة": "Format correct",
+"الحروف خاصهم يكونو بالحروف اللاتينية (A-Z)، ماشي بالعربية.": "Les lettres doivent être latines (A-Z), pas arabes.",
+"الرقم خاصو يبدا بحرف ولا جوج (مثلا AB123456).": "Le numéro doit commencer par une ou deux lettres (ex. AB123456).",
+"كاينين بزاف ديال الحروف فاللول: خاصهم يكونو حرف ولا جوج.": "Trop de lettres au début : une ou deux seulement.",
+"من بعد الحروف خاص غير الأرقام.": "Après les lettres, uniquement des chiffres.",
+"الأرقام قلال بزاف (خاص 3 حتى 6 أرقام).": "Trop peu de chiffres (3 à 6 attendus).",
+"الأرقام كثار بزاف (خاص 3 حتى 6 أرقام).": "Trop de chiffres (3 à 6 attendus).",
+"رقم البطاقة ماشي بالصيغة المعروفة: ": "Le N° CIN n'a pas le format habituel : ",
+" واش نسجلوه هكا؟": " Enregistrer quand même ?",
+"رقم بطاقة غالط": "CIN au format invalide"
+};
+  (function () { var k; for (k in FR8) if (FR8.hasOwnProperty(k)) FR2[k] = FR8[k]; })();
   (function () { var k; for (k in FR7) if (FR7.hasOwnProperty(k)) FR2[k] = FR7[k]; })();
   (function () { var k; for (k in FR6) if (FR6.hasOwnProperty(k) && !FR2.hasOwnProperty(k)) FR2[k] = FR6[k]; })();
   (function () { var k; for (k in FR5) if (FR5.hasOwnProperty(k)) FR2[k] = FR5[k]; })();
@@ -1674,6 +1694,7 @@
     for (i = 0; i < ids.length; i++) if ($(ids[i])) $(ids[i]).value = "";
     if ($("pHala")) $("pHala").value = "";
     if ($("pRel")) $("pRel").value = "";
+    updateCinHint();
   }
 
   function startNewPerson(addressId, familyId, newFamily) {
@@ -1695,6 +1716,7 @@
     if ($("pLast")) $("pLast").value = p.last || "";
     if ($("pRel")) $("pRel").value = p.rel || "";
     if ($("pCin")) $("pCin").value = p.cin || "";
+    updateCinHint();
     if ($("pBirth")) $("pBirth").value = p.birth || "";
     if ($("pBirthPlace")) $("pBirthPlace").value = p.birth_place || "";
     if ($("pMihna")) $("pMihna").value = p.mihna || "";
@@ -1727,8 +1749,10 @@
     var rel = $("pRel") ? $("pRel").value : "";
     if (!rel) { flagField("pRel", T("اختار العلاقة برب الأسرة.")); return; }
 
-    var cinVal = $("pCin") ? trim($("pCin").value) : "";
-    var normCin = function (v) { return String(v || "").replace(/[\s\-]/g, "").toUpperCase(); };
+    var cinVal = cleanCin($("pCin") ? $("pCin").value : "");
+    var normCin = cleanCin;
+    var cinMsg = cinIssue(cinVal);
+    if (cinMsg && !confirm(T("رقم البطاقة ماشي بالصيغة المعروفة: ") + cinMsg + T(" واش نسجلوه هكا؟"))) { flagField("pCin", cinMsg); return; }
     if (normCin(cinVal)) {
       var i, dup = null;
       for (i = 0; i < state.persons.length; i++) {
@@ -2719,6 +2743,7 @@
     ["nobirth", "بلا تاريخ ازدياد"],
     ["notel", "بلا هاتف"],
     ["dup", "مكررين"],
+    ["badcin", "رقم بطاقة غالط"],
     ["archive", "الأرشيف (رحلو / توفاو)"]
   ];
   function chipTest(key, p, dups) {
@@ -2732,6 +2757,7 @@
     if (key === "nobirth") return !p.birth;
     if (key === "notel") return !trim(p.tel);
     if (key === "dup") return !!dups[p.id];
+    if (key === "badcin") return !!(trim(p.cin) && cinIssue(p.cin));
     return true;
   }
   function personsInStreet(street) {
@@ -2786,6 +2812,7 @@
         '<div class="pn">' + esc(pFull(r.p)) + '<span class="rel' + (r.p.rel === "رب الأسرة" ? " head" : "") + '">' + esc(T(r.p.rel || "")) + "</span></div>" +
         '<div class="pm">' + esc(addrLine(r.a)) + (age !== null ? " · " + age + T(" عام") : "") + (r.p.tel ? " · " : "") + ltr(r.p.tel) + "</div>" +
         (filt.chip === "dup" && dups[r.p.id] ? '<div class="why">' + esc(dups[r.p.id]) + "</div>" : "") +
+        (filt.chip === "badcin" ? '<div class="why">' + ltr(r.p.cin) + " · " + esc(cinIssue(r.p.cin)) + "</div>" : "") +
         (r.p.status ? '<div class="why">' + esc(statusText(r.p)) + (r.p.status_note ? " · " + esc(r.p.status_note) : "") + "</div>" : "") +
         "</div>";
     }
@@ -3112,6 +3139,39 @@
     } catch (e) {}
   }
 
+  /* ---------- رقم البطاقة الوطنية ---------- */
+  function cleanCin(v) {
+    var s = String(v || ""), out = "", i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c >= 0x0660 && c <= 0x0669) out += String(c - 0x0660);
+      else if (c >= 0x06F0 && c <= 0x06F9) out += String(c - 0x06F0);
+      else out += s.charAt(i);
+    }
+    return out.replace(/[\s\-\.\/_]/g, "").toUpperCase();
+  }
+  // الصيغة المغربية: حرف ولا جوج من بعدهم 3 حتى 6 أرقام (A123456، AB123456، BK12345)
+  function cinIssue(v) {
+    var c = cleanCin(v);
+    if (!c) return "";
+    if (/^[A-Z]{1,2}\d{3,6}$/.test(c)) return "";
+    if (/[\u0600-\u06FF]/.test(c)) return T("الحروف خاصهم يكونو بالحروف اللاتينية (A-Z)، ماشي بالعربية.");
+    if (!/^[A-Z]/.test(c)) return T("الرقم خاصو يبدا بحرف ولا جوج (مثلا AB123456).");
+    if (/^[A-Z]{3,}/.test(c)) return T("كاينين بزاف ديال الحروف فاللول: خاصهم يكونو حرف ولا جوج.");
+    var digits = c.replace(/^[A-Z]{1,2}/, "");
+    if (/[^\d]/.test(digits)) return T("من بعد الحروف خاص غير الأرقام.");
+    if (digits.length < 3) return T("الأرقام قلال بزاف (خاص 3 حتى 6 أرقام).");
+    return T("الأرقام كثار بزاف (خاص 3 حتى 6 أرقام).");
+  }
+  function updateCinHint() {
+    var el = $("pCin"), h = $("cinHint");
+    if (!el || !h) return;
+    var v = trim(el.value), msg = cinIssue(v);
+    if (!v) { h.className = "cinhint"; h.innerHTML = ""; el.className = ""; return; }
+    if (msg) { h.className = "cinhint bad"; h.innerHTML = esc(msg); el.className = "cinbad"; }
+    else { h.className = "cinhint ok"; h.innerHTML = "✓ " + esc(T("الصيغة صحيحة")) + " · " + ltr(cleanCin(v)); el.className = ""; }
+  }
+
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
@@ -3226,6 +3286,7 @@
       var t = ev.target;
       if (!t) return;
       if (t.id === "q") { render(); return; }
+      if (t.id === "pCin") { updateCinHint(); return; }
       if (t.id === "setCertHead" || t.id === "setCertHeadLeft") {
         state.settings[SET_FIELDS[t.id]] = String(t.value).replace(/\s+$/, "");
         renderHeadPrev();
@@ -3258,6 +3319,7 @@
       }
       if (t.id === "importFile" && t.files && t.files[0]) { importData(t.files[0]); return; }
       if (t.id === "cLang") { syncCertLang(); return; }
+      if (t.id === "pCin") { t.value = cleanCin(t.value); updateCinHint(); return; }
       if (t.id === "bkEvery") { state.settings.backup_every = t.value; storeSave(true); render(); toast(T("تسجل التذكير")); return; }
       if (t.id === "fStreet") { filt.street = t.value; render(); return; }
       if (t.id === "setLogo" && t.files && t.files[0]) {
