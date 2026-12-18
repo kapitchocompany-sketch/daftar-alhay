@@ -1,6 +1,7 @@
 /* دفتر الحي — service worker: كيخلي التطبيق يخدم بلا انترنيت.
    بدّل CACHE ملي تبدل شي ملف من غير index.html. */
 var CACHE = "daftar-alhay-v1";
+var OCR_CACHE = "daftar-alhay-ocr-v1";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
@@ -9,7 +10,7 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== OCR_CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -22,7 +23,21 @@ function fromNetwork(req, ms) {
 
 self.addEventListener("fetch", function (e) {
   var req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== "GET") return;
+
+  // قارئ البطاقة الوطنية (OCR): كيتحمّل مرة وحدة من الانترنيت، ومن بعد كيخدم بلا بيها
+  if (new URL(req.url).hostname === "cdn.jsdelivr.net") {
+    e.respondWith(caches.open(OCR_CACHE).then(function (c) {
+      return c.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (res) {
+          if (res && res.ok) c.put(req, res.clone());
+          return res;
+        });
+      });
+    }));
+    return;
+  }
+  if (new URL(req.url).origin !== self.location.origin) return;
 
   // الصفحة: من الانترنيت أولا (باش توصل التحديثات)، وإلا من النسخة المحفوظة
   if (req.mode === "navigate") {
