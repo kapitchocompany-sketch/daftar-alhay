@@ -454,8 +454,20 @@
         </div>
       </div>
       <div class="field">
-        <label for="pMihna">المهنة</label>
-        <input id="pMihna" type="text" placeholder="معلم، تاجر، بناء...">
+        <label for="pBirthPlaceFr">مكان الازدياد بالفرنسية</label>
+        <input id="pBirthPlaceFr" type="text" dir="ltr" placeholder="Rabat" autocapitalize="words" autocorrect="off" spellcheck="false" list="pPlacesFr">
+        <datalist id="pPlacesFr"><option value="Rabat"><option value="Salé"><option value="Témara"><option value="Casablanca"><option value="Mohammedia"><option value="Kénitra"><option value="Fès"><option value="Meknès"><option value="Marrakech"><option value="Agadir"><option value="Tanger"><option value="Tétouan"><option value="Oujda"><option value="Nador"><option value="Béni Mellal"><option value="Khouribga"><option value="Settat"><option value="El Jadida"><option value="Safi"><option value="Essaouira"><option value="Taza"><option value="Errachidia"><option value="Ouarzazate"><option value="Laâyoune"><option value="Dakhla"><option value="Khémisset"><option value="Sidi Kacem"><option value="Larache"><option value="Al Hoceïma"><option value="Guelmim"><option value="Tiznit"><option value="Taroudant"></datalist>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="pMihna">المهنة</label>
+          <input id="pMihna" type="text" placeholder="معلم، تاجر، بناء...">
+        </div>
+        <div class="field">
+          <label for="pMihnaFr">المهنة بالفرنسية</label>
+          <input id="pMihnaFr" type="text" dir="ltr" placeholder="Enseignant" autocorrect="off" list="pJobsFr">
+          <datalist id="pJobsFr"><option value="Sans profession"><option value="Femme au foyer"><option value="Élève"><option value="Étudiant(e)"><option value="Retraité(e)"><option value="Fonctionnaire"><option value="Enseignant(e)"><option value="Commerçant"><option value="Artisan"><option value="Ouvrier"><option value="Maçon"><option value="Menuisier"><option value="Électricien"><option value="Plombier"><option value="Mécanicien"><option value="Chauffeur"><option value="Agriculteur"><option value="Employé(e)"><option value="Employé(e) de bureau"><option value="Infirmier(ère)"><option value="Médecin"><option value="Ingénieur"><option value="Comptable"><option value="Coiffeur(se)"><option value="Couturier(ère)"><option value="Cuisinier(ère)"><option value="Agent de sécurité"><option value="Militaire"><option value="Policier"><option value="Gendarme"><option value="Sans emploi"></datalist>
+        </div>
       </div>
       <div class="field">
         <label for="pHala">الحالة العائلية</label>
@@ -1097,6 +1109,13 @@
     "بلا اسم بالفرنسية": "Sans nom en lettres latines"
   };
   (function () { var k; for (k in FR9) if (FR9.hasOwnProperty(k)) FR2[k] = FR9[k]; })();
+  var FR10 = {
+    "مكان الازدياد بالفرنسية": "Lieu de naissance (latin)",
+    "المهنة بالفرنسية": "Profession (français)",
+    "مكان الازدياد (فرنسي)": "Lieu de naissance (latin)",
+    "المهنة (فرنسي)": "Profession (français)"
+  };
+  (function () { var k; for (k in FR10) if (FR10.hasOwnProperty(k)) FR2[k] = FR10[k]; })();
   (function () { var k; for (k in FR7) if (FR7.hasOwnProperty(k)) FR2[k] = FR7[k]; })();
   (function () { var k; for (k in FR6) if (FR6.hasOwnProperty(k) && !FR2.hasOwnProperty(k)) FR2[k] = FR6[k]; })();
   (function () { var k; for (k in FR5) if (FR5.hasOwnProperty(k)) FR2[k] = FR5[k]; })();
@@ -1370,6 +1389,10 @@
     if (a.apt) bits.push(T("شقة ") + a.apt);
     return bits.join(" · ");
   }
+  function kvBi(k, ar, fr) {
+    if (!ar && !fr) return "";
+    return '<div class="kv"><span class="k">' + k + '</span><span class="v">' + esc(ar || "") + (ar && fr ? ' <span style="color:var(--muted)">·</span> ' : "") + ltr(fr || "") + "</span></div>";
+  }
   function pFullFr(p) {
     if (!p) return "";
     return trim(String(p.last_fr || "").toUpperCase() + " " + trim(p.first_fr));
@@ -1423,7 +1446,7 @@
   }
 
   function matchPerson(p, q) {
-    var s = [p.first, p.last, p.name, p.first_fr, p.last_fr, p.cin, p.tel, p.mihna, p.rel, p.birth_place, p.notas].join(" ");
+    var s = [p.first, p.last, p.name, p.first_fr, p.last_fr, p.birth_place_fr, p.mihna_fr, p.cin, p.tel, p.mihna, p.rel, p.birth_place, p.notas].join(" ");
     return has(s.toLowerCase(), q);
   }
   function matchFamily(f, q) {
@@ -1746,7 +1769,7 @@
   }
 
   function resetPersonFields() {
-    var ids = ["pFirst", "pLast", "pFirstFr", "pLastFr", "pCin", "pBirth", "pBirthPlace", "pMihna", "pTel", "pNotas"], i;
+    var ids = ["pFirst", "pLast", "pFirstFr", "pLastFr", "pCin", "pBirth", "pBirthPlace", "pBirthPlaceFr", "pMihna", "pMihnaFr", "pTel", "pNotas"], i;
     for (i = 0; i < ids.length; i++) if ($(ids[i])) $(ids[i]).value = "";
     if ($("pHala")) $("pHala").value = "";
     if ($("pRel")) $("pRel").value = "";
@@ -1778,6 +1801,8 @@
     if ($("pBirth")) $("pBirth").value = p.birth || "";
     if ($("pBirthPlace")) $("pBirthPlace").value = p.birth_place || "";
     if ($("pMihna")) $("pMihna").value = p.mihna || "";
+    if ($("pBirthPlaceFr")) $("pBirthPlaceFr").value = p.birth_place_fr || "";
+    if ($("pMihnaFr")) $("pMihnaFr").value = p.mihna_fr || "";
     if ($("pHala")) $("pHala").value = p.hala || "";
     if ($("pTel")) $("pTel").value = p.tel || "";
     if ($("pNotas")) $("pNotas").value = p.notas || "";
@@ -1868,6 +1893,8 @@
       birth: $("pBirth") ? $("pBirth").value : "",
       birth_place: $("pBirthPlace") ? trim($("pBirthPlace").value) : "",
       mihna: $("pMihna") ? trim($("pMihna").value) : "",
+      birth_place_fr: $("pBirthPlaceFr") ? trim($("pBirthPlaceFr").value).replace(/\s+/g, " ") : "",
+      mihna_fr: $("pMihnaFr") ? trim($("pMihnaFr").value).replace(/\s+/g, " ") : "",
       hala: $("pHala") ? $("pHala").value : "",
       tel: $("pTel") ? trim($("pTel").value) : "",
       notas: $("pNotas") ? trim($("pNotas").value) : "",
@@ -2067,8 +2094,8 @@
       "<h3>" + esc(pFull(p)) + "</h3>" +
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
-      kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kv(T("مكان الازدياد"), p.birth_place) +
-      kv(T("المهنة"), p.mihna) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
+      kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -2177,7 +2204,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("المهنة"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2190,7 +2217,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.mihna, p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3145,7 +3172,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + "</div>" +
       '<div class="missing"><b>' + esc(statusText(p)) + "</b>" + (p.status_note ? "<br>" + esc(p.status_note) : "") + "</div>" +
-      kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kv(T("مكان الازدياد"), p.birth_place) + kv(T("الهاتف"), p.tel, true) +
+      kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) + kv(T("الهاتف"), p.tel, true) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="status-restore" data-pid="' + p.id + '">' + T("رجع للحي") + "</button>" +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
