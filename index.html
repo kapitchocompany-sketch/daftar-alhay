@@ -625,7 +625,8 @@
       </div>
       <div class="field">
         <label for="setSignerTitle">الصفة</label>
-        <input id="setSignerTitle" type="text" placeholder="مثال: مقدم الحي">
+        <input id="setSignerTitle" type="text" placeholder="اختار ولا كتب" list="signerTitles">
+        <datalist id="signerTitles"><option value="مقدم"><option value="الشيخ"><option value="خليفة القائد"><option value="القائد"></datalist>
       </div>
       <div class="field">
         <label for="setCity">حرر بـ (المدينة)</label>
@@ -640,7 +641,8 @@
       <div class="row">
         <div class="field">
           <label for="setSignerTitleFr">الصفة بالفرنسية</label>
-          <input id="setSignerTitleFr" type="text" dir="ltr" placeholder="مثال: Moqaddem">
+          <input id="setSignerTitleFr" type="text" dir="ltr" placeholder="Moqaddem" list="signerTitlesFr">
+          <datalist id="signerTitlesFr"><option value="Moqaddem"><option value="Cheikh"><option value="Khalifa du Caïd"><option value="Caïd"></datalist>
         </div>
         <div class="field">
           <label for="setCityFr">المدينة بالفرنسية</label>
@@ -1169,6 +1171,7 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "اختار ولا كتب": "Choisir ou écrire",
     "مستوى الدراسة": "Niveau scolaire",
     "مستوى الدراسة (فرنسي)": "Niveau scolaire (français)",
     "للأبناء المتمدرسين.": "Pour les enfants scolarisés.",
@@ -2722,6 +2725,16 @@
   }
 
   /* ---------- إعدادات الشهادة ---------- */
+  var SIGNER_TITLES = { "مقدم": "Moqaddem", "المقدم": "Moqaddem", "مقدم الحي": "Moqaddem", "الشيخ": "Cheikh", "شيخ": "Cheikh", "خليفة القائد": "Khalifa du Caïd", "خليفة قائد": "Khalifa du Caïd", "القائد": "Caïd", "قائد": "Caïd" };
+  function signerTitleFrAuto(v) {
+    v = trim(v);
+    if (!SIGNER_TITLES.hasOwnProperty(v)) return;
+    var cur = trim(state.settings.signer_title_fr), k, known = !cur;
+    for (k in SIGNER_TITLES) if (SIGNER_TITLES.hasOwnProperty(k) && SIGNER_TITLES[k] === cur) known = true;
+    if (!known) return;
+    state.settings.signer_title_fr = SIGNER_TITLES[v];
+    if ($("setSignerTitleFr")) $("setSignerTitleFr").value = SIGNER_TITLES[v];
+  }
   var SET_FIELDS = { setHayFr: "hay_fr", setCommune: "commune", setCommuneFr: "commune_fr", setRegion: "region", setPref: "pref", setPrefFr: "pref_fr", setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left", setSignerFr: "signer_fr", setSignerTitleFr: "signer_title_fr", setCityFr: "city_fr" };
   function fillSettings() {
     if ($("setHay")) $("setHay").value = state.settings.hay || "";
@@ -3821,6 +3834,7 @@
         toast(T("تسجل اسم الحي"));
         return;
       }
+      if (t.id === "setSignerTitle") signerTitleFrAuto(t.value);
       if (SET_FIELDS[t.id]) {
         state.settings[SET_FIELDS[t.id]] = t.tagName.toLowerCase() === "textarea" ? String(t.value).replace(/\s+$/, "") : trim(t.value);
         storeSave();
