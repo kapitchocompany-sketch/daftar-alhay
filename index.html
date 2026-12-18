@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دفتر الحي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>دفتر الحي — شواهد السكنى</title>
 <style>
   /* ===== الخطوط المدمجة ===== */
@@ -412,6 +419,13 @@
       <div class="hint">لغة التطبيق. الشهادة تقدر تطبعها بالعربية، بالفرنسية ولا بجوج كيفما كانت لغة التطبيق.</div>
     </div>
     <div class="card">
+      <div class="sechead">التطبيق</div>
+      <button type="button" class="btn-primary" id="installBtn" data-act="install" style="display:none; margin-bottom:10px">زيد التطبيق للشاشة الرئيسية</button>
+      <div class="hint" id="pwaStatus" style="margin-top:0"></div>
+      <div class="hint" id="pwaHow"></div>
+      <div class="hint">المعلومات ديما كتبقى فالتليفون. الانترنيت كيلزم غير باش توصل التحديثات.</div>
+    </div>
+    <div class="card">
       <div class="sechead">تصدير</div>
       <button class="btn-line" id="csvBtn" data-act="export-csv" style="margin-bottom:10px">تصدير جدول Excel (CSV)</button>
       <div class="hint">سطر لكل شخص، مع العنوان ورب الأسرة. الملف كيتحل فـ Excel والعربية كتبان مزيان.</div>
@@ -617,6 +631,7 @@
 "فتح": "Ouvrir",
 "نسيت الرمز": "Code oublié",
 "الإصدار 3": "Version 3",
+"الإصدار 4": "Version 4",
 "شخص واحد": "1 personne",
 "شخصان": "2 personnes",
 " أشخاص": " personnes",
@@ -863,6 +878,20 @@
 ". واش نكملو؟": ". Continuer ?",
 "الأعمار مأخوذة من تاريخ الازدياد.": "Âges calculés à partir de la date de naissance."
 };
+  var FR3 = {
+"التطبيق": "Application",
+"زيد التطبيق للشاشة الرئيسية": "Ajouter à l'écran d'accueil",
+"جاري التحضير للخدمة بلا انترنيت...": "Préparation du mode hors ligne...",
+"خدام بلا انترنيت: التطبيق محفوظ فالتليفون.": "Fonctionne hors ligne : l'application est enregistrée sur le téléphone.",
+"باش يخدم بلا انترنيت، حل التطبيق من الرابط ديالو (https) ماشي من ملف.": "Pour le mode hors ligne, ouvrez l'application depuis son lien (https), pas depuis un fichier.",
+"هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ Chrome.": "Ce navigateur ne prend pas en charge le mode hors ligne. Ouvrez l'application dans Chrome.",
+"فـ iPhone: دوس على زر المشاركة ⬆ فـ Safari، ومن بعد «إضافة إلى الشاشة الرئيسية».": "Sur iPhone : touchez le bouton Partager ⬆ dans Safari, puis « Sur l'écran d'accueil ».",
+"فـ Android: من قائمة Chrome ⋮ اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق».": "Sur Android : dans le menu Chrome ⋮, choisissez « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
+"التطبيق مزاد للشاشة الرئيسية.": "L'application est installée sur l'écran d'accueil.",
+"المعلومات ديما كتبقى فالتليفون. الانترنيت كيلزم غير باش توصل التحديثات.": "Les données restent toujours sur le téléphone. Internet ne sert qu'à recevoir les mises à jour.",
+"تزاد التطبيق للشاشة الرئيسية": "Application ajoutée à l'écran d'accueil"
+};
+  (function () { var k; for (k in FR3) if (FR3.hasOwnProperty(k)) FR2[k] = FR3[k]; })();
   (function () { var k; for (k in FR2) if (FR2.hasOwnProperty(k)) FR[k] = FR2[k]; })();
   function T(s) { return (LANG === "fr" && FR.hasOwnProperty(s)) ? FR[s] : s; }
   function setLang(l) {
@@ -894,7 +923,7 @@
     translateNode(document.body);
   }
 
-  var VERSION_TEXT = T("الإصدار 3");
+  var VERSION_TEXT = T("الإصدار 4");
   var REL_ORDER = { "رب الأسرة": 0, "الزوجة": 1, "ابن": 2, "ابنة": 3, "أخرى": 4 };
   var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt"];
   var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
@@ -2598,10 +2627,50 @@
         "</div></div>";
   }
 
+  /* ---------- PWA: بلا انترنيت + الشاشة الرئيسية ---------- */
+  var Pwa = { prompt: null, ready: false, note: "" };
+  function isStandalone() {
+    try { if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true; } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+  function isIOS() { return /iphone|ipad|ipod/i.test(window.navigator.userAgent || ""); }
+  function renderPwa() {
+    var st = $("pwaStatus"), how = $("pwaHow"), btn = $("installBtn");
+    if (st) st.innerHTML = esc(Pwa.ready ? T("خدام بلا انترنيت: التطبيق محفوظ فالتليفون.") : (Pwa.note || T("جاري التحضير للخدمة بلا انترنيت...")));
+    if (btn) btn.style.display = (Pwa.prompt && !isStandalone()) ? "block" : "none";
+    if (how) {
+      if (isStandalone()) how.innerHTML = esc(T("التطبيق مزاد للشاشة الرئيسية."));
+      else if (Pwa.prompt) how.innerHTML = "";
+      else how.innerHTML = esc(isIOS() ? T("فـ iPhone: دوس على زر المشاركة ⬆ فـ Safari، ومن بعد «إضافة إلى الشاشة الرئيسية».") : T("فـ Android: من قائمة Chrome ⋮ اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق»."));
+    }
+  }
+  function pwaInit() {
+    try {
+      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); Pwa.prompt = e; renderPwa(); }, false);
+      window.addEventListener("appinstalled", function () { Pwa.prompt = null; renderPwa(); toast(T("تزاد التطبيق للشاشة الرئيسية")); }, false);
+      if (!("serviceWorker" in window.navigator)) { Pwa.note = T("هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ Chrome."); renderPwa(); return; }
+      if (window.location.protocol !== "https:" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        Pwa.note = T("باش يخدم بلا انترنيت، حل التطبيق من الرابط ديالو (https) ماشي من ملف."); renderPwa(); return;
+      }
+      window.navigator.serviceWorker.register("sw.js").then(function (reg) {
+        if (window.navigator.serviceWorker.controller || reg.active) { Pwa.ready = true; renderPwa(); }
+        window.navigator.serviceWorker.ready.then(function () { Pwa.ready = true; renderPwa(); });
+      })["catch"](function () { Pwa.note = T("هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ Chrome."); renderPwa(); });
+    } catch (e) {}
+    renderPwa();
+  }
+  function pwaInstall() {
+    if (!Pwa.prompt) { renderPwa(); return; }
+    var ev = Pwa.prompt;
+    Pwa.prompt = null;
+    try { ev.prompt(); } catch (e) {}
+    renderPwa();
+  }
+
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
-    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); }
+    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); renderPwa(); }
       if (view === "stats") renderStats(); showView(view); }
   }
 
@@ -2641,6 +2710,7 @@
     if (act === "wipe") { wipeAll(); return; }
     if (act === "warn-backup") { showView("data"); exportJSON(); return; }
     if (act === "cert-form") { openCertForm(pid); return; }
+    if (act === "install") { pwaInstall(); return; }
     if (act === "chip") { var f0 = el.getAttribute("data-f"); filt.chip = filt.chip === f0 ? "" : f0; render(); return; }
     if (act === "chip-clear") { filt.chip = ""; render(); return; }
     if (act === "goto-filter") { filt.chip = el.getAttribute("data-f"); filt.street = ""; if ($("q")) $("q").value = ""; render(); showView("list"); return; }
@@ -2780,6 +2850,7 @@
     }
     try {
       applyLang();
+      pwaInit();
       if ($("langChip")) $("langChip").innerHTML = LANG === "fr" ? "العربية" : "Français";
       if ($("langAr")) $("langAr").className = "btn-line" + (LANG === "ar" ? " on" : "");
       if ($("langFr")) $("langFr").className = "btn-line" + (LANG === "fr" ? " on" : "");
