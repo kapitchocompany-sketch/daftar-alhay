@@ -197,9 +197,19 @@
     body > #printArea{display:block !important}
   }
   .cert{color:#000; font-size:14pt; line-height:2}
-  .cert .chead{display:flex; justify-content:space-between; align-items:flex-start; gap:20px; font-size:11.5pt; line-height:1.6}
-  .cert .chead .r{white-space:pre-line; font-weight:700}
-  .cert .chead .l{text-align:left}
+  .cert .chead{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; font-size:11.5pt; line-height:1.6; padding-bottom:10px; border-bottom:1px solid #000}
+  .cert .chead.nohead{border-bottom:0; padding-bottom:0}
+  .cert .chead .r, .cert .chead .l{flex:1; min-width:0; white-space:pre-line; font-weight:700}
+  .cert .chead .r{text-align:right}
+  .cert .chead .l{text-align:left; direction:ltr; font-family:"Times New Roman",Georgia,serif}
+  .cert .chead .m{flex:0 0 auto; text-align:center}
+  .cert .chead .m img{max-height:90px; max-width:130px; display:block}
+  .cert .cno{margin-top:8px; font-size:12pt}
+  .headprev{border:1px dashed var(--line-2); border-radius:var(--r-sm); padding:12px; background:#fff; margin-top:4px; overflow:hidden}
+  .headprev .cert{font-size:10px; line-height:1.5}
+  .headprev .cert .chead{font-size:10px}
+  .headprev .cert .chead .m img{max-height:54px; max-width:80px}
+  .headprev .cert .cno{font-size:10px}
   .cert h1{text-align:center; font-size:22pt; margin:34px 0 26px; font-weight:800; letter-spacing:.02em}
   .cert h1 span{border-bottom:2px solid #000; padding-bottom:4px}
   .cert p{margin:0 0 6px; text-align:justify}
@@ -367,11 +377,31 @@
         <label for="setCity">حرر بـ (المدينة)</label>
         <input id="setCity" type="text" placeholder="مثال: الرباط">
       </div>
-      <div class="field" style="margin-bottom:6px">
-        <label for="setCertHead">رأس الشهادة (اختياري)</label>
-        <textarea id="setCertHead" placeholder="السطور اللي كتبان فوق على اليمين، كل سطر بوحدو"></textarea>
-      </div>
       <div class="hint">هاد المعلومات كتبان فكل شهادة. كتسجل بوحدها.</div>
+    </div>
+    <div class="card">
+      <div class="sechead">رأسية الشهادة (Entête)</div>
+      <div class="field">
+        <label for="setCertHead">السطور بالعربية (على اليمين)</label>
+        <textarea id="setCertHead" placeholder="المملكة المغربية&#10;وزارة الداخلية&#10;عمالة ...&#10;قيادة ..."></textarea>
+      </div>
+      <div class="field">
+        <label for="setCertHeadLeft">السطور بالفرنسية (على اليسار)</label>
+        <textarea id="setCertHeadLeft" dir="ltr" style="text-align:left" placeholder="Royaume du Maroc&#10;Ministère de l'Intérieur&#10;..."></textarea>
+      </div>
+      <div class="field">
+        <label>الشعار فالوسط (اختياري)</label>
+        <div class="photo-box">
+          <img id="logoPrev" alt="" style="display:none; object-fit:contain">
+          <div style="flex:1">
+            <div class="btn-line file-btn">اختيار صورة الشعار<input id="setLogo" type="file" accept="image/*"></div>
+            <button type="button" class="btn-small" id="logoClear" data-act="logo-clear" style="display:none;margin-top:8px">حذف الشعار</button>
+          </div>
+        </div>
+      </div>
+      <label>معاينة</label>
+      <div class="headprev" id="headPrev"></div>
+      <div class="hint">كل واحد يكتب الرأسية ديالو. السطور كيبانو كيف ما كتبتيهم، كل سطر بوحدو. إلا خليتيهم خاويين، الشهادة كتبدا نيشان بالعنوان.</div>
     </div>
     <div class="card">
       <div class="sechead">سجل الشهادات <span class="count" id="certCount"></span></div>
@@ -414,7 +444,7 @@
 
   var VERSION_TEXT = "الإصدار 3";
   var REL_ORDER = { "رب الأسرة": 0, "الزوجة": 1, "ابن": 2, "ابنة": 3, "أخرى": 4 };
-  var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "pin_hash", "pin_salt"];
+  var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "pin_hash", "pin_salt"];
   var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
   var Lock = { hiddenAt: 0, after: 60000 };
   var form = { personId: null, addressId: null, familyId: null, forceNewAddr: false, forceNewFamily: false, photo: "" };
@@ -1448,7 +1478,7 @@
         }
       }
       if (data.settings) {
-        var ik = ["hay", "signer", "signer_title", "city", "cert_head"];
+        var ik = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo"];
         for (i = 0; i < ik.length; i++) {
           if (data.settings[ik[i]] && !state.settings[ik[i]]) state.settings[ik[i]] = String(data.settings[ik[i]]);
         }
@@ -1473,11 +1503,49 @@
   }
 
   /* ---------- إعدادات الشهادة ---------- */
-  var SET_FIELDS = { setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head" };
+  var SET_FIELDS = { setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left" };
   function fillSettings() {
     if ($("setHay")) $("setHay").value = state.settings.hay || "";
     var k;
     for (k in SET_FIELDS) if (SET_FIELDS.hasOwnProperty(k) && $(k)) $(k).value = state.settings[SET_FIELDS[k]] || "";
+    renderLogo();
+    renderHeadPrev();
+  }
+  function renderLogo() {
+    var u = state.settings.cert_logo || "";
+    if ($("logoPrev")) { if (u) { $("logoPrev").src = u; $("logoPrev").style.display = "block"; } else { $("logoPrev").removeAttribute("src"); $("logoPrev").style.display = "none"; } }
+    if ($("logoClear")) $("logoClear").style.display = u ? "inline-block" : "none";
+  }
+  function headHTML(right, left, logo, no) {
+    var empty = !trim(right) && !trim(left) && !logo;
+    return '<div class="chead' + (empty ? " nohead" : "") + '">' +
+      '<div class="r">' + esc(String(right || "").replace(/\s+$/, "")) + "</div>" +
+      (logo ? '<div class="m"><img src="' + logo + '" alt=""></div>' : "") +
+      '<div class="l">' + esc(String(left || "").replace(/\s+$/, "")) + "</div>" +
+      "</div>" +
+      '<div class="cno">رقم: ' + ltr(no) + "</div>";
+  }
+  function renderHeadPrev() {
+    var box = $("headPrev");
+    if (!box) return;
+    box.innerHTML = '<div class="cert">' + headHTML(state.settings.cert_head, state.settings.cert_head_left, state.settings.cert_logo, nextCertNo()) + "</div>";
+  }
+  function shrinkLogo(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 360, w = img.width, h = img.height;
+        if (w > max || h > max) { var sc = max / Math.max(w, h); w = Math.round(w * sc); h = Math.round(h * sc); }
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { cb(cv.toDataURL("image/png")); } catch (e) { toast("ما قدرناش نقراو الشعار."); }
+      };
+      img.onerror = function () { toast("ما قدرناش نقراو الصورة."); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   /* ---------- شهادة السكنى ---------- */
@@ -1559,7 +1627,8 @@
       signer: trim(state.settings.signer),
       signer_title: trim(state.settings.signer_title),
       city: trim(state.settings.city),
-      head: state.settings.cert_head || ""
+      head: state.settings.cert_head || "",
+      head_left: state.settings.cert_head_left || ""
     };
     state.certs.push(c);
     storeSave();
@@ -1576,7 +1645,7 @@
     var ltrLine = function (k, v) { return "<div><b>" + k + "</b><span>" + (v ? ltr(v) : "&nbsp;") + "</span></div>"; };
     box.innerHTML =
       '<div class="cert">' +
-        '<div class="chead"><div class="r">' + esc(c.head) + '</div><div class="l">رقم: ' + ltr(c.no) + "</div></div>" +
+        headHTML(c.head, c.head_left, state.settings.cert_logo || "", c.no) +
         "<h1><span>شهادة السكنى</span></h1>" +
         "<p>" + (c.signer ? "يشهد الموقّع أسفله " + esc(c.signer) + (c.signer_title ? "، " + esc(c.signer_title) + "،" : "") : "يُشهد") +
           " أن " + esc(c.title) + ":</p>" +
@@ -1733,7 +1802,7 @@
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
-    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); } showView(view); }
+    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); } showView(view); }
   }
 
   function doAct(act, el) {
@@ -1776,6 +1845,7 @@
     if (act === "cert-reprint") { printCert(certById(id)); return; }
     if (act === "cert-back") { openPerson(pid); return; }
     if (act === "pin-set") { pinSet(); return; }
+    if (act === "logo-clear") { state.settings.cert_logo = ""; storeSave(); renderLogo(); renderHeadPrev(); toast("تحذف الشعار"); return; }
     if (act === "pin-remove") { pinRemove(); return; }
     if (act === "pin-lock") { lockNow(); return; }
     if (act === "pin-forgot") { pinForgot(); return; }
@@ -1822,6 +1892,11 @@
       var t = ev.target;
       if (!t) return;
       if (t.id === "q") { render(); return; }
+      if (t.id === "setCertHead" || t.id === "setCertHeadLeft") {
+        state.settings[SET_FIELDS[t.id]] = String(t.value).replace(/\s+$/, "");
+        renderHeadPrev();
+        return;
+      }
       if (t.id === "aZokka" || t.id === "aDar" || t.id === "aApt" || t.id === "aHay") updateSug();
     } catch (e) { showFatal(e && e.message); }
   }
@@ -1848,6 +1923,15 @@
         return;
       }
       if (t.id === "importFile" && t.files && t.files[0]) { importData(t.files[0]); return; }
+      if (t.id === "setLogo" && t.files && t.files[0]) {
+        shrinkLogo(t.files[0], function (u) {
+          state.settings.cert_logo = u;
+          storeSave(); renderLogo(); renderHeadPrev();
+          toast("تسجل الشعار");
+        });
+        t.value = "";
+        return;
+      }
       if (t.id === "setHay") {
         state.settings.hay = trim(t.value);
         storeSave();
@@ -1857,6 +1941,7 @@
       if (SET_FIELDS[t.id]) {
         state.settings[SET_FIELDS[t.id]] = t.tagName.toLowerCase() === "textarea" ? String(t.value).replace(/\s+$/, "") : trim(t.value);
         storeSave();
+        renderHeadPrev();
         toast("تسجلت معلومات الشهادة");
       }
     } catch (e) { showFatal(e && e.message); }
