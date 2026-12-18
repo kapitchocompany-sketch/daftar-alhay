@@ -575,6 +575,15 @@
         <label for="setHayFr">اسم الحي بالفرنسية</label>
         <input id="setHayFr" type="text" dir="ltr" placeholder="Hay Salam" autocorrect="off" spellcheck="false">
       </div>
+      <div class="field" style="margin-bottom:6px">
+        <label for="setPref">العمالة أو الإقليم</label>
+        <input id="setPref" type="text" placeholder="مثال: عمالة سلا">
+      </div>
+      <div class="field" style="margin-bottom:6px">
+        <label for="setPrefFr">العمالة بالفرنسية</label>
+        <input id="setPrefFr" type="text" dir="ltr" placeholder="Préfecture de Salé" autocorrect="off" spellcheck="false" list="prefsFr">
+        <datalist id="prefsFr"><option value="Préfecture de Rabat"><option value="Préfecture de Salé"><option value="Préfecture de Skhirate-Témara"><option value="Province de Kénitra"><option value="Préfecture de Casablanca"><option value="Préfecture de Mohammedia"><option value="Préfecture de Fès"><option value="Préfecture de Meknès"><option value="Préfecture de Marrakech"><option value="Préfecture d'Agadir Ida-Outanane"><option value="Préfecture de Tanger-Assilah"><option value="Préfecture de Tétouan"><option value="Préfecture d'Oujda-Angad"><option value="Province de Nador"><option value="Province de Béni Mellal"><option value="Province de Khémisset"><option value="Province d'El Jadida"><option value="Province de Safi"></datalist>
+      </div>
       <div class="hint" id="storageNote"></div>
     </div>
     <div class="card">
@@ -1129,6 +1138,13 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "العمالة": "Préfecture / Province",
+    "العمالة (فرنسي)": "Préfecture (français)",
+    "العمالة أو الإقليم": "Préfecture ou province",
+    "العمالة بالفرنسية": "Préfecture (français)",
+    "مثال: عمالة سلا": "Ex. : عمالة سلا",
+    "زيد العمالة بالفرنسية": "Ajouter la préfecture en français",
+    "زيد العمالة": "Ajouter la préfecture",
     "البلد": "Pays",
     "البلد (فرنسي)": "Pays (français)",
     "المدينة": "Ville",
@@ -1198,7 +1214,7 @@
 
   var VERSION_TEXT = T("الإصدار 4");
   var REL_ORDER = { "رب الأسرة": 0, "الزوجة": 1, "ابن": 2, "ابنة": 3, "أخرى": 4 };
-  var SETTING_KEYS = ["hay", "hay_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt", "last_backup", "last_change", "backup_every", "backup_snooze"];
+  var SETTING_KEYS = ["hay", "hay_fr", "pref", "pref_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt", "last_backup", "last_change", "backup_every", "backup_snooze"];
   var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
   var Lock = { hiddenAt: 0, after: 60000 };
   var filt = { chip: "", street: "" };
@@ -1458,6 +1474,12 @@
     for (i = 0; i < bits.length; i++) if (bits[i]) out.push(bits[i]);
     return out.join(", ");
   }
+  function prefRow() {
+    var c = trim(state.settings.pref), cf = trim(state.settings.pref_fr);
+    if (c && cf) return kvBi(T("العمالة"), c, cf);
+    var link = '<button type="button" class="linkbtn" data-act="goto-city" data-id="' + (c ? "setPrefFr" : "setPref") + '">+ ' + T(c ? "زيد العمالة بالفرنسية" : "زيد العمالة") + "</button>";
+    return '<div class="kv"><span class="k">' + T("العمالة") + '</span><span class="v">' + (c ? esc(c) + " " : "") + (cf ? ltr(cf) + " " : "") + link + "</span></div>";
+  }
   function cityRow() {
     var c = trim(state.settings.city), cf = trim(state.settings.city_fr);
     if (c && cf) return kvBi(T("المدينة"), c, cf);
@@ -1466,7 +1488,7 @@
   }
   function addrPartsRows(a) {
     if (!a) return "";
-    return kvBi(T("البلد"), "المغرب", "Maroc") + cityRow() + kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
+    return kvBi(T("البلد"), "المغرب", "Maroc") + prefRow() + cityRow() + kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
   }
   function addrFrRow(a, pid) {
     if (!a) return "";
@@ -2399,7 +2421,7 @@
   }
 
   function buildCSV() {
-    var head = [T("البلد"), T("البلد (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("البلد"), T("البلد (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2412,7 +2434,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push(["المغرب", "Maroc", trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push(["المغرب", "Maroc", trim(state.settings.pref), trim(state.settings.pref_fr), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -2555,7 +2577,7 @@
         }
       }
       if (data.settings) {
-        var ik = ["hay", "hay_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang"];
+        var ik = ["hay", "hay_fr", "pref", "pref_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang"];
         for (i = 0; i < ik.length; i++) {
           if (data.settings[ik[i]] && !state.settings[ik[i]]) state.settings[ik[i]] = String(data.settings[ik[i]]);
         }
@@ -2581,7 +2603,7 @@
   }
 
   /* ---------- إعدادات الشهادة ---------- */
-  var SET_FIELDS = { setHayFr: "hay_fr", setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left", setSignerFr: "signer_fr", setSignerTitleFr: "signer_title_fr", setCityFr: "city_fr" };
+  var SET_FIELDS = { setHayFr: "hay_fr", setPref: "pref", setPrefFr: "pref_fr", setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left", setSignerFr: "signer_fr", setSignerTitleFr: "signer_title_fr", setCityFr: "city_fr" };
   function fillSettings() {
     if ($("setHay")) $("setHay").value = state.settings.hay || "";
     var k;
