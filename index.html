@@ -191,6 +191,8 @@
   .photo-box img{width:68px; height:68px; object-fit:cover; border-radius:var(--r-sm); border:1px solid var(--line)}
   .file-btn{position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center}
   div.btn-line.file-btn{border:1px solid var(--line-2); min-height:52px; padding:13px 16px; border-radius:var(--r-sm); font-weight:700; color:var(--ink-2); background:var(--surface); width:100%}
+  .photo-btns{display:flex; gap:8px}
+  .photo-btns .file-btn{flex:1; min-width:0; padding-inline:8px !important; white-space:nowrap}
   .file-btn input{position:absolute; inset:0; opacity:0; width:100%; height:100%; font-size:0}
 
   .toast{
@@ -836,8 +838,6 @@
 "<input id=\"fWife\" type=\"text\" placeholder=\"سمية الزوجة، إلا كانت\"><\/div>": "<input id=\"fWife\" type=\"text\" placeholder=\"Nom de l'épouse, le cas échéant\"><\/div>",
 "<div class=\"field\"><label for=\"fChildren\">الأبناء<\/label>": "<div class=\"field\"><label for=\"fChildren\">Enfants<\/label>",
 "<textarea id=\"fChildren\" placeholder=\"أسماء الأبناء، وحّدهم بـ ، ولا بـ سطر\"><\/textarea><\/div>": "<textarea id=\"fChildren\" placeholder=\"Noms des enfants, séparés par une virgule ou un retour à la ligne\"><\/textarea><\/div>",
-"<div class=\"field\"><label>صورة الباب (اختياري)<\/label><div class=\"photo-box\">": "<div class=\"field\"><label>Photo de la porte (facultatif)<\/label><div class=\"photo-box\">",
-"<div style=\"flex:1\"><div class=\"btn-line file-btn\">تصوير أو اختيار صورة": "<div style=\"flex:1\"><div class=\"btn-line file-btn\">Prendre ou choisir une photo",
 "<button type=\"button\" class=\"btn-small\" id=\"fPhotoClear\" data-act=\"clearphoto\" style=\"display:none;margin-top:8px\">حذف الصورة<\/button>": "<button type=\"button\" class=\"btn-small\" id=\"fPhotoClear\" data-act=\"clearphoto\" style=\"display:none;margin-top:8px\">Supprimer la photo<\/button>",
 "<div class=\"sechead\" style=\"margin-top:4px\">العنوان والأسرة<\/div>": "<div class=\"sechead\" style=\"margin-top:4px\">Adresse et famille<\/div>",
 "<div class=\"s\">رب الأسرة: ": "<div class=\"s\">Chef de famille : ",
@@ -899,8 +899,6 @@
 "<div class=\"field\"><label for=\"eHead\">رب الأسرة<\/label><input id=\"eHead\" type=\"text\" value=\"": "<div class=\"field\"><label for=\"eHead\">Chef de famille<\/label><input id=\"eHead\" type=\"text\" value=\"",
 "<div class=\"field\"><label for=\"eWife\">الزوجة<\/label><input id=\"eWife\" type=\"text\" value=\"": "<div class=\"field\"><label for=\"eWife\">Épouse<\/label><input id=\"eWife\" type=\"text\" value=\"",
 "<div class=\"field\"><label for=\"eChildren\">الأبناء<\/label><textarea id=\"eChildren\">": "<div class=\"field\"><label for=\"eChildren\">Enfants<\/label><textarea id=\"eChildren\">",
-"<div class=\"field\"><label>صورة الباب<\/label><div class=\"photo-box\">": "<div class=\"field\"><label>Photo de la porte<\/label><div class=\"photo-box\">",
-"<div style=\"flex:1\"><div class=\"btn-line file-btn\">تصوير أو اختيار صورة<input id=\"ePhoto\" type=\"file\" accept=\"image/*\" capture=\"environment\"><\/div>": "<div style=\"flex:1\"><div class=\"btn-line file-btn\">Prendre ou choisir une photo<input id=\"ePhoto\" type=\"file\" accept=\"image/*\" capture=\"environment\"><\/div>",
 "\">حذف الصورة<\/button><\/div>": "\">Supprimer la photo<\/button><\/div>",
 "\">حفظ<\/button>": "\">Enregistrer<\/button>",
 "\">إلغاء<\/button><\/div>": "\">Annuler<\/button><\/div>",
@@ -1171,6 +1169,10 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "صورة رب الأسرة (اختياري)": "Photo du chef de famille (facultatif)",
+    "صورة رب الأسرة": "Photo du chef de famille",
+    "تصوير": "Caméra",
+    "من الگاليري": "Galerie",
     "اختار ولا كتب": "Choisir ou écrire",
     "مستوى الدراسة": "Niveau scolaire",
     "مستوى الدراسة (فرنسي)": "Niveau scolaire (français)",
@@ -1884,6 +1886,12 @@
     return out;
   }
 
+  function photoBtns(id) {
+    return '<div class="photo-btns">' +
+      '<div class="btn-line file-btn">📷 ' + T("تصوير") + '<input id="' + id + '" type="file" accept="image/*" capture="environment"></div>' +
+      '<div class="btn-line file-btn">🖼️ ' + T("من الگاليري") + '<input id="' + id + 'G" type="file" accept="image/*"></div>' +
+      "</div>";
+  }
   function familyFieldsHTML() {
     return T('<div class="field"><label for="fHead">رب الأسرة</label>') +
         T('<input id="fHead" type="text" placeholder="سمية رب الأسرة"></div>') +
@@ -1894,10 +1902,9 @@
       T('<div class="field"><label for="fChildren">الأبناء</label>') +
         T('<textarea id="fChildren" placeholder="أسماء الأبناء، وحّدهم بـ ، ولا بـ سطر"></textarea></div>') +
       '<div class="field"><label for="fChildrenFr">' + T("الأبناء بالفرنسية") + " " + T("(اختياري)") + '</label><textarea id="fChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef"></textarea></div>' +
-      T('<div class="field"><label>صورة الباب (اختياري)</label><div class="photo-box">') +
+      '<div class="field"><label>' + T("صورة رب الأسرة (اختياري)") + '</label><div class="photo-box">' +
         '<img id="fPhotoPrev" alt="" style="display:none">' +
-        T('<div style="flex:1"><div class="btn-line file-btn">تصوير أو اختيار صورة') +
-        '<input id="fPhoto" type="file" accept="image/*" capture="environment"></div>' +
+        '<div style="flex:1">' + photoBtns("fPhoto") +
         T('<button type="button" class="btn-small" id="fPhotoClear" data-act="clearphoto" style="display:none;margin-top:8px">حذف الصورة</button>') +
       "</div></div></div>";
   }
@@ -2049,6 +2056,7 @@
       if ($("fPhotoPrev")) { $("fPhotoPrev").style.display = "none"; $("fPhotoPrev").removeAttribute("src"); }
       if ($("fPhotoClear")) $("fPhotoClear").style.display = "none";
       if ($("fPhoto")) $("fPhoto").value = "";
+      if ($("fPhotoG")) $("fPhotoG").value = "";
     }
   }
 
@@ -2447,9 +2455,9 @@
       T('<div class="field"><label for="eChildren">الأبناء</label><textarea id="eChildren">') + esc(f.children || "") + "</textarea></div>" +
       '<div class="field"><label for="eChildrenFr">' + T("الأبناء بالفرنسية") + '</label><textarea id="eChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef">' + esc(f.children_fr || "") + "</textarea></div>" +
       '<div class="hint" style="margin:-6px 2px 14px">' + T("الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.") + "</div>" +
-      T('<div class="field"><label>صورة الباب</label><div class="photo-box">') +
+      '<div class="field"><label>' + T("صورة رب الأسرة") + '</label><div class="photo-box">' +
         '<img id="ePrev" alt="" ' + (editPhoto ? 'src="' + editPhoto + '" style="display:block"' : 'style="display:none"') + ">" +
-        T('<div style="flex:1"><div class="btn-line file-btn">تصوير أو اختيار صورة<input id="ePhoto" type="file" accept="image/*" capture="environment"></div>') +
+        '<div style="flex:1">' + photoBtns("ePhoto") +
         '<button type="button" class="btn-small" data-act="edit-clearphoto" style="margin-top:8px;' + (editPhoto ? "" : "display:none") + T('">حذف الصورة</button></div>') +
       "</div></div>" +
       '<div class="sheet-actions"><button class="btn-primary" data-act="fam-edit-save" data-fid="' + fid + T('">حفظ</button>') +
@@ -3795,7 +3803,7 @@
     try {
       var t = ev.target;
       if (!t) return;
-      if (t.id === "fPhoto" && t.files && t.files[0]) {
+      if ((t.id === "fPhoto" || t.id === "fPhotoG") && t.files && t.files[0]) {
         shrinkPhoto(t.files[0], function (u) {
           form.photo = u;
           if ($("fPhotoPrev")) { $("fPhotoPrev").src = u; $("fPhotoPrev").style.display = "block"; }
@@ -3803,7 +3811,7 @@
         });
         return;
       }
-      if (t.id === "ePhoto" && t.files && t.files[0]) {
+      if ((t.id === "ePhoto" || t.id === "ePhotoG") && t.files && t.files[0]) {
         shrinkPhoto(t.files[0], function (u) {
           editPhoto = u;
           if ($("ePrev")) { $("ePrev").src = u; $("ePrev").style.display = "block"; }
