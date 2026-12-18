@@ -1121,6 +1121,7 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "الحالة العائلية (فرنسي)": "Situation familiale (français)",
     "العنوان (فرنسي)": "Adresse (français)",
     "كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.": "Utilisée pour le certificat en français ; commune à tous les habitants de ce logement."
   };
@@ -1404,6 +1405,8 @@
       ' <button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">' + T("تعديل") + "</button></span></div>";
     return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v"><button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">+ ' + T("زيد العنوان بالفرنسية") + "</button></span></div>";
   }
+  var HALA_FR = { "متزوج": "Marié", "متزوجة": "Mariée", "أعزب": "Célibataire", "عزباء": "Célibataire", "مطلق": "Divorcé", "مطلقة": "Divorcée", "أرمل": "Veuf", "أرملة": "Veuve" };
+  function halaFr(h) { return HALA_FR.hasOwnProperty(h) ? HALA_FR[h] : ""; }
   function kvBi(k, ar, fr) {
     if (!ar && !fr) return "";
     return '<div class="kv"><span class="k">' + k + '</span><span class="v">' + esc(ar || "") + (ar && fr ? ' <span style="color:var(--muted)">·</span> ' : "") + ltr(fr || "") + "</span></div>";
@@ -2112,7 +2115,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
-      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrFrRow(a, pid) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrFrRow(a, pid) + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -2230,7 +2233,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2243,7 +2246,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
