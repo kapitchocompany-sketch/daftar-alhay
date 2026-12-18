@@ -435,6 +435,11 @@
     </div>
     <div class="card">
       <div class="sechead">تصدير</div>
+      <div id="shareBox" style="display:none">
+        <button type="button" class="btn-primary" data-act="share-backup" style="margin-bottom:10px">مشاركة النسخة الاحتياطية (واتساب، Drive...)</button>
+        <button type="button" class="btn-line" data-act="share-csv" style="margin-bottom:6px">مشاركة جدول Excel</button>
+        <div class="hint" style="margin-bottom:14px">الملفات فيهم أرقام البطاقات والهواتف ديال الناس. صيفطهم غير لراسك ولا لشي حد كتيق فيه.</div>
+      </div>
       <button class="btn-line" id="csvBtn" data-act="export-csv" style="margin-bottom:10px">تصدير جدول Excel (CSV)</button>
       <div class="hint">سطر لكل شخص، مع العنوان ورب الأسرة. الملف كيتحل فـ Excel والعربية كتبان مزيان.</div>
       <div style="height:12px"></div>
@@ -457,7 +462,7 @@
       <div class="sechead">استيراد</div>
       <div class="btn-line file-btn" id="importBtn">
         استيراد نسخة احتياطية
-        <input id="importFile" type="file" accept=".json,application/json">
+        <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain">
       </div>
       <div class="hint">كيزيد ويحدّث السجلات، وما كيمسحش لي كاين.</div>
     </div>
@@ -934,6 +939,20 @@
 "التذكير كيبان فوق اللائحة غير إلا تزادو تبديلات من بعد آخر نسخة.": "Le rappel apparaît en haut de la liste seulement si des modifications ont été faites depuis la dernière sauvegarde.",
 "تسجل التذكير": "Rappel enregistré"
 };
+  var FR5 = {
+"مشاركة النسخة الاحتياطية (واتساب، Drive...)": "Partager la sauvegarde (WhatsApp, Drive...)",
+"مشاركة جدول Excel": "Partager le tableau Excel",
+"الملفات فيهم أرقام البطاقات والهواتف ديال الناس. صيفطهم غير لراسك ولا لشي حد كتيق فيه.": "Ces fichiers contiennent les numéros de CIN et de téléphone. Envoyez-les uniquement à vous-même ou à une personne de confiance.",
+"المشاركة ما خدامةش فهاد المتصفح. تصاوب الملف فـ التنزيلات، وتقدر تصيفطو من تما.": "Le partage n'est pas disponible dans ce navigateur. Le fichier est dans Téléchargements, vous pouvez l'envoyer de là.",
+"تشاركات النسخة الاحتياطية.": "Sauvegarde partagée.",
+"تشارك الملف.": "Fichier partagé.",
+"نسخة احتياطية — دفتر الحي": "Sauvegarde — Daftar Al Hay",
+"جدول السكان — دفتر الحي": "Tableau des habitants — Daftar Al Hay",
+"اتصال": "Appeler",
+"واتساب": "WhatsApp",
+"نسخة احتياطية": "Sauvegarde"
+};
+  (function () { var k; for (k in FR5) if (FR5.hasOwnProperty(k)) FR2[k] = FR5[k]; })();
   (function () { var k; for (k in FR4) if (FR4.hasOwnProperty(k)) FR2[k] = FR4[k]; })();
   (function () { var k; for (k in FR3) if (FR3.hasOwnProperty(k)) FR2[k] = FR3[k]; })();
   (function () { var k; for (k in FR2) if (FR2.hasOwnProperty(k)) FR[k] = FR2[k]; })();
@@ -1801,6 +1820,21 @@
     );
   }
 
+  function waNumber(tel) {
+    var d = String(tel || "").replace(/[^\d+]/g, "");
+    if (d.charAt(0) === "+") d = d.substring(1);
+    else if (d.substring(0, 2) === "00") d = d.substring(2);
+    else if (d.charAt(0) === "0" && d.length === 10) d = "212" + d.substring(1);
+    return /^\d{8,15}$/.test(d) ? d : "";
+  }
+  function contactBtns(tel) {
+    var wa = waNumber(tel);
+    if (!wa) return "";
+    return '<div style="display:flex; gap:8px; margin:10px 0 2px">' +
+      '<a class="btn-small" style="flex:1; text-align:center; text-decoration:none" href="tel:' + esc(String(tel).replace(/[^\d+]/g, "")) + '">' + T("اتصال") + "</a>" +
+      '<a class="btn-small" style="flex:1; text-align:center; text-decoration:none; color:#128c4b; border-color:#b9dfc8" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + T("واتساب") + "</a></div>";
+  }
+
   function openPerson(pid) {
     var p = personById(pid);
     if (!p) return;
@@ -1813,7 +1847,7 @@
       "<h3>" + esc(pFull(p)) + "</h3>" +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kv(T("مكان الازدياد"), p.birth_place) +
-      kv(T("المهنة"), p.mihna) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + kv(T("ملاحظة"), p.notas) +
+      kv(T("المهنة"), p.mihna) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -1979,12 +2013,56 @@
     toast(T("تصاوب ملف CSV فـ التنزيلات. إلا ما لقيتيهش، حل التطبيق بـ Chrome."));
   }
 
-  function exportJSON() {
-    if (!state.persons.length && !state.families.length) { toast(T("ما كاين ما نحفظو.")); return; }
+  function backupText() {
     var pubSettings = {}, sk;
     for (sk in state.settings) if (state.settings.hasOwnProperty(sk) && sk.indexOf("pin_") !== 0) pubSettings[sk] = state.settings[sk];
     var backup = { app: "daftar-alhay", version: 6, exported_at: nowISO(), settings: pubSettings, addresses: state.addresses, families: state.families, persons: state.persons, certs: state.certs };
-    download("daftar-alhay-backup-" + stamp() + ".json", JSON.stringify(backup, null, 1), "application/json");
+    return JSON.stringify(backup, null, 1);
+  }
+  function markBackup() {
+    state.settings.last_backup = nowISO();
+    state.settings.backup_snooze = "";
+    storeSave(true);
+    render(); renderBackupInfo();
+  }
+
+  /* ---------- المشاركة (واتساب، Drive...) ---------- */
+  function canShareFiles() {
+    try {
+      if (!window.navigator.share || !window.navigator.canShare || typeof File === "undefined") return false;
+      return window.navigator.canShare({ files: [new File(["x"], "t.txt", { type: "text/plain" })] });
+    } catch (e) { return false; }
+  }
+  function shareFile(name, content, type, title, onDone, fallback) {
+    var file;
+    try { file = new File([content], name, { type: type }); } catch (e) { file = null; }
+    if (!file || !canShareFiles() || !window.navigator.canShare({ files: [file] })) { fallback(); return; }
+    window.navigator.share({ files: [file], title: title }).then(function () { onDone(); }, function (err) {
+      if (err && err.name === "AbortError") return;
+      fallback();
+    });
+  }
+  function shareBackup() {
+    if (!state.persons.length && !state.families.length) { toast(T("ما كاين ما نحفظو.")); return; }
+    // واتساب و Chrome ما كيقبلوش .json، داكشي علاش كنصيفطوها .txt (والاستيراد كيقبلها)
+    shareFile("daftar-alhay-backup-" + stamp() + ".txt", backupText(), "text/plain", T("نسخة احتياطية — دفتر الحي"),
+      function () { markBackup(); toast(T("تشاركات النسخة الاحتياطية.")); },
+      function () { exportJSON(); toast(T("المشاركة ما خدامةش فهاد المتصفح. تصاوب الملف فـ التنزيلات، وتقدر تصيفطو من تما.")); });
+  }
+  function shareCSV() {
+    if (!state.persons.length) { toast(T("ما كاين ما نصدّرو.")); return; }
+    shareFile("daftar-alhay-" + stamp() + ".csv", buildCSV(), "text/csv", T("جدول السكان — دفتر الحي"),
+      function () { toast(T("تشارك الملف.")); },
+      function () { exportCSV(); toast(T("المشاركة ما خدامةش فهاد المتصفح. تصاوب الملف فـ التنزيلات، وتقدر تصيفطو من تما.")); });
+  }
+  function renderShareBtns() {
+    var ok = canShareFiles();
+    if ($("shareBox")) $("shareBox").style.display = ok ? "block" : "none";
+  }
+
+  function exportJSON() {
+    if (!state.persons.length && !state.families.length) { toast(T("ما كاين ما نحفظو.")); return; }
+    download("daftar-alhay-backup-" + stamp() + ".json", backupText(), "application/json");
     state.settings.last_backup = nowISO();
     state.settings.backup_snooze = "";
     storeSave(true);
@@ -2744,7 +2822,7 @@
     box.innerHTML = '<div class="bkbar"><b>' + (due === "never" ? T("ما عمرك درتي نسخة احتياطية") : T("فات وقت النسخة الاحتياطية")) + "</b>" +
       (due === "never" ? T("إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ Google Drive ولا صيفطها لراسك.")
         : T("آخر نسخة احتياطية كانت قبل ") + daysSince(state.settings.last_backup) + T(" يوم، وتزادو تبديلات من بعدها.")) +
-      '<div class="bkb"><button type="button" class="go" data-act="export-json">' + T("نسخة احتياطية دابا") + "</button>" +
+      '<div class="bkb"><button type="button" class="go" data-act="' + (canShareFiles() ? "share-backup" : "export-json") + '">' + T("نسخة احتياطية دابا") + "</button>" +
       '<button type="button" class="later" data-act="bk-snooze">' + T("من بعد") + "</button></div></div>";
   }
   function renderBackupInfo() {
@@ -2759,7 +2837,7 @@
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
-    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); renderPwa(); renderBackupInfo(); }
+    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); renderPwa(); renderBackupInfo(); renderShareBtns(); }
       if (view === "stats") renderStats(); showView(view); }
   }
 
@@ -2800,6 +2878,8 @@
     if (act === "warn-backup") { showView("data"); exportJSON(); return; }
     if (act === "cert-form") { openCertForm(pid); return; }
     if (act === "install") { pwaInstall(); return; }
+    if (act === "share-backup") { shareBackup(); return; }
+    if (act === "share-csv") { shareCSV(); return; }
     if (act === "bk-snooze") { state.settings.backup_snooze = new Date((new Date()).getTime() + 86400000).toISOString(); storeSave(true); renderBackupBar(); toast(T("غادي نفكرك غدا.")); return; }
     if (act === "chip") { var f0 = el.getAttribute("data-f"); filt.chip = filt.chip === f0 ? "" : f0; render(); return; }
     if (act === "chip-clear") { filt.chip = ""; render(); return; }
