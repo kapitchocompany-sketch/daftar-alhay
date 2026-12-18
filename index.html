@@ -2532,6 +2532,8 @@
       '<div class="row"><div class="field"><label for="cTitle">' + T("اللقب") + '</label><select id="cTitle">' +
         opt("السيد", LANG === "fr" ? "Monsieur" : "السيد / Monsieur", !fem) + opt("السيدة", LANG === "fr" ? "Madame" : "السيدة / Madame", fem) + "</select></div>" +
       inp("cSince", T("ساكن من (اختياري)"), "", T("مثال: 2015"), false) + "</div>" +
+      '<div class="field"><label for="cCin">' + T("رقم البطاقة الوطنية") + (LANG === "fr" ? "" : " · N° CIN") + "</label>" +
+        '<input id="cCin" type="text" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase" placeholder="AB123456" value="' + esc(p.cin || "") + '"></div>' +
       '<div id="cArBox"><div class="field"><label for="cPurpose">' + T("الغرض من الشهادة") + '</label><input id="cPurpose" type="text" placeholder="' + esc(T("مثال: ملف البطاقة الوطنية")) + '" list="cPurposes">' +
         '<datalist id="cPurposes"><option value="ملف البطاقة الوطنية"><option value="ملف جواز السفر"><option value="ملف إداري"><option value="التسجيل المدرسي"><option value="ملف بنكي"></datalist></div></div>' +
       '<div id="cFrBox">' +
@@ -2566,6 +2568,20 @@
     if (!p) return;
     if (p.status) { toast(T("هاد الشخص ما بقاش ساكن فالحي، ما يمكنش تطبع ليه شهادة السكنى.")); return; }
     var fam = familyById(p.family_id), a = fam ? addrById(fam.address_id) : null;
+    if ($("cCin")) {
+      var newCin = cleanCin($("cCin").value);
+      if (newCin !== cleanCin(p.cin)) {
+        var cMsg = cinIssue(newCin);
+        if (cMsg && !confirm(T("رقم البطاقة ماشي بالصيغة المعروفة: ") + cMsg + T(" واش نسجلوه هكا؟"))) { flagField("cCin", cMsg); return; }
+        if (newCin) {
+          for (var ci = 0; ci < state.persons.length; ci++) {
+            var cx = state.persons[ci];
+            if (cx.id !== p.id && cleanCin(cx.cin) === newCin) { flagField("cCin", T("رقم البطاقة الوطنية ") + newCin + T(" مسجل من قبل لـ ") + pFull(cx) + "."); return; }
+          }
+        }
+        p.cin = newCin; p.updated_at = nowISO();
+      }
+    }
     var c = {
       id: uid(),
       no: nextCertNo(),
@@ -3469,6 +3485,7 @@
       if (t.id === "importFile" && t.files && t.files[0]) { importData(t.files[0]); return; }
       if (t.id === "cLang") { syncCertLang(); return; }
       if (t.id === "pCin") { t.value = cleanCin(t.value); updateCinHint(); return; }
+      if (t.id === "cCin") { t.value = cleanCin(t.value); return; }
       if (t.id === "bkEvery") { state.settings.backup_every = t.value; storeSave(true); render(); toast(T("تسجل التذكير")); return; }
       if (t.id === "fStreet") { filt.street = t.value; render(); return; }
       if (t.id === "setLogo" && t.files && t.files[0]) {
