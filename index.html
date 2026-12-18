@@ -494,6 +494,11 @@
           <option>أرملة</option>
         </select>
       </div>
+      <div class="field" id="pStudyBox" style="display:none">
+        <label for="pStudy">مستوى الدراسة</label>
+        <select id="pStudy"><option value="">— اختار —</option><option value="pre">التعليم الأولي (روض الأطفال)</option><option value="p1">السنة الأولى ابتدائي</option><option value="p2">السنة الثانية ابتدائي</option><option value="p3">السنة الثالثة ابتدائي</option><option value="p4">السنة الرابعة ابتدائي</option><option value="p5">السنة الخامسة ابتدائي</option><option value="p6">السنة السادسة ابتدائي</option><option value="c1">السنة الأولى إعدادي</option><option value="c2">السنة الثانية إعدادي</option><option value="c3">السنة الثالثة إعدادي</option><option value="tc">الجذع المشترك</option><option value="b1">السنة الأولى باكالوريا</option><option value="b2">السنة الثانية باكالوريا</option><option value="fp">التكوين المهني</option><option value="u">التعليم العالي (الجامعة)</option><option value="none">غير متمدرس</option></select>
+        <div class="hint" style="margin-top:4px">للأبناء المتمدرسين.</div>
+      </div>
       <div class="field">
         <label for="pSince">ساكن فهاد الدار من</label>
         <input id="pSince" type="text" dir="ltr" inputmode="numeric" maxlength="10" placeholder="2015">
@@ -1164,6 +1169,25 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "مستوى الدراسة": "Niveau scolaire",
+    "مستوى الدراسة (فرنسي)": "Niveau scolaire (français)",
+    "للأبناء المتمدرسين.": "Pour les enfants scolarisés.",
+    "التعليم الأولي (روض الأطفال)": "Préscolaire",
+    "السنة الأولى ابتدائي": "1ère année du primaire",
+    "السنة الثانية ابتدائي": "2e année du primaire",
+    "السنة الثالثة ابتدائي": "3e année du primaire",
+    "السنة الرابعة ابتدائي": "4e année du primaire",
+    "السنة الخامسة ابتدائي": "5e année du primaire",
+    "السنة السادسة ابتدائي": "6e année du primaire",
+    "السنة الأولى إعدادي": "1ère année du collège",
+    "السنة الثانية إعدادي": "2e année du collège",
+    "السنة الثالثة إعدادي": "3e année du collège",
+    "الجذع المشترك": "Tronc commun",
+    "السنة الأولى باكالوريا": "1ère année du baccalauréat",
+    "السنة الثانية باكالوريا": "2e année du baccalauréat",
+    "التكوين المهني": "Formation professionnelle",
+    "التعليم العالي (الجامعة)": "Études supérieures",
+    "غير متمدرس": "Non scolarisé",
     "مكان العمل": "Lieu de travail",
     "مكان العمل بالفرنسية": "Lieu de travail (français)",
     "مكان العمل (فرنسي)": "Lieu de travail (français)",
@@ -1594,6 +1618,15 @@
     return '<div class="kv"><span class="k">' + T("ملاحظة") + '</span><div class="v" style="display:flex; flex-direction:column; gap:4px; min-width:0">' +
       (p.notas ? '<div style="white-space:pre-line">' + esc(p.notas) + "</div>" : "") +
       (p.notas_fr ? '<div dir="ltr" style="white-space:pre-line; text-align:left">' + esc(p.notas_fr) + "</div>" : "") + "</div></div>";
+  }
+  var STUDY = {pre: ["التعليم الأولي (روض الأطفال)", "Préscolaire"], p1: ["السنة الأولى ابتدائي", "1ère année du primaire"], p2: ["السنة الثانية ابتدائي", "2e année du primaire"], p3: ["السنة الثالثة ابتدائي", "3e année du primaire"], p4: ["السنة الرابعة ابتدائي", "4e année du primaire"], p5: ["السنة الخامسة ابتدائي", "5e année du primaire"], p6: ["السنة السادسة ابتدائي", "6e année du primaire"], c1: ["السنة الأولى إعدادي", "1ère année du collège"], c2: ["السنة الثانية إعدادي", "2e année du collège"], c3: ["السنة الثالثة إعدادي", "3e année du collège"], tc: ["الجذع المشترك", "Tronc commun"], b1: ["السنة الأولى باكالوريا", "1ère année du baccalauréat"], b2: ["السنة الثانية باكالوريا", "2e année du baccalauréat"], fp: ["التكوين المهني", "Formation professionnelle"], u: ["التعليم العالي (الجامعة)", "Études supérieures"], none: ["غير متمدرس", "Non scolarisé"]};
+  function studyAr(p) { return STUDY.hasOwnProperty(p.study) ? STUDY[p.study][0] : ""; }
+  function studyFr(p) { return STUDY.hasOwnProperty(p.study) ? STUDY[p.study][1] : ""; }
+  function updateStudyBox() {
+    var box = $("pStudyBox"), rel = $("pRel"), st = $("pStudy");
+    if (!box) return;
+    var kid = rel && (rel.value === "ابن" || rel.value === "ابنة");
+    box.style.display = (kid || (st && st.value)) ? "block" : "none";
   }
   function sinceYear(p) { var m = /(\d{4})/.exec(String(p.since || "")); return m ? parseInt(m[1], 10) : 0; }
   function stayFrText(p) {
@@ -2043,6 +2076,8 @@
     for (i = 0; i < ids.length; i++) if ($(ids[i])) $(ids[i]).value = "";
     if ($("pHala")) $("pHala").value = "";
     if ($("pRel")) $("pRel").value = "";
+    if ($("pStudy")) $("pStudy").value = "";
+    updateStudyBox();
     updateCinHint();
   }
 
@@ -2079,6 +2114,8 @@
     if ($("pTel")) $("pTel").value = p.tel || "";
     if ($("pNotas")) $("pNotas").value = p.notas || "";
     if ($("pSince")) $("pSince").value = p.since || "";
+    if ($("pStudy")) $("pStudy").value = STUDY.hasOwnProperty(p.study) ? p.study : "";
+    updateStudyBox();
     if ($("pNotasFr")) $("pNotasFr").value = p.notas_fr || "";
     if ($("formTitle")) $("formTitle").innerHTML = T("تعديل معلومات شخص");
     renderAddrBlock();
@@ -2175,6 +2212,7 @@
       tel: $("pTel") ? trim($("pTel").value) : "",
       notas: $("pNotas") ? trim($("pNotas").value) : "",
       since: $("pSince") ? trim($("pSince").value) : "",
+      study: ($("pStudy") && (rel === "ابن" || rel === "ابنة" || $("pStudy").value)) ? $("pStudy").value : "",
       notas_fr: $("pNotasFr") ? trim($("pNotasFr").value) : "",
       created_at: old ? old.created_at : nowISO(),
       updated_at: nowISO()
@@ -2376,7 +2414,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("الجنس"), sexAr(p), sexFr(p)) + kvBi(T("الجنسية"), natAr(p), natFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
-      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kvBi(T("مكان العمل"), p.work, p.work_fr) + addrPartsRows(a) + addrFrRow(a, pid) + stayRow(p, pid) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kvBi(T("مستوى الدراسة"), studyAr(p), studyFr(p)) + kvBi(T("مكان العمل"), p.work, p.work_fr) + addrPartsRows(a) + addrFrRow(a, pid) + stayRow(p, pid) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -2501,7 +2539,7 @@
   }
 
   function buildCSV() {
-    var head = [T("البلد"), T("البلد (فرنسي)"), T("الجهة"), T("الجهة (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("الجماعة"), T("الجماعة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("الجنس"), T("الجنس (فرنسي)"), T("الجنسية"), T("الجنسية (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("مكان العمل"), T("مكان العمل (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ساكن من"), T("مدة السكنى (فرنسي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("البلد"), T("البلد (فرنسي)"), T("الجهة"), T("الجهة (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("الجماعة"), T("الجماعة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("الجنس"), T("الجنس (فرنسي)"), T("الجنسية"), T("الجنسية (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("مكان العمل"), T("مكان العمل (فرنسي)"), T("مستوى الدراسة"), T("مستوى الدراسة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ساكن من"), T("مدة السكنى (فرنسي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2514,7 +2552,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], trim(state.settings.pref), trim(state.settings.pref_fr), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.work || "", p.work_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.since || "", p.since ? stayFrText(p) : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], trim(state.settings.pref), trim(state.settings.pref_fr), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.work || "", p.work_fr || "", studyAr(p), studyFr(p), p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.since || "", p.since ? stayFrText(p) : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3761,6 +3799,7 @@
       if (t.id === "importFile" && t.files && t.files[0]) { importData(t.files[0]); return; }
       if (t.id === "cLang") { syncCertLang(); return; }
       if (t.id === "pCin") { t.value = cleanCin(t.value); updateCinHint(); return; }
+      if (t.id === "pRel") updateStudyBox();
       if (t.id === "cCin") { t.value = cleanCin(t.value); return; }
       if (t.id === "bkEvery") { state.settings.backup_every = t.value; storeSave(true); render(); toast(T("تسجل التذكير")); return; }
       if (t.id === "fStreet") { filt.street = t.value; render(); return; }
