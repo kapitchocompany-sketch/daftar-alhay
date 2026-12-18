@@ -1129,6 +1129,8 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "البلد": "Pays",
+    "البلد (فرنسي)": "Pays (français)",
     "المدينة": "Ville",
     "المدينة (فرنسي)": "Ville (français)",
     "زيد المدينة بالفرنسية": "Ajouter la ville en français",
@@ -1464,7 +1466,7 @@
   }
   function addrPartsRows(a) {
     if (!a) return "";
-    return cityRow() + kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
+    return kvBi(T("البلد"), "المغرب", "Maroc") + cityRow() + kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
   }
   function addrFrRow(a, pid) {
     if (!a) return "";
@@ -2397,7 +2399,7 @@
   }
 
   function buildCSV() {
-    var head = [T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("البلد"), T("البلد (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2410,7 +2412,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push(["المغرب", "Maroc", trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
