@@ -1125,6 +1125,11 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "الزوجة بالفرنسية": "Épouse (français)",
+    "الأبناء بالفرنسية": "Enfants (français)",
+    "الزوجة (فرنسي)": "Épouse (français)",
+    "الأبناء (فرنسي)": "Enfants (français)",
+    "الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.": "Les membres enregistrés avec un nom en français sont ajoutés automatiquement.",
     "اسم الأسرة بالفرنسية": "Nom de la famille (français)",
     "اسم الأسرة (فرنسي)": "Nom de la famille (français)",
     "الأسرة": "Famille",
@@ -1505,6 +1510,31 @@
     if (ps.length) return pFull(ps[0]);
     return T("أسرة بلا اسم");
   }
+  function wifeFr(f) {
+    if (trim(f.wife_fr)) return trim(f.wife_fr);
+    var ps = personsOfFamily(f.id), i;
+    for (i = 0; i < ps.length; i++) if (ps[i].rel === "الزوجة" && pFullFr(ps[i])) return pFullFr(ps[i]);
+    return "";
+  }
+  function kidNamesFr(f) {
+    var ps = personsOfFamily(f.id), extra = trim(f.children_fr).replace(/\s*\n\s*/g, ", "), all = [], i, p, full;
+    if (extra) all.push(extra);
+    var low = extra.toLowerCase();
+    for (i = 0; i < ps.length; i++) {
+      p = ps[i];
+      if (p.rel !== "ابن" && p.rel !== "ابنة") continue;
+      full = pFullFr(p);
+      if (!full) continue;
+      if (low && (low.indexOf(full.toLowerCase()) >= 0 || (trim(p.first_fr) && low.indexOf(trim(p.first_fr).toLowerCase()) >= 0))) continue;
+      all.push(full);
+    }
+    return all.join(", ");
+  }
+  function kvStack(k, ar, fr) {
+    if (!ar && !fr) return "";
+    return '<div class="kv"><span class="k">' + k + '</span><div class="v" style="display:flex; flex-direction:column; gap:4px; min-width:0">' +
+      (ar ? "<div>" + esc(ar) + "</div>" : "") + (fr ? '<div dir="ltr" style="text-align:left">' + esc(fr) + "</div>" : "") + "</div></div>";
+  }
   function kidNames(f) {
     var ps = personsOfFamily(f.id), extra = trim(f.children), all = [], i, p, full, fn, dup;
     if (extra) all.push(extra);
@@ -1538,7 +1568,7 @@
     return has(s.toLowerCase(), q);
   }
   function matchFamily(f, q) {
-    var s = [f.head, f.wife, f.children, f.name_fr].join(" ");
+    var s = [f.head, f.wife, f.children, f.name_fr, f.wife_fr, f.children_fr].join(" ");
     return has(s.toLowerCase(), q);
   }
   function matchAddr(a, q) {
@@ -1677,8 +1707,10 @@
       '<div class="field"><label for="fNameFr">' + T("اسم الأسرة بالفرنسية") + " " + T("(اختياري)") + '</label><input id="fNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="AZNAG Mohamed"></div>' +
       T('<div class="field"><label for="fWife">الزوجة</label>') +
         T('<input id="fWife" type="text" placeholder="سمية الزوجة، إلا كانت"></div>') +
+      '<div class="field"><label for="fWifeFr">' + T("الزوجة بالفرنسية") + " " + T("(اختياري)") + '</label><input id="fWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="ALAOUI Fatima"></div>' +
       T('<div class="field"><label for="fChildren">الأبناء</label>') +
         T('<textarea id="fChildren" placeholder="أسماء الأبناء، وحّدهم بـ ، ولا بـ سطر"></textarea></div>') +
+      '<div class="field"><label for="fChildrenFr">' + T("الأبناء بالفرنسية") + " " + T("(اختياري)") + '</label><textarea id="fChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef"></textarea></div>' +
       T('<div class="field"><label>صورة الباب (اختياري)</label><div class="photo-box">') +
         '<img id="fPhotoPrev" alt="" style="display:none">' +
         T('<div style="flex:1"><div class="btn-line file-btn">تصوير أو اختيار صورة') +
@@ -1966,7 +1998,7 @@
         if (createdAddr) state.addresses.pop();
         return;
       }
-      fam = { id: uid(), address_id: addr.id, head: fh, name_fr: $("fNameFr") ? trim($("fNameFr").value).replace(/\s+/g, " ") : "", wife: fw, children: fc, photo: form.photo || "", created_at: nowISO(), updated_at: nowISO() };
+      fam = { id: uid(), address_id: addr.id, head: fh, name_fr: $("fNameFr") ? trim($("fNameFr").value).replace(/\s+/g, " ") : "", wife_fr: $("fWifeFr") ? trim($("fWifeFr").value).replace(/\s+/g, " ") : "", children_fr: $("fChildrenFr") ? trim($("fChildrenFr").value) : "", wife: fw, children: fc, photo: form.photo || "", created_at: nowISO(), updated_at: nowISO() };
       state.families.push(fam);
       createdFam = true;
     }
@@ -2134,7 +2166,7 @@
       "<h3>" + esc(famTitle(f)) + "</h3>" +
       (famTitleFr(f) ? '<div class="latname" dir="ltr">' + esc(famTitleFr(f)) + "</div>" : "") +
       '<div class="sub">' + (a ? esc(addrLine(a)) : "") + "</div>" +
-      kv(T("الزوجة"), f.wife) + kv(T("الأبناء"), kidNames(f)) +
+      kvBi(T("الزوجة"), f.wife, wifeFr(f)) + kvStack(T("الأبناء"), kidNames(f), kidNamesFr(f)) +
       (f.photo ? '<img class="detail-photo" src="' + f.photo + '" alt="">' : "") +
       T('<div class="sechead" style="margin-top:16px">الأفراد (') + ps.length + ")</div>" + rows +
       '<div class="sheet-actions" style="margin-top:14px">' +
@@ -2214,7 +2246,10 @@
       '<div class="field"><label for="eNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="eNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.name_fr || "") + '" placeholder="' + esc((function () { var h = famHeadPerson(f); return (h && pFullFr(h)) || "AZNAG Mohamed"; })()) + '"></div>' +
       '<div class="hint" style="margin:-6px 2px 14px">' + T("إلا خليتيها خاوية، كياخد الاسم بالفرنسية ديال رب الأسرة.") + "</div>" +
       T('<div class="field"><label for="eWife">الزوجة</label><input id="eWife" type="text" value="') + esc(f.wife || "") + '"></div>' +
+      '<div class="field"><label for="eWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="eWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.wife_fr || "") + '" placeholder="' + esc(wifeFr({ id: f.id }) || "ALAOUI Fatima") + '"></div>' +
       T('<div class="field"><label for="eChildren">الأبناء</label><textarea id="eChildren">') + esc(f.children || "") + "</textarea></div>" +
+      '<div class="field"><label for="eChildrenFr">' + T("الأبناء بالفرنسية") + '</label><textarea id="eChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef">' + esc(f.children_fr || "") + "</textarea></div>" +
+      '<div class="hint" style="margin:-6px 2px 14px">' + T("الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.") + "</div>" +
       T('<div class="field"><label>صورة الباب</label><div class="photo-box">') +
         '<img id="ePrev" alt="" ' + (editPhoto ? 'src="' + editPhoto + '" style="display:block"' : 'style="display:none"') + ">" +
         T('<div style="flex:1"><div class="btn-line file-btn">تصوير أو اختيار صورة<input id="ePhoto" type="file" accept="image/*" capture="environment"></div>') +
@@ -2309,7 +2344,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2322,7 +2357,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3478,6 +3513,8 @@
     if (!f) return;
     f.head = trim($("eHead").value);
     if ($("eNameFr")) f.name_fr = trim($("eNameFr").value).replace(/\s+/g, " ");
+    if ($("eWifeFr")) f.wife_fr = trim($("eWifeFr").value).replace(/\s+/g, " ");
+    if ($("eChildrenFr")) f.children_fr = trim($("eChildrenFr").value);
     f.wife = trim($("eWife").value);
     f.children = trim($("eChildren").value);
     f.photo = editPhoto;
