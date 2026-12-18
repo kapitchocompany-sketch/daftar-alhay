@@ -571,6 +571,10 @@
         <label for="setHay">اسم الحي الحالي</label>
         <input id="setHay" type="text" placeholder="مثال: حي السلام">
       </div>
+      <div class="field" style="margin-bottom:6px">
+        <label for="setHayFr">اسم الحي بالفرنسية</label>
+        <input id="setHayFr" type="text" dir="ltr" placeholder="Hay Salam" autocorrect="off" spellcheck="false">
+      </div>
       <div class="hint" id="storageNote"></div>
     </div>
     <div class="card">
@@ -1125,6 +1129,9 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "الحي بالفرنسية": "Quartier (français)",
+    "الحي (فرنسي)": "Quartier (français)",
+    "اسم الحي بالفرنسية": "Nom du quartier (français)",
     "الزنقة بالفرنسية": "Rue (français)",
     "الزنقة (فرنسي)": "Rue (français)",
     "الزوجة بالفرنسية": "Épouse (français)",
@@ -1185,7 +1192,7 @@
 
   var VERSION_TEXT = T("الإصدار 4");
   var REL_ORDER = { "رب الأسرة": 0, "الزوجة": 1, "ابن": 2, "ابنة": 3, "أخرى": 4 };
-  var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt", "last_backup", "last_change", "backup_every", "backup_snooze"];
+  var SETTING_KEYS = ["hay", "hay_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt", "last_backup", "last_change", "backup_every", "backup_snooze"];
   var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
   var Lock = { hiddenAt: 0, after: 60000 };
   var filt = { chip: "", street: "" };
@@ -1431,17 +1438,23 @@
     var rest = trim(m[2]);
     return /^[0-9A-Za-z\-\/ ]+$/.test(rest) ? STREET_FR[w] + " " + rest.toUpperCase() : "";
   }
+  function hayFr(a) {
+    if (!a) return "";
+    if (trim(a.hay_fr)) return trim(a.hay_fr);
+    if (trim(a.hay) && trim(a.hay) === trim(state.settings.hay) && trim(state.settings.hay_fr)) return trim(state.settings.hay_fr);
+    return "";
+  }
   function zokkaFr(a) { return a ? (trim(a.zokka_fr) || autoZokkaFr(a.zokka)) : ""; }
   function darFr(a) { return a && a.dar ? "N° " + a.dar + (a.apt ? ", Apt " + a.apt : "") : ""; }
   function darAr(a) { return a && a.dar ? a.dar + (a.apt ? T("، ") + T("شقة ") + a.apt : "") : ""; }
   function addrFrBuilt(a) {
-    var bits = [darFr(a), zokkaFr(a)], out = [], i;
+    var bits = [darFr(a), zokkaFr(a), hayFr(a)], out = [], i;
     for (i = 0; i < bits.length; i++) if (bits[i]) out.push(bits[i]);
     return out.join(", ");
   }
   function addrPartsRows(a) {
     if (!a) return "";
-    return kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
+    return kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
   }
   function addrFrRow(a, pid) {
     if (!a) return "";
@@ -1597,7 +1610,7 @@
     return has(s.toLowerCase(), q);
   }
   function matchAddr(a, q) {
-    var s = [a.hay, a.zokka, a.dar, a.apt, a.addr_fr, zokkaFr(a)].join(" ");
+    var s = [a.hay, a.zokka, a.dar, a.apt, a.addr_fr, zokkaFr(a), hayFr(a)].join(" ");
     return has(s.toLowerCase(), q);
   }
 
@@ -1823,6 +1836,7 @@
         T('<div class="field"><label for="aApt">رقم الشقة</label><input id="aApt" type="text" placeholder="4"></div>') +
       "</div>" +
       T('<div class="field"><label for="aHay">الحي</label><input id="aHay" type="text" placeholder="اسم الحي"></div>') +
+      '<div class="field"><label for="aHayFr">' + T("الحي بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(state.settings.hay_fr || "Hay Salam") + '"></div>' +
       '<div class="field"><label for="aZokkaFr">' + T("الزنقة بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Rue 3"></div>' +
       '<div class="field"><label for="aAddrFr">' + T("العنوان بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="N° 12, Rue ..., Hay ..."></div>' +
       '<div id="sugBox"></div>' +
@@ -2009,7 +2023,7 @@
       if (!dar && !zokka) { flagField("aZokka", T("عمّر الشارع أو الزنقة ورقم الدار.")); return; }
       var matches = findAddrMatches(zokka, dar, apt);
       if (matches.length && !form.forceNewAddr) { toast(T("هاد العنوان كاين. اختارو من اللائحة فوق.")); return; }
-      addr = { id: uid(), hay: hay || state.settings.hay || "", zokka: zokka, dar: dar, apt: apt, addr_fr: $("aAddrFr") ? trim($("aAddrFr").value).replace(/\s+/g, " ") : "", zokka_fr: $("aZokkaFr") ? trim($("aZokkaFr").value).replace(/\s+/g, " ") : "", created_at: nowISO(), updated_at: nowISO() };
+      addr = { id: uid(), hay: hay || state.settings.hay || "", zokka: zokka, dar: dar, apt: apt, addr_fr: $("aAddrFr") ? trim($("aAddrFr").value).replace(/\s+/g, " ") : "", zokka_fr: $("aZokkaFr") ? trim($("aZokkaFr").value).replace(/\s+/g, " ") : "", hay_fr: $("aHayFr") ? trim($("aHayFr").value).replace(/\s+/g, " ") : "", created_at: nowISO(), updated_at: nowISO() };
       state.addresses.push(addr);
       createdAddr = true;
     }
@@ -2295,6 +2309,7 @@
     openSheet(
       T("<h3>تعديل العنوان</h3><div class=\"sub\">صحح الزنقة، رقم الدار ولا الشقة إلا كان فيهم غلط.</div>") +
       T('<div class="field"><label for="eHay">الحي</label><input id="eHay" type="text" value="') + esc(a.hay || "") + '"></div>' +
+      '<div class="field"><label for="eHayFr">' + T("الحي بالفرنسية") + '</label><input id="eHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.hay_fr || "") + '" placeholder="' + esc(hayFr({ hay: a.hay }) || "Hay Salam") + '"></div>' +
       T('<div class="field"><label for="eZokka">الشارع أو الزنقة</label><input id="eZokka" type="text" value="') + esc(a.zokka || "") + '"></div>' +
       '<div class="field"><label for="eZokkaFr">' + T("الزنقة بالفرنسية") + '</label><input id="eZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.zokka_fr || "") + '" placeholder="' + esc(autoZokkaFr(a.zokka) || "Rue 3") + '"></div>' +
       T('<div class="row"><div class="field"><label for="eDar">رقم الدار</label><input id="eDar" type="text" value="') + esc(a.dar || "") + '"></div>' +
@@ -2308,7 +2323,7 @@
   }
   function addrFrHint(a) {
     var b = addrFrBuilt(a);
-    return b ? b + (zokkaFr(a) ? ", Hay ..." : ", Rue ..., Hay ...") : "N° 12, Rue ..., Hay ...";
+    return b ? b + (zokkaFr(a) ? "" : ", Rue ...") + (hayFr(a) ? "" : ", Hay ...") : "N° 12, Rue ..., Hay ...";
   }
 
   /* ---------- حذف ---------- */
@@ -2372,7 +2387,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2385,7 +2400,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -2528,7 +2543,7 @@
         }
       }
       if (data.settings) {
-        var ik = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang"];
+        var ik = ["hay", "hay_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang"];
         for (i = 0; i < ik.length; i++) {
           if (data.settings[ik[i]] && !state.settings[ik[i]]) state.settings[ik[i]] = String(data.settings[ik[i]]);
         }
@@ -2554,7 +2569,7 @@
   }
 
   /* ---------- إعدادات الشهادة ---------- */
-  var SET_FIELDS = { setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left", setSignerFr: "signer_fr", setSignerTitleFr: "signer_title_fr", setCityFr: "city_fr" };
+  var SET_FIELDS = { setHayFr: "hay_fr", setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left", setSignerFr: "signer_fr", setSignerTitleFr: "signer_title_fr", setCityFr: "city_fr" };
   function fillSettings() {
     if ($("setHay")) $("setHay").value = state.settings.hay || "";
     var k;
@@ -3555,6 +3570,7 @@
     var a = addrById(id);
     if (!a) return;
     a.hay = trim($("eHay").value);
+    if ($("eHayFr")) a.hay_fr = trim($("eHayFr").value).replace(/\s+/g, " ");
     a.zokka = trim($("eZokka").value);
     a.dar = trim($("eDar").value);
     a.apt = trim($("eApt").value);
