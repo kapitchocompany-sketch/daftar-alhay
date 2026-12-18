@@ -163,6 +163,7 @@
   .person .pbody{flex:1; min-width:0}
   .callbtn{flex:none; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); border:1px solid var(--line); text-decoration:none; -webkit-tap-highlight-color:transparent}
   .callbtn:active{transform:scale(.94)}
+  .linkbtn{background:none; border:0; padding:0 2px; font:inherit; font-size:12.5px; font-weight:800; color:var(--accent-ink); cursor:pointer; text-decoration:underline; text-underline-offset:3px}
   .latname{font-size:13px; font-weight:700; color:var(--muted); letter-spacing:.3px; margin:-4px 0 4px; text-align:right}
   html[dir=ltr] .latname{text-align:left}
   .callbtn svg{width:18px; height:18px; fill:currentColor}
@@ -1116,6 +1117,14 @@
     "المهنة (فرنسي)": "Profession (français)"
   };
   (function () { var k; for (k in FR10) if (FR10.hasOwnProperty(k)) FR2[k] = FR10[k]; })();
+  var FR11 = {
+    "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
+    "(اختياري)": "(facultatif)",
+    "تعديل": "Modifier",
+    "العنوان (فرنسي)": "Adresse (français)",
+    "كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.": "Utilisée pour le certificat en français ; commune à tous les habitants de ce logement."
+  };
+  (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   (function () { var k; for (k in FR7) if (FR7.hasOwnProperty(k)) FR2[k] = FR7[k]; })();
   (function () { var k; for (k in FR6) if (FR6.hasOwnProperty(k) && !FR2.hasOwnProperty(k)) FR2[k] = FR6[k]; })();
   (function () { var k; for (k in FR5) if (FR5.hasOwnProperty(k)) FR2[k] = FR5[k]; })();
@@ -1389,6 +1398,12 @@
     if (a.apt) bits.push(T("شقة ") + a.apt);
     return bits.join(" · ");
   }
+  function addrFrRow(a, pid) {
+    if (!a) return "";
+    if (a.addr_fr) return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v">' + ltr(a.addr_fr) +
+      ' <button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">' + T("تعديل") + "</button></span></div>";
+    return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v"><button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">+ ' + T("زيد العنوان بالفرنسية") + "</button></span></div>";
+  }
   function kvBi(k, ar, fr) {
     if (!ar && !fr) return "";
     return '<div class="kv"><span class="k">' + k + '</span><span class="v">' + esc(ar || "") + (ar && fr ? ' <span style="color:var(--muted)">·</span> ' : "") + ltr(fr || "") + "</span></div>";
@@ -1454,7 +1469,7 @@
     return has(s.toLowerCase(), q);
   }
   function matchAddr(a, q) {
-    var s = [a.hay, a.zokka, a.dar, a.apt].join(" ");
+    var s = [a.hay, a.zokka, a.dar, a.apt, a.addr_fr].join(" ");
     return has(s.toLowerCase(), q);
   }
 
@@ -1677,6 +1692,7 @@
         T('<div class="field"><label for="aApt">رقم الشقة</label><input id="aApt" type="text" placeholder="4"></div>') +
       "</div>" +
       T('<div class="field"><label for="aHay">الحي</label><input id="aHay" type="text" placeholder="اسم الحي"></div>') +
+      '<div class="field"><label for="aAddrFr">' + T("العنوان بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="N° 12, Rue ..., Hay ..."></div>' +
       '<div id="sugBox"></div>' +
       T('<div class="sechead" id="famHead" style="display:none">أسرة جديدة</div>') +
       '<div id="familyBox" style="display:none">' + familyFieldsHTML() + "</div>";
@@ -1860,7 +1876,7 @@
       if (!dar && !zokka) { flagField("aZokka", T("عمّر الشارع أو الزنقة ورقم الدار.")); return; }
       var matches = findAddrMatches(zokka, dar, apt);
       if (matches.length && !form.forceNewAddr) { toast(T("هاد العنوان كاين. اختارو من اللائحة فوق.")); return; }
-      addr = { id: uid(), hay: hay || state.settings.hay || "", zokka: zokka, dar: dar, apt: apt, created_at: nowISO(), updated_at: nowISO() };
+      addr = { id: uid(), hay: hay || state.settings.hay || "", zokka: zokka, dar: dar, apt: apt, addr_fr: $("aAddrFr") ? trim($("aAddrFr").value).replace(/\s+/g, " ") : "", created_at: nowISO(), updated_at: nowISO() };
       state.addresses.push(addr);
       createdAddr = true;
     }
@@ -1986,6 +2002,7 @@
     }
     openSheet(
       T("<h3>دار ") + esc(a.dar || "—") + (a.apt ? T(" · شقة ") + esc(a.apt) : "") + " · " + esc(streetName(a)) + "</h3>" +
+      (a.addr_fr ? '<div class="latname" dir="ltr">' + esc(a.addr_fr) + "</div>" : "") +
       '<div class="sub">' + esc(a.hay || "") + (a.hay ? " · " : "") + famWord(fams.length) + " · " + peopleWord(personsOfAddress(id).length) + "</div>" +
       rows +
       '<div class="sheet-actions" style="margin-top:14px">' +
@@ -2095,7 +2112,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kv(T("رقم البطاقة الوطنية"), p.cin, true) + kv(T("تاريخ الازدياد"), p.birth, true) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
-      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrFrRow(a, pid) + kv(T("الحالة العائلية"), T(p.hala || "")) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -2129,18 +2146,27 @@
     );
   }
 
-  function openAddressEdit(id) {
+  var addrEditReturn = null;
+  function openAddressEdit(id, pid, focusFr) {
     var a = addrById(id);
     if (!a) return;
+    addrEditReturn = pid || null;
     openSheet(
       T("<h3>تعديل العنوان</h3><div class=\"sub\">صحح الزنقة، رقم الدار ولا الشقة إلا كان فيهم غلط.</div>") +
       T('<div class="field"><label for="eHay">الحي</label><input id="eHay" type="text" value="') + esc(a.hay || "") + '"></div>' +
       T('<div class="field"><label for="eZokka">الشارع أو الزنقة</label><input id="eZokka" type="text" value="') + esc(a.zokka || "") + '"></div>' +
       T('<div class="row"><div class="field"><label for="eDar">رقم الدار</label><input id="eDar" type="text" value="') + esc(a.dar || "") + '"></div>' +
       T('<div class="field"><label for="eApt">رقم الشقة</label><input id="eApt" type="text" value="') + esc(a.apt || "") + '"></div></div>' +
+      '<div class="field"><label for="eAddrFr">' + T("العنوان بالفرنسية") + '</label><input id="eAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(addrFrHint(a)) + '" value="' + esc(a.addr_fr || "") + '"></div>' +
+      '<div class="hint" style="margin:-6px 2px 14px">' + T("كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.") + "</div>" +
       '<div class="sheet-actions"><button class="btn-primary" data-act="addr-edit-save" data-id="' + id + T('">حفظ</button>') +
       '<button class="btn-line" data-act="addr-edit-cancel" data-id="' + id + T('">إلغاء</button></div>')
     );
+    if (focusFr && $("eAddrFr")) { try { $("eAddrFr").focus(); } catch (e) {} }
+  }
+  function addrFrHint(a) {
+    var d = a && a.dar ? "N° " + a.dar + (a.apt ? ", Apt " + a.apt : "") + ", " : "N° 12, ";
+    return d + "Rue ..., Hay ...";
   }
 
   /* ---------- حذف ---------- */
@@ -2204,7 +2230,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("العلاقة برب الأسرة"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2217,7 +2243,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", p.rel, p.cin, p.birth, p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3308,7 +3334,8 @@
     if (act === "fam-edit-save") { saveFamilyEdit(fid); return; }
     if (act === "fam-edit-cancel") { openFamily(fid); return; }
     if (act === "addr-edit-save") { saveAddressEdit(id); return; }
-    if (act === "addr-edit-cancel") { openAddress(id); return; }
+    if (act === "addr-edit-cancel") { var bk = addrEditReturn; addrEditReturn = null; if (bk && personById(bk)) openPerson(bk); else openAddress(id); return; }
+    if (act === "person-addr-fr") { openAddressEdit(id, pid, true); return; }
     if (act === "edit-clearphoto") {
       editPhoto = "";
       if ($("ePrev")) { $("ePrev").style.display = "none"; $("ePrev").removeAttribute("src"); }
@@ -3369,9 +3396,11 @@
     a.zokka = trim($("eZokka").value);
     a.dar = trim($("eDar").value);
     a.apt = trim($("eApt").value);
+    if ($("eAddrFr")) a.addr_fr = trim($("eAddrFr").value).replace(/\s+/g, " ");
     a.updated_at = nowISO();
     storeSave();
-    render(); openAddress(id); toast(T("تعدل العنوان"));
+    var back = addrEditReturn; addrEditReturn = null;
+    render(); if (back && personById(back)) openPerson(back); else openAddress(id); toast(T("تعدل العنوان"));
   }
 
   function onClick(ev) {
