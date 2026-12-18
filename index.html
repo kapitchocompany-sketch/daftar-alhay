@@ -1121,6 +1121,7 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "الهاتف (دولي)": "Téléphone (international)",
     "تاريخ الازدياد (فرنسي)": "Date de naissance (français)",
     "اللقب (فرنسي)": "Civilité (français)",
     "العلاقة (فرنسي)": "Lien (français)",
@@ -1428,6 +1429,24 @@
     var fr = dateLongFr(p.birth);
     return '<div class="kv"><span class="k">' + T("تاريخ الازدياد") + '</span><span class="v">' + esc(dateLongAr(p.birth)) +
       (fr ? ' <span style="color:var(--muted)">·</span> ' + ltr(fr) : "") + ' <span style="color:var(--muted); font-weight:400">(' + ltr(dmy(p.birth)) + ")</span></span></div>";
+  }
+  function telParts(tel) {
+    var d = String(tel || "").replace(/[^\d+]/g, "");
+    if (d.indexOf("+212") === 0) d = "0" + d.substring(4);
+    else if (d.indexOf("00212") === 0) d = "0" + d.substring(5);
+    else if (/^212\d{9}$/.test(d)) d = "0" + d.substring(3);
+    if (!/^0\d{9}$/.test(d)) return null;
+    var n = d.substring(1);
+    return {
+      local: d.substring(0, 2) + " " + d.substring(2, 4) + " " + d.substring(4, 6) + " " + d.substring(6, 8) + " " + d.substring(8, 10),
+      intl: "+212 " + n.charAt(0) + " " + n.substring(1, 3) + " " + n.substring(3, 5) + " " + n.substring(5, 7) + " " + n.substring(7, 9)
+    };
+  }
+  function telRow(tel) {
+    if (!tel) return "";
+    var x = telParts(tel);
+    return '<div class="kv"><span class="k">' + T("الهاتف") + '</span><span class="v">' + ltr(x ? x.local : tel) +
+      (x ? ' <span style="color:var(--muted)">·</span> ' + ltr(x.intl) : "") + "</span></div>";
   }
   function relFr(r) { return REL_FR.hasOwnProperty(r) ? REL_FR[r] : ""; }
   function halaFr(h) { return HALA_FR.hasOwnProperty(h) ? HALA_FR[h] : ""; }
@@ -2139,7 +2158,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
-      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrFrRow(a, pid) + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + kv(T("الهاتف"), p.tel, true) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrFrRow(a, pid) + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + kv(T("ملاحظة"), p.notas) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -2257,7 +2276,7 @@
   }
 
   function buildCSV() {
-    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("الحي"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("الزوجة"), T("الأبناء"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2270,7 +2289,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push([a.hay, a.zokka, a.dar, a.apt, a.addr_fr || "", famTitle(f), f.wife, kidNames(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3242,7 +3261,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + "</div>" +
       '<div class="missing"><b>' + esc(statusText(p)) + "</b>" + (p.status_note ? "<br>" + esc(p.status_note) : "") + "</div>" +
-      kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) + kv(T("الهاتف"), p.tel, true) +
+      kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) + telRow(p.tel) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="status-restore" data-pid="' + p.id + '">' + T("رجع للحي") + "</button>" +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
