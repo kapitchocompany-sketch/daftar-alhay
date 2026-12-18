@@ -284,6 +284,13 @@
   .stab th.n, .stab td.n{text-align:end; width:54px}
   .stab tr.click{cursor:pointer}
 
+  .bkbar{background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-ink); border-radius:var(--r-md); padding:12px 14px; margin-bottom:12px; font-size:12.5px; line-height:1.6}
+  .bkbar b{display:block; font-size:14px; font-weight:800; margin-bottom:2px}
+  .bkbar .bkb{display:flex; gap:8px; margin-top:10px}
+  .bkbar .bkb button{min-height:42px; padding:8px 12px; font-size:13px; font-weight:800; border-radius:var(--r-sm)}
+  .bkbar .bkb .go{flex:1; background:var(--warn-ink); color:#fff; border:0}
+  .bkbar .bkb .later{background:transparent; color:var(--warn-ink); border:1px solid var(--warn-line)}
+
   /* ===== القفل ===== */
   .lock{position:fixed; inset:0; z-index:100; background:var(--accent); color:#fff; display:none; align-items:center; justify-content:center; padding:24px}
   .lock.on{display:flex}
@@ -324,6 +331,7 @@
   </div>
   <!-- ===== اللائحة ===== -->
   <section id="view-list" class="view on">
+    <div id="bkBar"></div>
     <div class="search">
       <input id="q" type="search" placeholder="بحث بالاسم، الهاتف، الزنقة أو رقم الدار" autocomplete="off">
     </div>
@@ -432,6 +440,18 @@
       <div style="height:12px"></div>
       <button class="btn-line" id="jsonBtn" data-act="export-json">نسخة احتياطية (JSON)</button>
       <div class="hint">احفظ هاد الملف فـ Google Drive ولا صيفطو لراسك، باش ما تضيعش المعلومات.</div>
+      <div class="hint" id="bkInfo" style="font-weight:700; color:var(--ink-2)"></div>
+      <div class="field" style="margin:12px 0 0">
+        <label for="bkEvery">ذكرني بالنسخة الاحتياطية</label>
+        <select id="bkEvery">
+          <option value="3">كل 3 أيام</option>
+          <option value="7">كل سيمانة</option>
+          <option value="15">كل 15 يوم</option>
+          <option value="30">كل شهر</option>
+          <option value="0">ما تذكرنيش</option>
+        </select>
+      </div>
+      <div class="hint">التذكير كيبان فوق اللائحة غير إلا تزادو تبديلات من بعد آخر نسخة.</div>
     </div>
     <div class="card">
       <div class="sechead">استيراد</div>
@@ -891,6 +911,30 @@
 "المعلومات ديما كتبقى فالتليفون. الانترنيت كيلزم غير باش توصل التحديثات.": "Les données restent toujours sur le téléphone. Internet ne sert qu'à recevoir les mises à jour.",
 "تزاد التطبيق للشاشة الرئيسية": "Application ajoutée à l'écran d'accueil"
 };
+  var FR4 = {
+"ما عمرك درتي نسخة احتياطية": "Aucune sauvegarde faite",
+"إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ Google Drive ولا صيفطها لراسك.": "Si le téléphone est perdu ou changé, toutes les données seront perdues. Faites une sauvegarde et gardez-la sur Google Drive ou envoyez-la-vous.",
+"فات وقت النسخة الاحتياطية": "Il est temps de faire une sauvegarde",
+"آخر نسخة احتياطية كانت قبل ": "Dernière sauvegarde il y a ",
+" يوم، وتزادو تبديلات من بعدها.": " jour(s), et des modifications ont été faites depuis.",
+"نسخة احتياطية دابا": "Sauvegarder maintenant",
+"من بعد": "Plus tard",
+"غادي نفكرك غدا.": "Rappel demain.",
+"آخر نسخة احتياطية: ": "Dernière sauvegarde : ",
+" (قبل ": " (il y a ",
+" يوم)": " jour(s))",
+" (اليوم)": " (aujourd'hui)",
+"مازال ما درتي حتى نسخة احتياطية.": "Aucune sauvegarde pour le moment.",
+"ذكرني بالنسخة الاحتياطية": "Rappel de sauvegarde",
+"كل 3 أيام": "Tous les 3 jours",
+"كل سيمانة": "Chaque semaine",
+"كل 15 يوم": "Tous les 15 jours",
+"كل شهر": "Chaque mois",
+"ما تذكرنيش": "Jamais",
+"التذكير كيبان فوق اللائحة غير إلا تزادو تبديلات من بعد آخر نسخة.": "Le rappel apparaît en haut de la liste seulement si des modifications ont été faites depuis la dernière sauvegarde.",
+"تسجل التذكير": "Rappel enregistré"
+};
+  (function () { var k; for (k in FR4) if (FR4.hasOwnProperty(k)) FR2[k] = FR4[k]; })();
   (function () { var k; for (k in FR3) if (FR3.hasOwnProperty(k)) FR2[k] = FR3[k]; })();
   (function () { var k; for (k in FR2) if (FR2.hasOwnProperty(k)) FR[k] = FR2[k]; })();
   function T(s) { return (LANG === "fr" && FR.hasOwnProperty(s)) ? FR[s] : s; }
@@ -925,7 +969,7 @@
 
   var VERSION_TEXT = T("الإصدار 4");
   var REL_ORDER = { "رب الأسرة": 0, "الزوجة": 1, "ابن": 2, "ابنة": 3, "أخرى": 4 };
-  var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt"];
+  var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt", "last_backup", "last_change", "backup_every", "backup_snooze"];
   var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
   var Lock = { hiddenAt: 0, after: 60000 };
   var filt = { chip: "", street: "" };
@@ -1044,7 +1088,8 @@
     } catch (e) {}
   }
 
-  function storeSave() {
+  function storeSave(noMark) {
+    if (!noMark) state.settings.last_change = nowISO();
     if (Store.mode !== "local") { updateStorageUI(); return false; }
     try {
       window.localStorage.setItem(Store.key, JSON.stringify({
@@ -1188,6 +1233,7 @@
 
   function render() {
     renderCounts();
+    renderBackupBar();
     var box = $("listBox");
     if (!box) return;
     var q = trim($("q") ? $("q").value : "").toLowerCase();
@@ -1939,6 +1985,10 @@
     for (sk in state.settings) if (state.settings.hasOwnProperty(sk) && sk.indexOf("pin_") !== 0) pubSettings[sk] = state.settings[sk];
     var backup = { app: "daftar-alhay", version: 6, exported_at: nowISO(), settings: pubSettings, addresses: state.addresses, families: state.families, persons: state.persons, certs: state.certs };
     download("daftar-alhay-backup-" + stamp() + ".json", JSON.stringify(backup, null, 1), "application/json");
+    state.settings.last_backup = nowISO();
+    state.settings.backup_snooze = "";
+    storeSave(true);
+    render(); renderBackupInfo();
     toast(T("تصاوبت النسخة الاحتياطية فـ التنزيلات."));
   }
 
@@ -2667,10 +2717,49 @@
     renderPwa();
   }
 
+  /* ---------- تذكير النسخة الاحتياطية ---------- */
+  function daysSince(iso) {
+    var t = Date.parse(iso || "");
+    if (isNaN(t)) return null;
+    return Math.floor(((new Date()).getTime() - t) / 86400000);
+  }
+  function backupEvery() {
+    var v = parseInt(state.settings.backup_every, 10);
+    return isNaN(v) ? 7 : v;
+  }
+  function backupDue() {
+    var st = state.settings, every = backupEvery();
+    if (!every || !state.persons.length) return "";
+    if (st.backup_snooze && Date.parse(st.backup_snooze) > (new Date()).getTime()) return "";
+    if (!st.last_backup) return state.persons.length >= 3 ? "never" : "";
+    if (!st.last_change || st.last_change <= st.last_backup) return "";
+    var d = daysSince(st.last_backup);
+    return d !== null && d >= every ? "old" : "";
+  }
+  function renderBackupBar() {
+    var box = $("bkBar");
+    if (!box) return;
+    var due = backupDue();
+    if (!due) { box.innerHTML = ""; return; }
+    box.innerHTML = '<div class="bkbar"><b>' + (due === "never" ? T("ما عمرك درتي نسخة احتياطية") : T("فات وقت النسخة الاحتياطية")) + "</b>" +
+      (due === "never" ? T("إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ Google Drive ولا صيفطها لراسك.")
+        : T("آخر نسخة احتياطية كانت قبل ") + daysSince(state.settings.last_backup) + T(" يوم، وتزادو تبديلات من بعدها.")) +
+      '<div class="bkb"><button type="button" class="go" data-act="export-json">' + T("نسخة احتياطية دابا") + "</button>" +
+      '<button type="button" class="later" data-act="bk-snooze">' + T("من بعد") + "</button></div></div>";
+  }
+  function renderBackupInfo() {
+    var el = $("bkInfo");
+    if (el) {
+      var lb = state.settings.last_backup, d = daysSince(lb);
+      el.innerHTML = lb ? T("آخر نسخة احتياطية: ") + ltr(dmy(lb.substring(0, 10))) + (d === 0 ? T(" (اليوم)") : T(" (قبل ") + d + T(" يوم)")) : T("مازال ما درتي حتى نسخة احتياطية.");
+    }
+    if ($("bkEvery")) $("bkEvery").value = String(backupEvery());
+  }
+
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
-    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); renderPwa(); }
+    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); renderPwa(); renderBackupInfo(); }
       if (view === "stats") renderStats(); showView(view); }
   }
 
@@ -2711,6 +2800,7 @@
     if (act === "warn-backup") { showView("data"); exportJSON(); return; }
     if (act === "cert-form") { openCertForm(pid); return; }
     if (act === "install") { pwaInstall(); return; }
+    if (act === "bk-snooze") { state.settings.backup_snooze = new Date((new Date()).getTime() + 86400000).toISOString(); storeSave(true); renderBackupBar(); toast(T("غادي نفكرك غدا.")); return; }
     if (act === "chip") { var f0 = el.getAttribute("data-f"); filt.chip = filt.chip === f0 ? "" : f0; render(); return; }
     if (act === "chip-clear") { filt.chip = ""; render(); return; }
     if (act === "goto-filter") { filt.chip = el.getAttribute("data-f"); filt.street = ""; if ($("q")) $("q").value = ""; render(); showView("list"); return; }
@@ -2801,6 +2891,7 @@
       }
       if (t.id === "importFile" && t.files && t.files[0]) { importData(t.files[0]); return; }
       if (t.id === "cLang") { syncCertLang(); return; }
+      if (t.id === "bkEvery") { state.settings.backup_every = t.value; storeSave(true); render(); toast(T("تسجل التذكير")); return; }
       if (t.id === "fStreet") { filt.street = t.value; render(); return; }
       if (t.id === "setLogo" && t.files && t.files[0]) {
         shrinkLogo(t.files[0], function (u) {
