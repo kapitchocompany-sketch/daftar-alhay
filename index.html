@@ -485,6 +485,10 @@
         </select>
       </div>
       <div class="field">
+        <label for="pSince">ساكن فهاد الدار من</label>
+        <input id="pSince" type="text" dir="ltr" inputmode="numeric" maxlength="10" placeholder="2015">
+      </div>
+      <div class="field">
         <label for="pTel">الهاتف</label>
         <input id="pTel" type="tel" inputmode="tel" placeholder="06...">
       </div>
@@ -1150,6 +1154,11 @@
     "زيد العنوان بالفرنسية": "Ajouter l'adresse en français",
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
+    "مدة السكنى": "Durée de résidence",
+    "مدة السكنى (فرنسي)": "Durée de résidence (français)",
+    "ساكن من": "Réside depuis",
+    "ساكن فهاد الدار من": "Réside dans ce logement depuis",
+    "زيد تاريخ السكنى": "Ajouter la date d'installation",
     "الجنس": "Sexe",
     "الجنس (فرنسي)": "Sexe (français)",
     "الجنسية": "Nationalité",
@@ -1571,6 +1580,22 @@
     return '<div class="kv"><span class="k">' + T("ملاحظة") + '</span><div class="v" style="display:flex; flex-direction:column; gap:4px; min-width:0">' +
       (p.notas ? '<div style="white-space:pre-line">' + esc(p.notas) + "</div>" : "") +
       (p.notas_fr ? '<div dir="ltr" style="white-space:pre-line; text-align:left">' + esc(p.notas_fr) + "</div>" : "") + "</div></div>";
+  }
+  function sinceYear(p) { var m = /(\d{4})/.exec(String(p.since || "")); return m ? parseInt(m[1], 10) : 0; }
+  function stayFrText(p) {
+    var y = sinceYear(p), n = y ? (new Date()).getFullYear() - y : -1;
+    return "Depuis " + (/^\d{4}$/.test(p.since) ? "" : "le ") + p.since + (n > 0 ? " (" + n + " an" + (n > 1 ? "s" : "") + ")" : n === 0 ? " (moins d'un an)" : "");
+  }
+  function stayRow(p, pid) {
+    var y = sinceYear(p);
+    if (!p.since) {
+      return pid ? '<div class="kv"><span class="k">' + T("مدة السكنى") + '</span><span class="v"><button type="button" class="linkbtn" data-act="sheet-edit-person" data-pid="' + pid + '">+ ' + T("زيد تاريخ السكنى") + "</button></span></div>" : "";
+    }
+    var n = y ? (new Date()).getFullYear() - y : -1;
+    var ar = "من " + p.since, fr = "Depuis " + (/^\d{4}$/.test(p.since) ? "" : "le ") + p.since;
+    if (n > 0) { ar += " (" + (n === 1 ? "عام واحد" : n === 2 ? "عامين" : n + " " + (n <= 10 ? "سنوات" : "سنة")) + ")"; fr += " (" + n + " an" + (n > 1 ? "s" : "") + ")"; }
+    else if (n === 0) { ar += " (" + "أقل من عام" + ")"; fr += " (moins d'un an)"; }
+    return kvBi(T("مدة السكنى"), ar, fr);
   }
   function sexAr(p) { return isFemTitle(p) ? "أنثى" : "ذكر"; }
   function sexFr(p) { return isFemTitle(p) ? "Féminin" : "Masculin"; }
@@ -2000,7 +2025,7 @@
   }
 
   function resetPersonFields() {
-    var ids = ["pFirst", "pLast", "pFirstFr", "pLastFr", "pCin", "pBirth", "pBirthPlace", "pBirthPlaceFr", "pMihna", "pMihnaFr", "pTel", "pNotas", "pNotasFr"], i;
+    var ids = ["pFirst", "pLast", "pFirstFr", "pLastFr", "pCin", "pBirth", "pBirthPlace", "pBirthPlaceFr", "pMihna", "pMihnaFr", "pSince", "pTel", "pNotas", "pNotasFr"], i;
     for (i = 0; i < ids.length; i++) if ($(ids[i])) $(ids[i]).value = "";
     if ($("pHala")) $("pHala").value = "";
     if ($("pRel")) $("pRel").value = "";
@@ -2037,6 +2062,7 @@
     if ($("pHala")) $("pHala").value = p.hala || "";
     if ($("pTel")) $("pTel").value = p.tel || "";
     if ($("pNotas")) $("pNotas").value = p.notas || "";
+    if ($("pSince")) $("pSince").value = p.since || "";
     if ($("pNotasFr")) $("pNotasFr").value = p.notas_fr || "";
     if ($("formTitle")) $("formTitle").innerHTML = T("تعديل معلومات شخص");
     renderAddrBlock();
@@ -2130,6 +2156,7 @@
       hala: $("pHala") ? $("pHala").value : "",
       tel: $("pTel") ? trim($("pTel").value) : "",
       notas: $("pNotas") ? trim($("pNotas").value) : "",
+      since: $("pSince") ? trim($("pSince").value) : "",
       notas_fr: $("pNotasFr") ? trim($("pNotasFr").value) : "",
       created_at: old ? old.created_at : nowISO(),
       updated_at: nowISO()
@@ -2331,7 +2358,7 @@
       (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("الجنس"), sexAr(p), sexFr(p)) + kvBi(T("الجنسية"), natAr(p), natFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
-      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrPartsRows(a) + addrFrRow(a, pid) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + addrPartsRows(a) + addrFrRow(a, pid) + stayRow(p, pid) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -2456,7 +2483,7 @@
   }
 
   function buildCSV() {
-    var head = [T("البلد"), T("البلد (فرنسي)"), T("الجهة"), T("الجهة (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("الجماعة"), T("الجماعة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("الجنس"), T("الجنس (فرنسي)"), T("الجنسية"), T("الجنسية (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("البلد"), T("البلد (فرنسي)"), T("الجهة"), T("الجهة (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("الجماعة"), T("الجماعة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("الجنس"), T("الجنس (فرنسي)"), T("الجنسية"), T("الجنسية (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ساكن من"), T("مدة السكنى (فرنسي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -2469,7 +2496,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], trim(state.settings.pref), trim(state.settings.pref_fr), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], trim(state.settings.pref), trim(state.settings.pref_fr), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.since || "", p.since ? stayFrText(p) : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -2754,7 +2781,7 @@
         opt("ar", T("العربية"), cl === "ar") + opt("fr", "Français", cl === "fr") + opt("both", T("بجوج (عربي + فرنسي)"), cl === "both") + "</select></div>" +
       '<div class="row"><div class="field"><label for="cTitle">' + T("اللقب") + '</label><select id="cTitle">' +
         opt("السيد", LANG === "fr" ? "Monsieur" : "السيد / Monsieur", !fem) + opt("السيدة", LANG === "fr" ? "Madame" : "السيدة / Madame", fem) + "</select></div>" +
-      inp("cSince", T("ساكن من (اختياري)"), "", T("مثال: 2015"), false) + "</div>" +
+      inp("cSince", T("ساكن من (اختياري)"), p.since || "", T("مثال: 2015"), false) + "</div>" +
       '<div class="field"><label for="cCin">' + T("رقم البطاقة الوطنية") + (LANG === "fr" ? "" : " · N° CIN") + "</label>" +
         '<input id="cCin" type="text" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase" placeholder="AB123456" value="' + esc(p.cin || "") + '"></div>' +
       '<div id="cArBox"><div class="field"><label for="cPurpose">' + T("الغرض من الشهادة") + '</label><input id="cPurpose" type="text" placeholder="' + esc(T("مثال: ملف البطاقة الوطنية")) + '" list="cPurposes">' +
@@ -2841,6 +2868,7 @@
     if (c.lang === "fr") c.purpose = "";
     state.settings.cert_lang = c.lang;
     if (c.title === "السيد" || c.title === "السيدة") p.title = c.title;
+    if (c.since && c.since !== p.since) p.since = c.since;
     state.certs.push(c);
     storeSave();
     openPerson(pid);
