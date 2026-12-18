@@ -243,6 +243,40 @@
   .brand-side{display:flex; flex-direction:column; align-items:flex-end; gap:6px}
   button.brand-tag{min-height:0; cursor:pointer; font-family:inherit}
 
+  /* ===== الفلاتر ===== */
+  .filters{margin:10px -16px 4px; padding:0 16px 4px; display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters select{flex:0 0 auto; width:auto; min-height:38px; padding:6px 12px; font-size:13.5px; border-radius:999px; background:#fff}
+  .chip{flex:0 0 auto; min-height:38px; padding:6px 13px; border-radius:999px; border:1px solid var(--line-2); background:#fff; color:var(--ink-2); font-size:13px; font-weight:700; white-space:nowrap}
+  .chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .chip .n{font-weight:400; opacity:.75; margin-inline-start:4px}
+  .fbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 2px 8px; font-size:12.5px; color:var(--muted)}
+  .fbar button{min-height:34px; padding:4px 10px; font-size:12.5px; font-weight:700; border:1px solid var(--line-2); background:#fff; color:var(--ink-2)}
+  .prow{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:11px 13px; margin-bottom:8px; box-shadow:var(--shadow)}
+  .prow .pn{font-weight:800; font-size:15px; line-height:1.4}
+  .prow .pm{font-size:12px; color:var(--muted); margin-top:2px}
+  .prow .why{font-size:12px; color:var(--warn-ink); margin-top:4px}
+
+  /* ===== الإحصائيات ===== */
+  .kpis{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .kpi{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 12px}
+  .kpi b{display:block; font-size:22px; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--ink)}
+  .kpi span{font-size:12px; color:var(--muted)}
+  .bar{display:grid; grid-template-columns:minmax(90px,38%) 1fr auto; align-items:center; gap:10px; padding:7px 0; font-size:13.5px}
+  .bar .bl{color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .bar .bt{height:10px; background:var(--accent-soft); border-radius:5px; overflow:hidden}
+  .bar .bf{height:100%; background:var(--accent); border-radius:5px; min-width:2px}
+  .bar .bv{font-weight:800; font-variant-numeric:tabular-nums; min-width:34px; text-align:end}
+  .bar.click{cursor:pointer}
+  .bar.click .bl{text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:3px}
+  .bar.warn .bf{background:#c58a1c}
+  .bar.warn .bt{background:var(--warn-bg)}
+  .stab{width:100%; border-collapse:collapse; font-size:13.5px}
+  .stab th{font-size:11.5px; color:var(--muted); font-weight:700; text-align:start; padding:6px 4px; border-bottom:1px solid var(--line-2)}
+  .stab td{padding:8px 4px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  .stab th.n, .stab td.n{text-align:end; width:54px}
+  .stab tr.click{cursor:pointer}
+
   /* ===== القفل ===== */
   .lock{position:fixed; inset:0; z-index:100; background:var(--accent); color:#fff; display:none; align-items:center; justify-content:center; padding:24px}
   .lock.on{display:flex}
@@ -286,6 +320,7 @@
     <div class="search">
       <input id="q" type="search" placeholder="بحث بالاسم، الهاتف، الزنقة أو رقم الدار" autocomplete="off">
     </div>
+    <div class="filters" id="filters"></div>
     <div id="listBox"></div>
   </section>
 
@@ -362,6 +397,10 @@
     </form>
   </section>
 
+  <!-- ===== الإحصائيات ===== -->
+  <section id="view-stats" class="view">
+    <div id="statsBox"></div>
+  </section>
   <!-- ===== البيانات ===== -->
   <section id="view-data" class="view">
     <div class="card">
@@ -471,6 +510,7 @@
 <nav>
   <button id="nav-list" class="on" data-view="list"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>اللائحة</button>
   <button id="nav-add" data-view="form"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة شخص</button>
+  <button id="nav-stats" data-view="stats"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>إحصائيات</button>
   <button id="nav-data" data-view="data"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></svg>البيانات</button>
 </nav>
 
@@ -781,6 +821,49 @@
 " (عربي + فرنسي)": " (AR + FR)",
 "إضافة شخص فنفس الأسرة": "Ajouter une personne à la même famille"
 };
+  var FR2 = {
+"إحصائيات": "Statistiques",
+"كل الأزقة": "Toutes les rues",
+"راشدين بلا بطاقة": "Adultes sans CIN",
+"قاصرين (أقل من 18)": "Mineurs (moins de 18 ans)",
+"كبار السن (60+)": "Seniors (60+)",
+"أرامل": "Veufs / veuves",
+"بلا تاريخ ازدياد": "Sans date de naissance",
+"بلا هاتف": "Sans téléphone",
+"مكررين": "Doublons possibles",
+"نتيجة": "résultat(s)",
+"مسح الفلتر": "Effacer le filtre",
+" عام": " ans",
+"ما كاين حتى شخص فهاد الفلتر.": "Aucune personne pour ce filtre.",
+"نفس الهاتف: ": "Même téléphone : ",
+"نفس الاسم وتاريخ الازدياد: ": "Même nom et date de naissance : ",
+"مازال ما كاين ما نحسبو. زيد شي أشخاص باش تبان الإحصائيات.": "Rien à calculer pour le moment. Ajoutez des personnes pour voir les statistiques.",
+"نظرة عامة": "Vue d'ensemble",
+"أشخاص": "Personnes",
+"أسر": "Familles",
+"دور": "Maisons",
+"معدل الأفراد فالأسرة": "Moyenne par famille",
+"الأعمار": "Âges",
+"بلا تاريخ": "Inconnu",
+"الحالة العائلية": "Situation familiale",
+"ما محددةش": "Non renseignée",
+"حسب الزنقة": "Par rue",
+"الزنقة": "Rue",
+"المعلومات الناقصة": "Données manquantes",
+"دوس على سطر باش تشوف الأشخاص.": "Appuyez sur une ligne pour voir les personnes.",
+"الشهادات": "Certificats",
+"هاد الشهر": "Ce mois-ci",
+"هاد العام": "Cette année",
+"المجموع": "Total",
+"البطاقة الوطنية (الراشدين)": "CIN (adultes)",
+"تاريخ الازدياد": "Date de naissance",
+"الهاتف": "Téléphone",
+"عندهم": "renseigné",
+"كاين شخص آخر بنفس رقم الهاتف: ": "Une autre personne a le même numéro de téléphone : ",
+". واش نكملو؟": ". Continuer ?",
+"الأعمار مأخوذة من تاريخ الازدياد.": "Âges calculés à partir de la date de naissance."
+};
+  (function () { var k; for (k in FR2) if (FR2.hasOwnProperty(k)) FR[k] = FR2[k]; })();
   function T(s) { return (LANG === "fr" && FR.hasOwnProperty(s)) ? FR[s] : s; }
   function setLang(l) {
     try { window.localStorage.setItem("daftar_lang", l); } catch (e) {}
@@ -816,6 +899,7 @@
   var SETTING_KEYS = ["hay", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang", "pin_hash", "pin_salt"];
   var state = { addresses: [], families: [], persons: [], certs: [], settings: { hay: "" } };
   var Lock = { hiddenAt: 0, after: 60000 };
+  var filt = { chip: "", street: "" };
   var form = { personId: null, addressId: null, familyId: null, forceNewAddr: false, forceNewFamily: false, photo: "" };
   var editPhoto = "";
   var Store = { mode: "memory", key: "daftar_alhay_v5", lastError: "" };
@@ -1093,6 +1177,13 @@
       }
       if (hit) addrs.push(a);
     }
+    renderFilters();
+    if (filt.street) {
+      var keepA = [];
+      for (i = 0; i < addrs.length; i++) if (streetName(addrs[i]) === filt.street) keepA.push(addrs[i]);
+      addrs = keepA;
+    }
+    if (filt.chip && state.addresses.length) { renderPeopleFilter(box, addrs, q); return; }
 
     if (!state.addresses.length) {
       box.innerHTML = T('<div class="empty"><div class="big">مازال ما كاين حتى عنوان</div><div>دوس على «إضافة شخص» فـ الأسفل باش تبدا.</div></div>');
@@ -1152,7 +1243,7 @@
   }
 
   function showView(name) {
-    var names = ["list", "form", "data"], i, el;
+    var names = ["list", "form", "stats", "data"], i, el;
     for (i = 0; i < names.length; i++) {
       el = $("view-" + names[i]);
       if (el) el.className = "view" + (names[i] === name ? " on" : "");
@@ -1497,6 +1588,21 @@
       updated_at: nowISO()
     };
 
+    var telN = normTel(rec.tel);
+    if (telN.length >= 6) {
+      for (var tj = 0; tj < state.persons.length; tj++) {
+        var tq = state.persons[tj];
+        if ((old && tq.id === old.id) || tq.family_id === fam.id) continue;
+        if (normTel(tq.tel) === telN) {
+          if (!confirm(T("كاين شخص آخر بنفس رقم الهاتف: ") + pFull(tq) + T(". واش نكملو؟"))) {
+            if (createdFam) state.families.pop();
+            if (createdAddr) state.addresses.pop();
+            return;
+          }
+          break;
+        }
+      }
+    }
     var twin = null, ti;
     for (ti = 0; ti < state.persons.length; ti++) {
       var q = state.persons[ti];
@@ -2288,10 +2394,215 @@
     Lock.hiddenAt = 0;
   }
 
+  /* ---------- الأعمار والفلاتر ---------- */
+  function ageOf(p) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(p.birth || ""));
+    if (!m) return null;
+    var now = new Date(), y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    var age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+    return age >= 0 && age < 130 ? age : null;
+  }
+  function normTel(v) { return String(v || "").replace(/[^\d]/g, "").replace(/^212/, "0"); }
+  function dupInfo() {
+    var tels = {}, keys = {}, out = {}, i, p, t, k;
+    for (i = 0; i < state.persons.length; i++) {
+      p = state.persons[i];
+      t = normTel(p.tel);
+      if (t.length >= 6) (tels[t] = tels[t] || []).push(p);
+      if (p.birth) { k = pFull(p) + "|" + p.birth; (keys[k] = keys[k] || []).push(p); }
+    }
+    var mark = function (groups, label) {
+      var g, j, n;
+      for (g in groups) if (groups.hasOwnProperty(g) && groups[g].length > 1) {
+        for (j = 0; j < groups[g].length; j++) {
+          var others = [];
+          for (n = 0; n < groups[g].length; n++) if (n !== j) others.push(pFull(groups[g][n]));
+          out[groups[g][j].id] = (out[groups[g][j].id] ? out[groups[g][j].id] + " · " : "") + T(label) + others.join(T("، "));
+        }
+      }
+    };
+    mark(tels, "نفس الهاتف: ");
+    mark(keys, "نفس الاسم وتاريخ الازدياد: ");
+    return out;
+  }
+  var CHIPS = [
+    ["adultnocin", "راشدين بلا بطاقة"],
+    ["minor", "قاصرين (أقل من 18)"],
+    ["senior", "كبار السن (60+)"],
+    ["widow", "أرامل"],
+    ["nobirth", "بلا تاريخ ازدياد"],
+    ["notel", "بلا هاتف"],
+    ["dup", "مكررين"]
+  ];
+  function chipTest(key, p, dups) {
+    var age = ageOf(p);
+    if (key === "adultnocin") return !trim(p.cin) && (age === null || age >= 18);
+    if (key === "minor") return age !== null && age < 18;
+    if (key === "senior") return age !== null && age >= 60;
+    if (key === "widow") return p.hala === "أرمل" || p.hala === "أرملة";
+    if (key === "nobirth") return !p.birth;
+    if (key === "notel") return !trim(p.tel);
+    if (key === "dup") return !!dups[p.id];
+    return true;
+  }
+  function personsInStreet(street) {
+    var out = [], i;
+    for (i = 0; i < state.persons.length; i++) {
+      var f = familyById(state.persons[i].family_id), a = f ? addrById(f.address_id) : null;
+      if (!street || (a && streetName(a) === street)) out.push(state.persons[i]);
+    }
+    return out;
+  }
+  function renderFilters() {
+    var box = $("filters");
+    if (!box) return;
+    if (!state.persons.length) { box.innerHTML = ""; return; }
+    var streets = {}, list = [], i;
+    for (i = 0; i < state.addresses.length; i++) {
+      var k = streetName(state.addresses[i]);
+      if (!streets[k]) { streets[k] = 1; list.push(k); }
+    }
+    list.sort(function (x, y) { return x.localeCompare(y, "ar"); });
+    if (filt.street && !streets[filt.street]) filt.street = "";
+    var html = '<select id="fStreet"><option value="">' + esc(T("كل الأزقة")) + "</option>";
+    for (i = 0; i < list.length; i++) html += '<option value="' + esc(list[i]) + '"' + (list[i] === filt.street ? " selected" : "") + ">" + esc(list[i]) + "</option>";
+    html += "</select>";
+    var pool = personsInStreet(filt.street), dups = dupInfo(), c, j, n;
+    for (i = 0; i < CHIPS.length; i++) {
+      n = 0;
+      for (j = 0; j < pool.length; j++) if (chipTest(CHIPS[i][0], pool[j], dups)) n++;
+      c = CHIPS[i][0] === filt.chip;
+      if (!n && !c) continue;
+      html += '<button type="button" class="chip' + (c ? " on" : "") + '" data-act="chip" data-f="' + CHIPS[i][0] + '">' + esc(T(CHIPS[i][1])) + '<span class="n">' + n + "</span></button>";
+    }
+    box.innerHTML = html;
+  }
+  function renderPeopleFilter(box, addrs, q) {
+    var allowed = {}, i, j, out = [], dups = dupInfo();
+    for (i = 0; i < addrs.length; i++) allowed[addrs[i].id] = addrs[i];
+    for (i = 0; i < state.persons.length; i++) {
+      var p = state.persons[i], f = familyById(p.family_id), a = f ? allowed[f.address_id] : null;
+      if (!a) continue;
+      if (q && !matchPerson(p, q) && !matchAddr(a, q) && !matchFamily(f, q)) continue;
+      if (chipTest(filt.chip, p, dups)) out.push({ p: p, f: f, a: a });
+    }
+    out.sort(function (x, y) { return streetName(x.a).localeCompare(streetName(y.a), "ar") || darNum(x.a) - darNum(y.a) || relSort(x.p, y.p); });
+    var label = "";
+    for (j = 0; j < CHIPS.length; j++) if (CHIPS[j][0] === filt.chip) label = T(CHIPS[j][1]);
+    var html = '<div class="fbar"><span><b>' + esc(label) + "</b> · " + out.length + " " + T("نتيجة") + '</span><button type="button" data-act="chip-clear">' + T("مسح الفلتر") + "</button></div>";
+    if (!out.length) html += '<div class="empty"><div>' + T("ما كاين حتى شخص فهاد الفلتر.") + "</div></div>";
+    for (i = 0; i < out.length; i++) {
+      var r = out[i], age = ageOf(r.p);
+      html += '<div class="prow" data-act="open-person" data-pid="' + r.p.id + '">' +
+        '<div class="pn">' + esc(pFull(r.p)) + '<span class="rel' + (r.p.rel === "رب الأسرة" ? " head" : "") + '">' + esc(T(r.p.rel || "")) + "</span></div>" +
+        '<div class="pm">' + esc(addrLine(r.a)) + (age !== null ? " · " + age + T(" عام") : "") + (r.p.tel ? " · " : "") + ltr(r.p.tel) + "</div>" +
+        (filt.chip === "dup" && dups[r.p.id] ? '<div class="why">' + esc(dups[r.p.id]) + "</div>" : "") +
+        "</div>";
+    }
+    box.innerHTML = html;
+  }
+
+  /* ---------- الإحصائيات ---------- */
+  function barsHTML(rows, opts) {
+    opts = opts || {};
+    var max = 0, i, html = "";
+    for (i = 0; i < rows.length; i++) if (rows[i].v > max) max = rows[i].v;
+    if (opts.max) max = opts.max;
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i], w = max ? Math.round(r.v / max * 100) : 0;
+      html += '<div class="bar' + (r.f ? " click" : "") + (opts.warn ? " warn" : "") + '"' + (r.f ? ' data-act="goto-filter" data-f="' + r.f + '"' : "") + ">" +
+        '<span class="bl">' + (r.ltr ? '<span dir="ltr" style="unicode-bidi:isolate">' + esc(r.k) + "</span>" : esc(r.k)) + '</span><span class="bt"><span class="bf" style="display:block;width:' + w + '%"></span></span>' +
+        '<span class="bv">' + (r.t !== undefined ? r.t : r.v) + "</span></div>";
+    }
+    return html;
+  }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+  function renderStats() {
+    var box = $("statsBox");
+    if (!box) return;
+    var P = state.persons, i;
+    if (!P.length) { box.innerHTML = '<div class="empty"><div>' + T("مازال ما كاين ما نحسبو. زيد شي أشخاص باش تبان الإحصائيات.") + "</div></div>"; return; }
+    var nf = 0;
+    for (i = 0; i < state.families.length; i++) if (personsOfFamily(state.families[i].id).length) nf++;
+    var avg = nf ? (P.length / nf) : 0;
+    var avgTxt = (Math.round(avg * 10) / 10).toString();
+    if (LANG === "fr") avgTxt = avgTxt.replace(".", ",");
+
+    var groups = [["0 – 5", 0, 5], ["6 – 17", 6, 17], ["18 – 29", 18, 29], ["30 – 44", 30, 44], ["45 – 59", 45, 59], ["60+", 60, 200]];
+    var ageRows = [], unknown = 0, adults = 0, adultsCin = 0, withBirth = 0, withTel = 0, g, a;
+    for (g = 0; g < groups.length; g++) ageRows.push({ k: groups[g][0], v: 0, ltr: true });
+    for (i = 0; i < P.length; i++) {
+      a = ageOf(P[i]);
+      if (a === null) unknown++;
+      else for (g = 0; g < groups.length; g++) if (a >= groups[g][1] && a <= groups[g][2]) ageRows[g].v++;
+      if (a === null || a >= 18) { adults++; if (trim(P[i].cin)) adultsCin++; }
+      if (P[i].birth) withBirth++;
+      if (trim(P[i].tel)) withTel++;
+    }
+    ageRows[0].f = "minor"; ageRows[1].f = "minor"; ageRows[5].f = "senior";
+    if (unknown) ageRows.push({ k: T("بلا تاريخ"), v: unknown, f: "nobirth" });
+
+    var halaOrder = ["متزوج", "متزوجة", "أعزب", "عزباء", "مطلق", "مطلقة", "أرمل", "أرملة"], hc = {}, h;
+    for (i = 0; i < P.length; i++) { h = P[i].hala || ""; hc[h] = (hc[h] || 0) + 1; }
+    var halaRows = [];
+    for (i = 0; i < halaOrder.length; i++) if (hc[halaOrder[i]]) halaRows.push({ k: T(halaOrder[i]), v: hc[halaOrder[i]], f: (halaOrder[i] === "أرمل" || halaOrder[i] === "أرملة") ? "widow" : "" });
+    if (hc[""]) halaRows.push({ k: T("ما محددةش"), v: hc[""] });
+
+    var st = {}, order = [], s, rows = "";
+    for (i = 0; i < state.addresses.length; i++) {
+      s = streetName(state.addresses[i]);
+      if (!st[s]) { st[s] = { d: 0, f: 0, p: 0 }; order.push(s); }
+      st[s].d++;
+      st[s].f += familiesOf(state.addresses[i].id).length;
+      st[s].p += personsOfAddress(state.addresses[i].id).length;
+    }
+    order.sort(function (x, y) { return st[y].p - st[x].p || x.localeCompare(y, "ar"); });
+    for (i = 0; i < order.length; i++) {
+      rows += '<tr class="click" data-act="goto-street" data-s="' + esc(order[i]) + '"><td>' + esc(order[i]) + '</td><td class="n">' + st[order[i]].d + '</td><td class="n">' + st[order[i]].f + '</td><td class="n"><b>' + st[order[i]].p + "</b></td></tr>";
+    }
+
+    var now = new Date(), ym = now.getFullYear() + "-" + pad2(now.getMonth() + 1), cm = 0, cy = 0;
+    for (i = 0; i < state.certs.length; i++) {
+      var iso = String(state.certs[i].issued_at || "");
+      if (iso.substring(0, 7) === ym) cm++;
+      if (iso.substring(0, 4) === String(now.getFullYear())) cy++;
+    }
+
+    var comp = [
+      { k: T("البطاقة الوطنية (الراشدين)"), v: pct(adultsCin, adults), t: pct(adultsCin, adults) + "%", f: "adultnocin" },
+      { k: T("تاريخ الازدياد"), v: pct(withBirth, P.length), t: pct(withBirth, P.length) + "%", f: "nobirth" },
+      { k: T("الهاتف"), v: pct(withTel, P.length), t: pct(withTel, P.length) + "%", f: "notel" }
+    ];
+
+    box.innerHTML =
+      '<div class="card"><div class="sechead">' + T("نظرة عامة") + "</div>" +
+        '<div class="kpis">' +
+          '<div class="kpi"><b>' + P.length + "</b><span>" + T("أشخاص") + "</span></div>" +
+          '<div class="kpi"><b>' + state.families.length + "</b><span>" + T("أسر") + "</span></div>" +
+          '<div class="kpi"><b>' + state.addresses.length + "</b><span>" + T("دور") + "</span></div>" +
+          '<div class="kpi"><b>' + avgTxt + "</b><span>" + T("معدل الأفراد فالأسرة") + "</span></div>" +
+        "</div></div>" +
+      '<div class="card"><div class="sechead">' + T("الأعمار") + "</div>" + barsHTML(ageRows) +
+        '<div class="hint">' + T("الأعمار مأخوذة من تاريخ الازدياد.") + "</div></div>" +
+      (halaRows.length ? '<div class="card"><div class="sechead">' + T("الحالة العائلية") + "</div>" + barsHTML(halaRows) + "</div>" : "") +
+      '<div class="card"><div class="sechead">' + T("حسب الزنقة") + '</div><table class="stab"><thead><tr><th>' + T("الزنقة") + '</th><th class="n">' + T("دور") + '</th><th class="n">' + T("أسر") + '</th><th class="n">' + T("أشخاص") + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<div class="card"><div class="sechead">' + T("المعلومات الناقصة") + '<span class="count">' + T("عندهم") + "</span></div>" + barsHTML(comp, { max: 100, warn: true }) +
+        '<div class="hint">' + T("دوس على سطر باش تشوف الأشخاص.") + "</div></div>" +
+      '<div class="card"><div class="sechead">' + T("الشهادات") + "</div>" +
+        '<div class="kpis" style="grid-template-columns:1fr 1fr 1fr">' +
+          '<div class="kpi"><b>' + cm + "</b><span>" + T("هاد الشهر") + "</span></div>" +
+          '<div class="kpi"><b>' + cy + "</b><span>" + T("هاد العام") + "</span></div>" +
+          '<div class="kpi"><b>' + state.certs.length + "</b><span>" + T("المجموع") + "</span></div>" +
+        "</div></div>";
+  }
+
   /* ---------- الأحداث ---------- */
   function navTo(view) {
     if (view === "form") startNewPerson(null, null, false);
-    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); } showView(view); }
+    else { render(); if (view === "data") { renderCertLog(); renderPinBox(); renderHeadPrev(); }
+      if (view === "stats") renderStats(); showView(view); }
   }
 
   function doAct(act, el) {
@@ -2330,6 +2641,10 @@
     if (act === "wipe") { wipeAll(); return; }
     if (act === "warn-backup") { showView("data"); exportJSON(); return; }
     if (act === "cert-form") { openCertForm(pid); return; }
+    if (act === "chip") { var f0 = el.getAttribute("data-f"); filt.chip = filt.chip === f0 ? "" : f0; render(); return; }
+    if (act === "chip-clear") { filt.chip = ""; render(); return; }
+    if (act === "goto-filter") { filt.chip = el.getAttribute("data-f"); filt.street = ""; if ($("q")) $("q").value = ""; render(); showView("list"); return; }
+    if (act === "goto-street") { filt.street = el.getAttribute("data-s"); filt.chip = ""; if ($("q")) $("q").value = ""; render(); showView("list"); return; }
     if (act === "lang-ar") { if (LANG !== "ar") setLang("ar"); return; }
     if (act === "lang-fr") { if (LANG !== "fr") setLang("fr"); return; }
     if (act === "lang-toggle") { setLang(LANG === "fr" ? "ar" : "fr"); return; }
@@ -2416,6 +2731,7 @@
       }
       if (t.id === "importFile" && t.files && t.files[0]) { importData(t.files[0]); return; }
       if (t.id === "cLang") { syncCertLang(); return; }
+      if (t.id === "fStreet") { filt.street = t.value; render(); return; }
       if (t.id === "setLogo" && t.files && t.files[0]) {
         shrinkLogo(t.files[0], function (u) {
           state.settings.cert_logo = u;
