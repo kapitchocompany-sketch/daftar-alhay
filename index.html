@@ -1343,6 +1343,10 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "العنوان": "Adresse",
+    "العنوان فالبطاقة: ": "Adresse sur la carte : ",
+    "ما تقراوش: ": "Non lus : ",
+    "عمّرهم بيدك.": "Saisissez-les à la main.",
     "صورة رب الأسرة من البطاقة": "Photo du chef de famille (depuis la carte)",
     "غادي تبان فالواجهة ديال ملف الأسرة.": "Elle s'affichera en tête de la fiche de la famille.",
     "عدّل القص": "Recadrer",
@@ -2586,6 +2590,8 @@
     if (res.mrzBirth && (res.birthOk || !res.birth)) res.birth = res.mrzBirth;
     if (res.mrzCin) res.cin = res.mrzCin;
     if (res.cin) res.cin = cleanCin(res.cin);
+    var ad = parseCinAddress(clean);
+    res.addrAr = ad.ar; res.addrFr = ad.fr;
     if (!res.sex) {
       for (i = 0; i < clean.length; i++) {
         var sm = noAccents(clean[i].lat).toUpperCase().match(/SEXE\s*:?\s*([MF])\b/);
@@ -2594,6 +2600,81 @@
       }
     }
     return res;
+  }
+
+  // ===== العنوان من ظهر البطاقة =====
+  var AR_CH = /[\u0600-\u06FF]/;
+  var ADDR_LBL_FR = /^(FILS|FILLE|ET\s+DE|SEXE|N[°O]?\s*ETAT|ETAT\s+CIVIL|IDMAR|I<MAR)/;
+  function parseCinAddress(clean) {
+    var out = { ar: "", fr: "" }, i, raw, m, k;
+    for (i = 0; i < clean.length; i++) {
+      raw = clean[i].raw;
+      // بالفرنسية: من بعد «Adresse» حتى أول حرف عربي
+      if (!out.fr && (m = noAccents(raw).match(/ADRESSE\s*[:.;]?\s*/i))) {
+        var rest = raw.slice(m.index + m[0].length), cut = rest.search(AR_CH);
+        if (cut >= 0) rest = rest.slice(0, cut);
+        rest = trim(rest.replace(/\s+/g, " ").replace(/[|_]+/g, " "));
+        if (rest.replace(/[^A-Za-zÀ-ÿ0-9]/g, "").length < 4 && i + 1 < clean.length) {
+          var nx = trim(clean[i + 1].lat), nu = noAccents(nx).toUpperCase();
+          if (!ADDR_LBL_FR.test(nu.replace(/\s+/g, " ")) && !/<</.test(nu)) rest = nx;
+        }
+        out.fr = trim(rest.replace(/[^A-Za-zÀ-ÿ0-9°]+$/, ""));
+      }
+      // بالعربية: من بعد «العنوان»، بلا الحروف اللاتينية
+      k = raw.indexOf("العنوان");
+      if (!out.ar && k >= 0) {
+        var ra = raw.slice(k + 7), lk = noAccents(ra).search(/ADRESSE/i);
+        if (lk >= 0) ra = ra.slice(0, lk);
+        ra = trim(ra.replace(/[A-Za-zÀ-ÿ:;|_]+/g, " ").replace(/\s+/g, " "));
+        if (AR_CH.test(ra)) out.ar = ra;
+      }
+    }
+    return out;
+  }
+  var CITY_AR = /^(أكادير|اكادير|انزكان|إنزكان|أيت ملول|الرباط|سلا|تمارة|الدار البيضاء|المحمدية|القنيطرة|فاس|مكناس|مراكش|طنجة|تطوان|وجدة|الناظور|الحسيمة|بني ملال|خريبكة|سطات|الجديدة|آسفي|الصويرة|تارودانت|تزنيت|كلميم|العيون|الداخلة|ورزازات|الراشيدية|تازة|العرائش|القصر الكبير|برشيد|خنيفرة)$/;
+  function dropCity(x, fr) {
+    var t = trim(x), set = state.settings || {}, c = trim(fr ? set.city_fr : set.city);
+    var key = function (v) { return noAccents(v).toUpperCase().replace(/[^A-Z\u0600-\u06FF]/g, ""); };
+    var words = t.split(" ");
+    if (words.length < 2) return t;
+    var last = words[words.length - 1];
+    var known = fr ? (function () { var dl = $("pPlacesFr"), o = dl ? dl.getElementsByTagName("option") : [], q; for (q = 0; q < o.length; q++) if (key(o[q].value) === key(last)) return true; return false; })() : CITY_AR.test(last);
+    if ((c && key(c) === key(last)) || known) words.pop();
+    return words.join(" ");
+  }
+  function splitAddrAr(a) {
+    var r = { hay: "", zokka: "", dar: "", apt: "" }, m;
+    a = trim(a.replace(/[،,]/g, " ").replace(/\s+/g, " "));
+    if ((m = a.match(/(?:رقم|الرقم|دار|ر)\s*\.?\s*(\d+[أ-ي]?)/))) r.dar = m[1];
+    if ((m = a.match(/شقة\s*(\d+)/))) r.apt = m[1];
+    if ((m = a.match(/((?:زنقة|شارع|ممر|زقاق|طريق)\s+(?:\d+|[^\s\d]+(?:\s+[^\s\d]+)*?))(?=\s+(?:رقم|الرقم|دار|شقة|عمارة|حي|تجزئة|دوار|درب|\d)|\s*$)/))) r.zokka = dropCity(m[1], false);
+    if ((m = a.match(/((?:حي|تجزئة|دوار|إقامة|اقامة|الحي|درب)\s+[^\s\d]+(?:\s+[^\s\d]+)*?)(?=\s+(?:زنقة|شارع|ممر|زقاق|طريق|رقم|الرقم|دار|شقة|عمارة|\d)|\s*$)/))) r.hay = dropCity(m[1], false);
+    if (!r.dar && r.zokka && (m = a.slice(a.indexOf(r.zokka) + r.zokka.length).match(/^\s+(\d+)\b/))) r.dar = m[1];
+    return r;
+  }
+  function splitAddrFr(a) {
+    var r = { hay: "", zokka: "", dar: "", apt: "" }, m, u = noAccents(a).toUpperCase().replace(/[,;]/g, " ").replace(/\s+/g, " ");
+    var KW = "(?:N°?|NR|NO|NUM|RQM|IMM|APPT|APT|ETG|HAY|QUARTIER|LOT|LOTISSEMENT|DOUAR|RES|RESIDENCE|CITE)";
+    if ((m = u.match(/\b(?:N°?|NR|NO|NUM|RQM)\.?\s*(\d+[A-Z]?)\b/))) r.dar = m[1];
+    if ((m = u.match(/\b(?:APPT|APT|APPARTEMENT)\.?\s*(\d+)/))) r.apt = m[1];
+    if ((m = u.match(new RegExp("\\b((?:RUE|ZANKAT|AV|AVENUE|BD|BOULEVARD|IMPASSE|ALLEE)\\.?\\s+(?:\\d+|[A-Z'\\-]+(?:\\s+[A-Z'\\-]+)*?))(?=\\s+(?:" + KW + "\\b|\\d)|\\s*$)")))) r.zokka = titleCaseFr(dropCity(m[1], true));
+    if ((m = u.match(new RegExp("\\b((?:HAY|QUARTIER|LOTISSEMENT|LOT|DOUAR|RESIDENCE|CITE|DERB)\\s+[A-Z'\\-]+(?:\\s+[A-Z'\\-]+)*?)(?=\\s+(?:RUE|ZANKAT|AV|AVENUE|BD|BOULEVARD|IMPASSE|ALLEE|" + KW + ")\\b|\\s+\\d|\\s*$)")))) r.hay = titleCaseFr(dropCity(m[1], true));
+    if (!r.dar && r.zokka && (m = u.slice(u.indexOf(noAccents(r.zokka).toUpperCase()) + r.zokka.length).match(/^\s+(\d+)\b/))) r.dar = m[1];
+    return r;
+  }
+  function addrFrNice(a, p) {
+    var city = "", w = trim(a).split(" "), last = w[w.length - 1] || "";
+    if (w.length > 1 && /^[A-Za-zÀ-ÿ'\-]+$/.test(last) && dropCity(a, true) !== trim(a)) city = placeFrNice(last);
+    if (p.zokka || p.hay) {
+      var bits = [];
+      if (p.dar) bits.push("N° " + p.dar);
+      if (p.apt) bits.push("Appt " + p.apt);
+      if (p.zokka) bits.push(p.zokka);
+      if (p.hay) bits.push(p.hay);
+      if (city) bits.push(city);
+      return bits.join(", ");
+    }
+    return titleCaseFr(a);
   }
 
   function scanApply(r) {
@@ -2614,6 +2695,32 @@
     mark("pBirth", r.birth, false, T("تاريخ الازدياد"));
     mark("pBirthPlaceFr", r.placeFr, false, T("مكان الازدياد"));
     mark("pBirthPlace", r.placeAr, true, T("مكان الازدياد"));
+    // أسرة جديدة والشخص هو رب الأسرة: كنعمرو اسم الأسرة من البطاقة
+    var relNow = $("pRel") ? $("pRel").value : "";
+    if ($("fHead") && (!relNow || relNow === HEAD_REL)) {
+      var fa = trim((($("pFirst") || {}).value || "") + " " + (($("pLast") || {}).value || ""));
+      var ff = trim((($("pLastFr") || {}).value || "") + " " + (($("pFirstFr") || {}).value || ""));
+      mark("fHead", fa, true, T("السمية"));
+      mark("fNameFr", ff, true, T("السمية"));
+    }
+    var addrNote = "";
+    if (r.addrAr || r.addrFr) {
+      var pa = r.addrAr ? splitAddrAr(r.addrAr) : {}, pf = r.addrFr ? splitAddrFr(r.addrFr) : {};
+      if ($("aDar") && !form.addressId) {
+        // عنوان جديد: كنعمرو الخانات ديالو
+        mark("aZokka", pa.zokka, true, T("العنوان"));
+        mark("aZokkaFr", pf.zokka, true, T("العنوان"));
+        mark("aDar", pa.dar || pf.dar, true, T("العنوان"));
+        mark("aApt", pa.apt || pf.apt, true, T("العنوان"));
+        mark("aHay", pa.hay, false, T("العنوان"));
+        mark("aHayFr", pf.hay, false, T("العنوان"));
+        if (r.addrFr) mark("aAddrFr", addrFrNice(r.addrFr, pf), true, T("العنوان"));
+        if (!(pa.zokka || pf.zokka || pa.dar || pf.dar || pa.hay || pf.hay) || (FRM ? !pf.zokka && !(pa.dar || pf.dar) : !pa.zokka && !(pa.dar || pf.dar))) addrNote = FRM ? (r.addrFr || r.addrAr) : (r.addrAr || r.addrFr);
+        try { updateSug(); } catch (eS) {}
+      } else {
+        addrNote = FRM ? (r.addrFr || r.addrAr) : (r.addrAr || r.addrFr);
+      }
+    }
     updateCinHint();
     if (r.cin && $("pCin") && !/\bcinbad\b/.test($("pCin").className)) $("pCin").className = "scanned";
     if (r.sex) { Scan.title = r.sex === "F" ? "السيدة" : "السيد"; var sp = { title: Scan.title }; filled.push(T("الجنس: ") + (LANG === "fr" ? sexFr(sp).toLowerCase() : sexAr(sp))); }
@@ -2631,6 +2738,14 @@
       warn = true;
     }
     if (!FRM && !r.firstAr && r.firstFr && !trim($("pFirst") ? $("pFirst").value : "x")) msg += "\n" + T("الاسم بالعربية ما تقراش، كتبو بيدك.");
+    if (addrNote) msg += "\n" + T("العنوان فالبطاقة: ") + addrNote;
+    var miss = [], has2 = function (id) { var e = $(id); return !!(e && trim(e.value)); };
+    if (!(FRM ? has2("pFirstFr") && has2("pLastFr") : has2("pFirst") && has2("pLast"))) miss.push(T("السمية"));
+    if (!has2("pCin")) miss.push(T("رقم البطاقة"));
+    if (!has2("pBirth")) miss.push(T("تاريخ الازدياد"));
+    if (!has2(FRM ? "pBirthPlaceFr" : "pBirthPlace")) miss.push(T("مكان الازدياد"));
+    if (!r.addrAr && !r.addrFr && Scan.B) miss.push(T("العنوان"));
+    if (miss.length) msg += "\n" + T("ما تقراوش: ") + miss.join(T("، ")) + ". " + T("عمّرهم بيدك.");
     scanStatus(msg, warn);
     toast(T("تقرات البطاقة. راجع المعلومات."));
   }
