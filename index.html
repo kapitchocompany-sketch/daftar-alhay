@@ -202,12 +202,15 @@
   .langpick button small{font-size:13px; font-weight:400; opacity:.85}
   .scanbox{border:1.5px dashed var(--line-2); border-radius:var(--r-md); padding:12px; margin:0 0 16px; background:var(--accent-soft)}
   .scanhead{font-weight:700; font-size:15px}
-  .scanrow{display:flex; gap:10px}
-  .scanslot{flex:1; min-width:0}
-  .scanimg{position:relative; height:92px; border-radius:10px; background:rgba(127,127,127,.12); display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:8px; font-size:13px; color:var(--muted)}
+  .scanrow{display:flex; flex-direction:column; gap:8px}
+  .scanslot{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px}
+  .scanimg{position:relative; flex:0 0 auto; width:96px; height:64px; border-radius:8px; background:rgba(127,127,127,.12); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:24px; opacity:.9}
   .scanimg img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none}
   .scanimg.has img{display:block}
-  .scanimg.has span{position:absolute; bottom:4px; inset-inline-start:6px; background:rgba(0,0,0,.55); color:#fff; border-radius:6px; padding:1px 7px; font-size:12px}
+  .scanimg.has span{display:none}
+  .scanside{flex:1; min-width:0}
+  .scanlbl{font-weight:700; font-size:14px; margin-bottom:6px}
+  .scanslot .photo-btns .file-btn{min-height:44px !important; padding:8px 6px !important; font-size:13.5px}
   .scanstatus{font-size:13px; margin-top:10px; line-height:1.7; white-space:pre-line}
   .scanstatus:empty{display:none}
   .scanstatus.warn{color:var(--danger)}
@@ -433,12 +436,18 @@
         <div class="hint" style="margin:2px 0 10px">صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ.</div>
         <div class="scanrow">
           <div class="scanslot">
-            <div class="scanimg"><img id="scanPrevF" alt=""><span>الوجه</span></div>
-            <div class="photo-btns"><div class="btn-line file-btn">📷<input id="scanF" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn">🖼️<input id="scanFG" type="file" accept="image/*"></div></div>
+            <div class="scanimg"><img id="scanPrevF" alt=""><span aria-hidden="true">🪪</span></div>
+            <div class="scanside">
+              <div class="scanlbl">وجه البطاقة</div>
+              <div class="photo-btns"><div class="btn-line file-btn"><span aria-hidden="true">📷</span>&nbsp;<span>تصوير</span><input id="scanF" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn"><span aria-hidden="true">🖼️</span>&nbsp;<span>الگاليري</span><input id="scanFG" type="file" accept="image/*"></div></div>
+            </div>
           </div>
           <div class="scanslot">
-            <div class="scanimg"><img id="scanPrevB" alt=""><span>الظهر</span></div>
-            <div class="photo-btns"><div class="btn-line file-btn">📷<input id="scanB" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn">🖼️<input id="scanBG" type="file" accept="image/*"></div></div>
+            <div class="scanimg"><img id="scanPrevB" alt=""><span aria-hidden="true">🪪</span></div>
+            <div class="scanside">
+              <div class="scanlbl">ظهر البطاقة</div>
+              <div class="photo-btns"><div class="btn-line file-btn"><span aria-hidden="true">📷</span>&nbsp;<span>تصوير</span><input id="scanB" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn"><span aria-hidden="true">🖼️</span>&nbsp;<span>الگاليري</span><input id="scanBG" type="file" accept="image/*"></div></div>
+            </div>
           </div>
         </div>
         <button type="button" class="btn-primary" id="scanBtn" data-act="scan-read" disabled style="width:100%;margin-top:10px">قرا البطاقة وعمّر</button>
@@ -1216,6 +1225,9 @@
     "📇 عمّر من البطاقة الوطنية": "📇 Remplir depuis la CIN",
     "صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ.": "Photographiez le recto et le verso de la carte : l'application remplit les champs. Vérifiez-les avant d'enregistrer.",
     "الوجه": "Recto",
+    "وجه البطاقة": "Recto de la carte",
+    "ظهر البطاقة": "Verso de la carte",
+    "الگاليري": "Galerie",
     "الظهر": "Verso",
     "قرا البطاقة وعمّر": "Lire la carte et remplir",
     "كيتوجد القارئ… (أول مرة كيلزم الانترنيت)": "Préparation du lecteur… (Internet requis la première fois)",
