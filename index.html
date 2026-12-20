@@ -192,6 +192,13 @@
   .file-btn{position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center}
   div.btn-line.file-btn{border:1px solid var(--line-2); min-height:52px; padding:13px 16px; border-radius:var(--r-sm); font-weight:700; color:var(--ink-2); background:var(--surface); width:100%}
   .photo-btns{display:flex; gap:8px}
+  html[lang=fr] .ar-only{display:none !important}
+  html:not([lang=fr]) .fr-only{display:none !important}
+  .langpick{position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px}
+  .langpick .lpbox{width:100%; max-width:360px; display:flex; flex-direction:column; gap:14px; align-items:stretch; text-align:center}
+  .langpick img{width:84px; height:84px; border-radius:20px; margin:0 auto 10px; display:block}
+  .langpick button{display:flex; flex-direction:column; align-items:center; gap:4px; padding:18px 14px; font-size:21px}
+  .langpick button small{font-size:13px; font-weight:400; opacity:.85}
   .scanbox{border:1.5px dashed var(--line-2); border-radius:var(--r-md); padding:12px; margin:0 0 16px; background:var(--accent-soft)}
   .scanhead{font-weight:700; font-size:15px}
   .scanrow{display:flex; gap:10px}
@@ -387,7 +394,6 @@
       <div id="storeChip" class="brand-tag">الحفظ: ...</div>
       <div class="brand-chips">
         <button type="button" id="themeChip" class="brand-tag" data-act="theme-toggle" aria-label="الوضع الليلي">☾</button>
-        <button type="button" id="langChip" class="brand-tag" data-act="lang-toggle">Français</button>
       </div>
     </div>
   </div>
@@ -437,7 +443,7 @@
         <button type="button" class="btn-primary" id="scanBtn" data-act="scan-read" disabled style="width:100%;margin-top:10px">قرا البطاقة وعمّر</button>
         <div class="scanstatus" id="scanStatus"></div>
       </div>
-      <div class="row">
+      <div class="row ar-only">
         <div class="field">
           <label for="pFirst">الاسم الشخصي</label>
           <input id="pFirst" type="text" placeholder="محمد">
@@ -447,7 +453,7 @@
           <input id="pLast" type="text" placeholder="أزناك">
         </div>
       </div>
-      <div class="row">
+      <div class="row fr-only">
         <div class="field">
           <label for="pFirstFr">الاسم الشخصي بالفرنسية</label>
           <input id="pFirstFr" type="text" dir="ltr" placeholder="Mohamed" autocapitalize="words" autocorrect="off" spellcheck="false">
@@ -457,7 +463,7 @@
           <input id="pLastFr" type="text" dir="ltr" placeholder="AZNAG" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase">
         </div>
       </div>
-      <div class="hint" style="margin:-6px 2px 12px">بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.</div>
+      <div class="hint fr-only" style="margin:-6px 2px 12px">بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.</div>
       <div class="field">
         <label for="pRel">العلاقة برب الأسرة</label>
         <select id="pRel">
@@ -479,33 +485,33 @@
           <label for="pBirth">تاريخ الازدياد</label>
           <input id="pBirth" type="date">
         </div>
-        <div class="field">
+        <div class="field ar-only">
           <label for="pBirthPlace">مكان الازدياد</label>
           <input id="pBirthPlace" type="text" placeholder="المدينة أو الدوار">
         </div>
       </div>
-      <div class="field">
+      <div class="field fr-only">
         <label for="pBirthPlaceFr">مكان الازدياد بالفرنسية</label>
         <input id="pBirthPlaceFr" type="text" dir="ltr" placeholder="Rabat" autocapitalize="words" autocorrect="off" spellcheck="false" list="pPlacesFr">
         <datalist id="pPlacesFr"><option value="Rabat"><option value="Salé"><option value="Témara"><option value="Casablanca"><option value="Mohammedia"><option value="Kénitra"><option value="Fès"><option value="Meknès"><option value="Marrakech"><option value="Agadir"><option value="Tanger"><option value="Tétouan"><option value="Oujda"><option value="Nador"><option value="Béni Mellal"><option value="Khouribga"><option value="Settat"><option value="El Jadida"><option value="Safi"><option value="Essaouira"><option value="Taza"><option value="Errachidia"><option value="Ouarzazate"><option value="Laâyoune"><option value="Dakhla"><option value="Khémisset"><option value="Sidi Kacem"><option value="Larache"><option value="Al Hoceïma"><option value="Guelmim"><option value="Tiznit"><option value="Taroudant"></datalist>
       </div>
       <div class="row">
-        <div class="field">
+        <div class="field ar-only">
           <label for="pMihna">المهنة</label>
           <input id="pMihna" type="text" placeholder="معلم، تاجر، بناء...">
         </div>
-        <div class="field">
+        <div class="field fr-only">
           <label for="pMihnaFr">المهنة بالفرنسية</label>
           <input id="pMihnaFr" type="text" dir="ltr" placeholder="Enseignant" autocorrect="off" list="pJobsFr">
           <datalist id="pJobsFr"><option value="Sans profession"><option value="Femme au foyer"><option value="Élève"><option value="Étudiant(e)"><option value="Retraité(e)"><option value="Fonctionnaire"><option value="Enseignant(e)"><option value="Commerçant"><option value="Artisan"><option value="Ouvrier"><option value="Maçon"><option value="Menuisier"><option value="Électricien"><option value="Plombier"><option value="Mécanicien"><option value="Chauffeur"><option value="Agriculteur"><option value="Employé(e)"><option value="Employé(e) de bureau"><option value="Infirmier(ère)"><option value="Médecin"><option value="Ingénieur"><option value="Comptable"><option value="Coiffeur(se)"><option value="Couturier(ère)"><option value="Cuisinier(ère)"><option value="Agent de sécurité"><option value="Militaire"><option value="Policier"><option value="Gendarme"><option value="Sans emploi"></datalist>
         </div>
       </div>
       <div class="row">
-        <div class="field">
+        <div class="field ar-only">
           <label for="pWork">مكان العمل</label>
           <input id="pWork" type="text" placeholder="مثال: مستشفى الحسن الثاني">
         </div>
-        <div class="field">
+        <div class="field fr-only">
           <label for="pWorkFr">مكان العمل بالفرنسية</label>
           <input id="pWorkFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Hôpital Hassan II">
         </div>
@@ -537,11 +543,11 @@
         <label for="pTel">الهاتف</label>
         <input id="pTel" type="tel" inputmode="tel" placeholder="06...">
       </div>
-      <div class="field">
+      <div class="field ar-only">
         <label for="pNotas">ملاحظة</label>
         <textarea id="pNotas" placeholder="شي حاجة أخرى"></textarea>
       </div>
-      <div class="field">
+      <div class="field fr-only">
         <label for="pNotasFr">الملاحظة بالفرنسية</label>
         <textarea id="pNotasFr" dir="ltr" placeholder="Autre information (facultatif)"></textarea>
       </div>
@@ -563,7 +569,7 @@
         <button type="button" class="btn-line" id="langAr" data-act="lang-ar">العربية</button>
         <button type="button" class="btn-line" id="langFr" data-act="lang-fr">Français</button>
       </div>
-      <div class="hint">لغة التطبيق. الشهادة تقدر تطبعها بالعربية، بالفرنسية ولا بجوج كيفما كانت لغة التطبيق.</div>
+      <div class="hint">لغة التطبيق والشهادات. كل لغة كتبان بوحدها، والمعلومات المسجلة كتبقى هي هي.</div>
     </div>
     <div class="card">
       <div class="sechead">المظهر</div>
@@ -584,15 +590,15 @@
     <div class="card">
       <div class="sechead">تصدير</div>
       <div id="shareBox" style="display:none">
-        <button type="button" class="btn-primary" data-act="share-backup" style="margin-bottom:10px">مشاركة النسخة الاحتياطية (واتساب، Drive...)</button>
-        <button type="button" class="btn-line" data-act="share-csv" style="margin-bottom:6px">مشاركة جدول Excel</button>
+        <button type="button" class="btn-primary" data-act="share-backup" style="margin-bottom:10px">مشاركة النسخة الاحتياطية (واتساب، درايف...)</button>
+        <button type="button" class="btn-line" data-act="share-csv" style="margin-bottom:6px">مشاركة جدول إكسيل</button>
         <div class="hint" style="margin-bottom:14px">الملفات فيهم أرقام البطاقات والهواتف ديال الناس. صيفطهم غير لراسك ولا لشي حد كتيق فيه.</div>
       </div>
-      <button class="btn-line" id="csvBtn" data-act="export-csv" style="margin-bottom:10px">تصدير جدول Excel (CSV)</button>
-      <div class="hint">سطر لكل شخص، مع العنوان ورب الأسرة. الملف كيتحل فـ Excel والعربية كتبان مزيان.</div>
+      <button class="btn-line" id="csvBtn" data-act="export-csv" style="margin-bottom:10px">تصدير جدول إكسيل</button>
+      <div class="hint">سطر لكل شخص، مع العنوان ورب الأسرة. الملف كيتحل فـ إكسيل والعربية كتبان مزيان.</div>
       <div style="height:12px"></div>
-      <button class="btn-line" id="jsonBtn" data-act="export-json">نسخة احتياطية (JSON)</button>
-      <div class="hint">احفظ هاد الملف فـ Google Drive ولا صيفطو لراسك، باش ما تضيعش المعلومات.</div>
+      <button class="btn-line" id="jsonBtn" data-act="export-json">نسخة احتياطية (ملف)</button>
+      <div class="hint">احفظ هاد الملف فـ جوجل درايف ولا صيفطو لراسك، باش ما تضيعش المعلومات.</div>
       <div class="hint" id="bkInfo" style="font-weight:700; color:var(--ink-2)"></div>
       <div class="field" style="margin:12px 0 0">
         <label for="bkEvery">ذكرني بالنسخة الاحتياطية</label>
@@ -616,11 +622,11 @@
     </div>
     <div class="card">
       <div class="sechead">الحي</div>
-      <div class="field" style="margin-bottom:6px">
+      <div class="field ar-only" style="margin-bottom:6px">
         <label for="setHay">اسم الحي الحالي</label>
         <input id="setHay" type="text" placeholder="مثال: حي السلام">
       </div>
-      <div class="field" style="margin-bottom:6px">
+      <div class="field fr-only" style="margin-bottom:6px">
         <label for="setHayFr">اسم الحي بالفرنسية</label>
         <input id="setHayFr" type="text" dir="ltr" placeholder="Hay Salam" autocorrect="off" spellcheck="false">
       </div>
@@ -628,19 +634,19 @@
         <label for="setRegion">الجهة</label>
         <select id="setRegion"><option value="tanger">طنجة تطوان الحسيمة · Tanger-Tétouan-Al Hoceïma</option><option value="oriental">الشرق · L'Oriental</option><option value="fes">فاس مكناس · Fès-Meknès</option><option value="rabat">الرباط سلا القنيطرة · Rabat-Salé-Kénitra</option><option value="beni">بني ملال خنيفرة · Béni Mellal-Khénifra</option><option value="casa">الدار البيضاء سطات · Casablanca-Settat</option><option value="marrakech">مراكش آسفي · Marrakech-Safi</option><option value="draa">درعة تافيلالت · Drâa-Tafilalet</option><option value="souss">سوس ماسة · Souss-Massa</option><option value="guelmim">كلميم واد نون · Guelmim-Oued Noun</option><option value="laayoune">العيون الساقية الحمراء · Laâyoune-Sakia El Hamra</option><option value="dakhla">الداخلة وادي الذهب · Dakhla-Oued Ed-Dahab</option></select>
       </div>
-      <div class="field" style="margin-bottom:6px">
+      <div class="field ar-only" style="margin-bottom:6px">
         <label for="setCommune">الجماعة</label>
         <input id="setCommune" type="text" placeholder="جماعة أكادير">
       </div>
-      <div class="field" style="margin-bottom:6px">
+      <div class="field fr-only" style="margin-bottom:6px">
         <label for="setCommuneFr">الجماعة بالفرنسية</label>
         <input id="setCommuneFr" type="text" dir="ltr" placeholder="Commune d'Agadir" autocorrect="off" spellcheck="false">
       </div>
-      <div class="field" style="margin-bottom:6px">
+      <div class="field ar-only" style="margin-bottom:6px">
         <label for="setPref">العمالة أو الإقليم</label>
         <input id="setPref" type="text" placeholder="عمالة أكادير إداوتنان">
       </div>
-      <div class="field" style="margin-bottom:6px">
+      <div class="field fr-only" style="margin-bottom:6px">
         <label for="setPrefFr">العمالة بالفرنسية</label>
         <input id="setPrefFr" type="text" dir="ltr" placeholder="Préfecture d'Agadir Ida-Outanane" autocorrect="off" spellcheck="false" list="prefsFr">
         <datalist id="prefsFr"><option value="Préfecture de Rabat"><option value="Préfecture de Salé"><option value="Préfecture de Skhirate-Témara"><option value="Province de Kénitra"><option value="Préfecture de Casablanca"><option value="Préfecture de Mohammedia"><option value="Préfecture de Fès"><option value="Préfecture de Meknès"><option value="Préfecture de Marrakech"><option value="Préfecture d'Agadir Ida-Outanane"><option value="Préfecture de Tanger-Assilah"><option value="Préfecture de Tétouan"><option value="Préfecture d'Oujda-Angad"><option value="Province de Nador"><option value="Province de Béni Mellal"><option value="Province de Khémisset"><option value="Province d'El Jadida"><option value="Province de Safi"></datalist>
@@ -649,45 +655,43 @@
     </div>
     <div class="card">
       <div class="sechead">شهادة السكنى</div>
-      <div class="field">
+      <div class="field ar-only">
         <label for="setSigner">اسم الموقّع</label>
         <input id="setSigner" type="text" placeholder="الاسم الكامل اللي غادي يوقع">
       </div>
-      <div class="field">
+      <div class="field ar-only">
         <label for="setSignerTitle">الصفة</label>
         <input id="setSignerTitle" type="text" placeholder="اختار ولا كتب" list="signerTitles">
         <datalist id="signerTitles"><option value="مقدم"><option value="الشيخ"><option value="خليفة القائد"><option value="القائد"></datalist>
       </div>
-      <div class="field">
+      <div class="field ar-only">
         <label for="setCity">حرر بـ (المدينة)</label>
         <input id="setCity" type="text" placeholder="مثال: الرباط">
       </div>
       <div class="hint">هاد المعلومات كتبان فكل شهادة. كتسجل بوحدها.</div>
-      <div class="sechead">الموقّع بالفرنسية</div>
-      <div class="field">
+      <div class="field fr-only">
         <label for="setSignerFr">اسم الموقّع بالفرنسية</label>
         <input id="setSignerFr" type="text" dir="ltr" placeholder="Abdellah IDRISSI">
       </div>
-      <div class="row">
-        <div class="field">
+      <div class="row fr-only">
+        <div class="field fr-only">
           <label for="setSignerTitleFr">الصفة بالفرنسية</label>
           <input id="setSignerTitleFr" type="text" dir="ltr" placeholder="Moqaddem" list="signerTitlesFr">
           <datalist id="signerTitlesFr"><option value="Moqaddem"><option value="Cheikh"><option value="Khalifa du Caïd"><option value="Caïd"></datalist>
         </div>
-        <div class="field">
+        <div class="field fr-only">
           <label for="setCityFr">المدينة بالفرنسية</label>
           <input id="setCityFr" type="text" dir="ltr" placeholder="Rabat">
         </div>
       </div>
-      <div class="hint">كيتستعملو غير فالشهادة بالفرنسية.</div>
     </div>
     <div class="card">
-      <div class="sechead">رأسية الشهادة (Entête)</div>
-      <div class="field">
-        <label for="setCertHead">السطور بالعربية (على اليمين)</label>
+      <div class="sechead">رأسية الشهادة</div>
+      <div class="field ar-only">
+        <label for="setCertHead">سطور الرأسية</label>
         <textarea id="setCertHead" placeholder="المملكة المغربية&#10;وزارة الداخلية&#10;عمالة ...&#10;قيادة ..."></textarea>
       </div>
-      <div class="field">
+      <div class="field fr-only">
         <label for="setCertHeadLeft">السطور بالفرنسية (على اليسار)</label>
         <textarea id="setCertHeadLeft" dir="ltr" style="text-align:left" placeholder="Royaume du Maroc&#10;Ministère de l'Intérieur&#10;..."></textarea>
       </div>
@@ -720,6 +724,13 @@
   </section>
   <div id="verLine" class="verline"></div>
 </main>
+<div id="langPick" class="langpick" style="display:none">
+  <div class="lpbox">
+    <img src="icon-192.png" alt="">
+    <button type="button" class="btn-primary" data-act="pick-ar" lang="ar" dir="rtl">العربية<small>دخل للتطبيق بالعربية</small></button>
+    <button type="button" class="btn-line" data-act="pick-fr" lang="fr" dir="ltr">Français<small>Continuer en français</small></button>
+  </div>
+</div>
 
 <nav>
   <button id="nav-list" class="on" data-view="list"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>اللائحة</button>
@@ -747,7 +758,11 @@
 
   /* ---------- اللغة ---------- */
   var LANG = "ar";
-  try { LANG = window.localStorage.getItem("daftar_lang") === "fr" ? "fr" : "ar"; } catch (e) {}
+  var LANG_CHOSEN = false;
+  try { var lsLang = window.localStorage.getItem("daftar_lang"); LANG = lsLang === "fr" ? "fr" : "ar"; LANG_CHOSEN = lsLang === "fr" || lsLang === "ar"; } catch (e) {}
+  var FRM = LANG === "fr";
+  // كل لغة كتبان بوحدها: كناخدو القيمة ديال اللغة المختارة، وإلا كانت خاوية كناخدو الأخرى (غير الأسماء والمعلومات اللي مكتوبة بلغة وحدة).
+  function pick(ar, fr) { ar = trim(ar); fr = trim(fr); return FRM ? (fr || ar) : (ar || fr); }
   var FR = {
 "دفتر الحي": "Daftar Al Hay",
 "سجل شواهد السكنى": "Registre des certificats de résidence",
@@ -795,10 +810,10 @@
 "حفظ": "Enregistrer",
 "إلغاء": "Annuler",
 "تصدير": "Export",
-"تصدير جدول Excel (CSV)": "Exporter un tableau Excel (CSV)",
-"سطر لكل شخص، مع العنوان ورب الأسرة. الملف كيتحل فـ Excel والعربية كتبان مزيان.": "Une ligne par personne, avec l'adresse et le chef de famille. Le fichier s'ouvre dans Excel.",
-"نسخة احتياطية (JSON)": "Sauvegarde (JSON)",
-"احفظ هاد الملف فـ Google Drive ولا صيفطو لراسك، باش ما تضيعش المعلومات.": "Gardez ce fichier sur Google Drive ou envoyez-le-vous pour ne rien perdre.",
+"تصدير جدول إكسيل": "Exporter un tableau Excel (CSV)",
+"سطر لكل شخص، مع العنوان ورب الأسرة. الملف كيتحل فـ إكسيل والعربية كتبان مزيان.": "Une ligne par personne, avec l'adresse et le chef de famille. Le fichier s'ouvre dans Excel.",
+"نسخة احتياطية (ملف)": "Sauvegarde (JSON)",
+"احفظ هاد الملف فـ جوجل درايف ولا صيفطو لراسك، باش ما تضيعش المعلومات.": "Gardez ce fichier sur Google Drive ou envoyez-le-vous pour ne rien perdre.",
 "استيراد": "Import",
 "استيراد نسخة احتياطية": "Importer une sauvegarde",
 "كيزيد ويحدّث السجلات، وما كيمسحش لي كاين.": "Ajoute et met à jour les fiches, sans effacer l'existant.",
@@ -813,7 +828,7 @@
 "حرر بـ (المدينة)": "Fait à (ville)",
 "مثال: الرباط": "Ex. : Rabat",
 "هاد المعلومات كتبان فكل شهادة. كتسجل بوحدها.": "Ces informations figurent sur chaque certificat. Elles s'enregistrent automatiquement.",
-"رأسية الشهادة (Entête)": "En-tête du certificat",
+"رأسية الشهادة": "En-tête du certificat",
 "السطور بالعربية (على اليمين)": "Lignes en arabe (à droite)",
 "السطور بالفرنسية (على اليسار)": "Lignes en français (à gauche)",
 "الشعار فالوسط (اختياري)": "Logo au centre (facultatif)",
@@ -949,9 +964,9 @@
 "رقم الدار": "N° de maison",
 "رقم الشقة": "N° d'appartement",
 "تاريخ التسجيل": "Date d'inscription",
-"ما قدرناش نصاوبو الملف. حل التطبيق بـ Chrome وعاود.": "Impossible de créer le fichier. Ouvrez l'application dans Chrome et réessayez.",
+"ما قدرناش نصاوبو الملف. حل التطبيق بـ كروم وعاود.": "Impossible de créer le fichier. Ouvrez l'application dans Chrome et réessayez.",
 "ما كاين ما نصدّرو.": "Rien à exporter.",
-"تصاوب ملف CSV فـ التنزيلات. إلا ما لقيتيهش، حل التطبيق بـ Chrome.": "Le fichier CSV est dans Téléchargements. Sinon, ouvrez l'application dans Chrome.",
+"تصاوب الملف فـ التنزيلات. إلا ما لقيتيهش، حل التطبيق بـ كروم.": "Le fichier CSV est dans Téléchargements. Sinon, ouvrez l'application dans Chrome.",
 "ما كاين ما نحفظو.": "Rien à sauvegarder.",
 "تصاوبت النسخة الاحتياطية فـ التنزيلات.": "La sauvegarde est dans Téléchargements.",
 "الملف ماشي صحيح.": "Fichier invalide.",
@@ -1027,7 +1042,7 @@
 ". تقدر تطبع، ولكن الخانة غادي تبقى خاوية.": ". Vous pouvez imprimer, mais la case restera vide.",
 "كمّل المعلومات": "Compléter",
 "اسم الموقّع ولا المدينة ما مسجلينش. دخلهم فـ «البيانات ← شهادة السكنى».": "Le signataire ou la ville ne sont pas renseignés. Saisissez-les dans « Données → Certificat de résidence ».",
-"ما قدرناش نطبعو. حل التطبيق بـ Chrome وعاود.": "Impossible d'imprimer. Ouvrez l'application dans Chrome et réessayez.",
+"ما قدرناش نطبعو. حل التطبيق بـ كروم وعاود.": "Impossible d'imprimer. Ouvrez l'application dans Chrome et réessayez.",
 " (فرنسي)": " (FR)",
 " (عربي + فرنسي)": " (AR + FR)",
 "إضافة شخص فنفس الأسرة": "Ajouter une personne à la même famille"
@@ -1079,17 +1094,17 @@
 "زيد التطبيق للشاشة الرئيسية": "Ajouter à l'écran d'accueil",
 "جاري التحضير للخدمة بلا انترنيت...": "Préparation du mode hors ligne...",
 "خدام بلا انترنيت: التطبيق محفوظ فالتليفون.": "Fonctionne hors ligne : l'application est enregistrée sur le téléphone.",
-"باش يخدم بلا انترنيت، حل التطبيق من الرابط ديالو (https) ماشي من ملف.": "Pour le mode hors ligne, ouvrez l'application depuis son lien (https), pas depuis un fichier.",
-"هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ Chrome.": "Ce navigateur ne prend pas en charge le mode hors ligne. Ouvrez l'application dans Chrome.",
+"باش يخدم بلا انترنيت، حل التطبيق من الرابط ديالو ماشي من ملف.": "Pour le mode hors ligne, ouvrez l'application depuis son lien (https), pas depuis un fichier.",
+"هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ كروم.": "Ce navigateur ne prend pas en charge le mode hors ligne. Ouvrez l'application dans Chrome.",
 "فـ iPhone: دوس على زر المشاركة ⬆ فـ Safari، ومن بعد «إضافة إلى الشاشة الرئيسية».": "Sur iPhone : touchez le bouton Partager ⬆ dans Safari, puis « Sur l'écran d'accueil ».",
-"فـ Android: من قائمة Chrome ⋮ اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق».": "Sur Android : dans le menu Chrome ⋮, choisissez « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
+"فـ أندرويد: من قائمة كروم ⋮ اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق».": "Sur Android : dans le menu Chrome ⋮, choisissez « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
 "التطبيق مزاد للشاشة الرئيسية.": "L'application est installée sur l'écran d'accueil.",
 "المعلومات ديما كتبقى فالتليفون. الانترنيت كيلزم غير باش توصل التحديثات.": "Les données restent toujours sur le téléphone. Internet ne sert qu'à recevoir les mises à jour.",
 "تزاد التطبيق للشاشة الرئيسية": "Application ajoutée à l'écran d'accueil"
 };
   var FR4 = {
 "ما عمرك درتي نسخة احتياطية": "Aucune sauvegarde faite",
-"إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ Google Drive ولا صيفطها لراسك.": "Si le téléphone est perdu ou changé, toutes les données seront perdues. Faites une sauvegarde et gardez-la sur Google Drive ou envoyez-la-vous.",
+"إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ جوجل درايف ولا صيفطها لراسك.": "Si le téléphone est perdu ou changé, toutes les données seront perdues. Faites une sauvegarde et gardez-la sur Google Drive ou envoyez-la-vous.",
 "فات وقت النسخة الاحتياطية": "Il est temps de faire une sauvegarde",
 "آخر نسخة احتياطية كانت قبل ": "Dernière sauvegarde il y a ",
 " يوم، وتزادو تبديلات من بعدها.": " jour(s), et des modifications ont été faites depuis.",
@@ -1111,8 +1126,8 @@
 "تسجل التذكير": "Rappel enregistré"
 };
   var FR5 = {
-"مشاركة النسخة الاحتياطية (واتساب، Drive...)": "Partager la sauvegarde (WhatsApp, Drive...)",
-"مشاركة جدول Excel": "Partager le tableau Excel",
+"مشاركة النسخة الاحتياطية (واتساب، درايف...)": "Partager la sauvegarde (WhatsApp, Drive...)",
+"مشاركة جدول إكسيل": "Partager le tableau Excel",
 "الملفات فيهم أرقام البطاقات والهواتف ديال الناس. صيفطهم غير لراسك ولا لشي حد كتيق فيه.": "Ces fichiers contiennent les numéros de CIN et de téléphone. Envoyez-les uniquement à vous-même ou à une personne de confiance.",
 "المشاركة ما خدامةش فهاد المتصفح. تصاوب الملف فـ التنزيلات، وتقدر تصيفطو من تما.": "Le partage n'est pas disponible dans ce navigateur. Le fichier est dans Téléchargements, vous pouvez l'envoyer de là.",
 "تشاركات النسخة الاحتياطية.": "Sauvegarde partagée.",
@@ -1297,6 +1312,42 @@
     "كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.": "Utilisée pour le certificat en français ; commune à tous les habitants de ce logement."
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
+  var FR12 = {
+    "الاسم الشخصي بالفرنسية": "Prénom",
+    "الاسم العائلي بالفرنسية": "Nom",
+    "بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.": "Comme sur la carte nationale (CIN).",
+    "مكان الازدياد بالفرنسية": "Lieu de naissance",
+    "المهنة بالفرنسية": "Profession",
+    "مكان العمل بالفرنسية": "Lieu de travail",
+    "الملاحظة بالفرنسية": "Remarque",
+    "اسم الأسرة بالفرنسية": "Chef de famille",
+    "الزوجة بالفرنسية": "Épouse",
+    "الأبناء بالفرنسية": "Enfants",
+    "الحي بالفرنسية": "Quartier",
+    "اسم الحي بالفرنسية": "Nom du quartier actuel",
+    "الزنقة بالفرنسية": "Avenue ou rue",
+    "العنوان بالفرنسية": "Adresse complète",
+    "زيد العنوان بالفرنسية": "Ajouter l'adresse complète",
+    "الجماعة بالفرنسية": "Commune",
+    "زيد الجماعة بالفرنسية": "Ajouter la commune",
+    "العمالة بالفرنسية": "Préfecture ou province",
+    "زيد العمالة بالفرنسية": "Ajouter la préfecture",
+    "زيد المدينة بالفرنسية": "Ajouter la ville",
+    "اسم الموقّع بالفرنسية": "Nom du signataire",
+    "الصفة بالفرنسية": "Qualité",
+    "المدينة بالفرنسية": "Fait à (ville)",
+    "الغرض بالفرنسية": "Objet du certificat",
+    "سطور الرأسية": "Lignes de l'en-tête",
+    "السطور بالفرنسية (على اليسار)": "Lignes de l'en-tête",
+    "الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.": "Les membres enregistrés sont ajoutés automatiquement.",
+    "إلا خليتيها خاوية، كياخد الاسم بالفرنسية ديال رب الأسرة.": "Si vide, le nom du chef de famille enregistré est utilisé.",
+    "كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.": "Utilisée sur le certificat ; commune à tous les habitants de ce logement.",
+    "لغة التطبيق والشهادات. كل لغة كتبان بوحدها، والمعلومات المسجلة كتبقى هي هي.": "Langue de l'application et des certificats. Chaque langue s'affiche seule ; les données enregistrées restent les mêmes.",
+    "رجوع للأسرة": "Retour à la famille",
+    "السمية": "nom",
+    "رأسية الشهادة": "En-tête du certificat"
+  };
+  (function () { var k; for (k in FR12) if (FR12.hasOwnProperty(k)) FR2[k] = FR12[k]; })();
   (function () { var k; for (k in FR7) if (FR7.hasOwnProperty(k)) FR2[k] = FR7[k]; })();
   (function () { var k; for (k in FR6) if (FR6.hasOwnProperty(k) && !FR2.hasOwnProperty(k)) FR2[k] = FR6[k]; })();
   (function () { var k; for (k in FR5) if (FR5.hasOwnProperty(k)) FR2[k] = FR5[k]; })();
@@ -1317,7 +1368,7 @@
         if (t && FR.hasOwnProperty(t)) n.nodeValue = raw.replace(t, FR[t]);
       } else if (n.nodeType === 1) {
         var tag = n.tagName.toLowerCase();
-        if (tag === "script" || tag === "style" || n.id === "printArea") continue;
+        if (tag === "script" || tag === "style" || n.id === "printArea" || n.id === "langPick") continue;
         if (tag === "option" && !n.hasAttribute("value")) n.setAttribute("value", n.textContent);
         var ph = n.getAttribute("placeholder");
         if (ph && FR.hasOwnProperty(ph)) n.setAttribute("placeholder", FR[ph]);
@@ -1516,7 +1567,7 @@
   }
 
   /* ---------- مساعدات البيانات ---------- */
-  function streetName(a) { return trim(a.zokka) || T("بلا زنقة"); }
+  function streetName(a) { return pick(a.zokka, zokkaFr(a)) || T("بلا زنقة"); }
   function darNum(a) { var n = parseInt(String(a.dar || "").replace(/[^\d]/g, ""), 10); return isNaN(n) ? 99999 : n; }
   function addrById(id) {
     var i;
@@ -1563,8 +1614,8 @@
     return out;
   }
   function addrLine(a) {
-    var bits = [];
-    if (a.hay) bits.push(a.hay);
+    var bits = [], hy = pick(a.hay, hayFr(a));
+    if (hy) bits.push(hy);
     bits.push(streetName(a));
     bits.push(T("دار ") + (a.dar || "—"));
     if (a.apt) bits.push(T("شقة ") + a.apt);
@@ -1599,30 +1650,29 @@
   function regionKey() { var r = state.settings.region; return REGIONS.hasOwnProperty(r) ? r : "souss"; }
   function communeAr() { return trim(state.settings.commune) || "جماعة أكادير"; }
   function communeFr() { var c = trim(state.settings.commune_fr); if (c) return c; return trim(state.settings.commune) ? "" : "Commune d'Agadir"; }
+  function addRow(k, setId, label) {
+    return '<div class="kv"><span class="k">' + k + '</span><span class="v"><button type="button" class="linkbtn" data-act="goto-city" data-id="' + setId + '">+ ' + label + "</button></span></div>";
+  }
   function communeRow() {
-    var c = communeAr(), cf = communeFr();
-    if (cf) return kvBi(T("الجماعة"), c, cf);
-    return '<div class="kv"><span class="k">' + T("الجماعة") + '</span><span class="v">' + esc(c) + ' <button type="button" class="linkbtn" data-act="goto-city" data-id="setCommuneFr">+ ' + T("زيد الجماعة بالفرنسية") + "</button></span></div>";
+    var c = FRM ? communeFr() : communeAr();
+    return c ? kvBi(T("الجماعة"), c, c) : addRow(T("الجماعة"), "setCommuneFr", T("زيد الجماعة بالفرنسية"));
   }
   function prefAr() { return trim(state.settings.pref) || "عمالة أكادير إداوتنان"; }
   function prefFr() { var c = trim(state.settings.pref_fr); if (c) return c; return trim(state.settings.pref) ? "" : "Préfecture d'Agadir Ida-Outanane"; }
   function prefRow() {
-    var c = prefAr(), cf = prefFr();
-    if (cf) return kvBi(T("العمالة"), c, cf);
-    return '<div class="kv"><span class="k">' + T("العمالة") + '</span><span class="v">' + esc(c) + ' <button type="button" class="linkbtn" data-act="goto-city" data-id="setPrefFr">+ ' + T("زيد العمالة بالفرنسية") + "</button></span></div>";
+    var c = FRM ? prefFr() : prefAr();
+    return c ? kvBi(T("العمالة"), c, c) : addRow(T("العمالة"), "setPrefFr", T("زيد العمالة بالفرنسية"));
   }
   function cityRow() {
-    var c = trim(state.settings.city), cf = trim(state.settings.city_fr);
-    if (c && cf) return kvBi(T("المدينة"), c, cf);
-    var link = '<button type="button" class="linkbtn" data-act="goto-city" data-id="' + (c ? "setCityFr" : "setCity") + '">+ ' + T(c ? "زيد المدينة بالفرنسية" : "زيد المدينة") + "</button>";
-    return '<div class="kv"><span class="k">' + T("المدينة") + '</span><span class="v">' + (c ? esc(c) + " " : "") + (cf ? ltr(cf) + " " : "") + link + "</span></div>";
+    var c = trim(FRM ? state.settings.city_fr : state.settings.city);
+    return c ? kvBi(T("المدينة"), c, c) : addRow(T("المدينة"), FRM ? "setCityFr" : "setCity", FRM ? T("زيد المدينة بالفرنسية") : T("زيد المدينة"));
   }
   function addrPartsRows(a) {
     if (!a) return "";
     return kvBi(T("البلد"), "المغرب", "Maroc") + kvBi(T("الجهة"), REGIONS[regionKey()][0], REGIONS[regionKey()][1]) + prefRow() + communeRow() + cityRow() + kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
   }
   function addrFrRow(a, pid) {
-    if (!a) return "";
+    if (!a || !FRM) return "";
     if (a.addr_fr) return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v">' + ltr(a.addr_fr) +
       ' <button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">' + T("تعديل") + "</button></span></div>";
     return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v"><button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">+ ' + T("زيد العنوان بالفرنسية") + "</button></span></div>";
@@ -1644,9 +1694,9 @@
   function dateLongFr(iso) { var x = isoParts(iso); return x ? (x.d === 1 ? "1er" : String(x.d)) + " " + MONTHS_FR[x.m - 1] + " " + x.y : ""; }
   function birthRow(p) {
     if (!p.birth) return "";
-    var fr = dateLongFr(p.birth);
-    return '<div class="kv"><span class="k">' + T("تاريخ الازدياد") + '</span><span class="v">' + esc(dateLongAr(p.birth)) +
-      (fr ? ' <span style="color:var(--muted)">·</span> ' + ltr(fr) : "") + ' <span style="color:var(--muted); font-weight:400">(' + ltr(dmy(p.birth)) + ")</span></span></div>";
+    var d = FRM ? dateLongFr(p.birth) : dateLongAr(p.birth);
+    return '<div class="kv"><span class="k">' + T("تاريخ الازدياد") + '</span><span class="v">' + esc(d || p.birth) +
+      ' <span style="color:var(--muted); font-weight:400">(' + ltr(dmy(p.birth)) + ")</span></span></div>";
   }
   function telParts(tel) {
     var d = String(tel || "").replace(/[^\d+]/g, "");
@@ -1667,10 +1717,7 @@
       (x ? ' <span style="color:var(--muted)">·</span> ' + ltr(x.intl) : "") + "</span></div>";
   }
   function notesRow(p) {
-    if (!p.notas && !p.notas_fr) return "";
-    return '<div class="kv"><span class="k">' + T("ملاحظة") + '</span><div class="v" style="display:flex; flex-direction:column; gap:4px; min-width:0">' +
-      (p.notas ? '<div style="white-space:pre-line">' + esc(p.notas) + "</div>" : "") +
-      (p.notas_fr ? '<div dir="ltr" style="white-space:pre-line; text-align:left">' + esc(p.notas_fr) + "</div>" : "") + "</div></div>";
+    return kvStack(T("ملاحظة"), p.notas, p.notas_fr);
   }
   var STUDY = {pre: ["التعليم الأولي (روض الأطفال)", "Préscolaire"], p1: ["السنة الأولى ابتدائي", "1ère année du primaire"], p2: ["السنة الثانية ابتدائي", "2e année du primaire"], p3: ["السنة الثالثة ابتدائي", "3e année du primaire"], p4: ["السنة الرابعة ابتدائي", "4e année du primaire"], p5: ["السنة الخامسة ابتدائي", "5e année du primaire"], p6: ["السنة السادسة ابتدائي", "6e année du primaire"], c1: ["السنة الأولى إعدادي", "1ère année du collège"], c2: ["السنة الثانية إعدادي", "2e année du collège"], c3: ["السنة الثالثة إعدادي", "3e année du collège"], tc: ["الجذع المشترك", "Tronc commun"], b1: ["السنة الأولى باكالوريا", "1ère année du baccalauréat"], b2: ["السنة الثانية باكالوريا", "2e année du baccalauréat"], fp: ["التكوين المهني", "Formation professionnelle"], u: ["التعليم العالي (الجامعة)", "Études supérieures"], none: ["غير متمدرس", "Non scolarisé"]};
   function studyAr(p) { return STUDY.hasOwnProperty(p.study) ? STUDY[p.study][0] : ""; }
@@ -1704,18 +1751,21 @@
   function relFr(r) { return REL_FR.hasOwnProperty(r) ? REL_FR[r] : ""; }
   function halaFr(h) { return HALA_FR.hasOwnProperty(h) ? HALA_FR[h] : ""; }
   function kvBi(k, ar, fr) {
-    if (!ar && !fr) return "";
-    return '<div class="kv"><span class="k">' + k + '</span><span class="v">' + esc(ar || "") + (ar && fr ? ' <span style="color:var(--muted)">·</span> ' : "") + ltr(fr || "") + "</span></div>";
+    var v = pick(ar, fr);
+    if (!v) return "";
+    return '<div class="kv"><span class="k">' + k + '</span><span class="v"><bdi>' + esc(v) + "</bdi></span></div>";
   }
   function pFullFr(p) {
     if (!p) return "";
     return trim(String(p.last_fr || "").toUpperCase() + " " + trim(p.first_fr));
   }
+  function pFullAr(p) {
+    if (!p) return "";
+    return trim(trim(p.first) + " " + trim(p.last)) || trim(p.name);
+  }
   function pFull(p) {
     if (!p) return T("بلا اسم");
-    var s = trim(p.first) + " " + trim(p.last);
-    s = trim(s);
-    return s || p.name || T("بلا اسم");
+    return pick(pFullAr(p), pFullFr(p)) || T("بلا اسم");
   }
   function relSort(a, b) {
     var d = relOrder(a.rel) - relOrder(b.rel);
@@ -1731,17 +1781,29 @@
     if (!f) return "";
     if (trim(f.name_fr)) return trim(f.name_fr);
     var h = famHeadPerson(f);
-    return h ? pFullFr(h) : "";
+    if (h && pFullFr(h)) return pFullFr(h);
+    var ps = personsOfFamily(f.id), i;
+    ps.sort(relSort);
+    for (i = 0; i < ps.length; i++) if (pFullFr(ps[i])) return pFullFr(ps[i]);
+    return "";
   }
-  function famTitle(f) {
+  function famTitleAr(f) {
     if (trim(f.head)) return trim(f.head);
     var ps = personsOfFamily(f.id), i, h = null;
     ps.sort(relSort);
     for (i = 0; i < ps.length; i++) if (ps[i].rel === "رب الأسرة") { h = ps[i]; break; }
-    if (h) return pFull(h);
-    if (ps.length) return pFull(ps[0]);
-    return T("أسرة بلا اسم");
+    if (h && pFullAr(h)) return pFullAr(h);
+    for (i = 0; i < ps.length; i++) if (pFullAr(ps[i])) return pFullAr(ps[i]);
+    return "";
   }
+  function famTitle(f) {
+    var own = trim(FRM ? f.name_fr : f.head);
+    if (own) return own;
+    var h = famHeadPerson(f), hn = h ? pick(pFullAr(h), pFullFr(h)) : "";
+    if (hn) return hn;
+    return trim(FRM ? f.head : f.name_fr) || pick(famTitleAr(f), famTitleFr(f)) || T("أسرة بلا اسم");
+  }
+  function wifeName(f) { return pick(f.wife, wifeFr(f)); }
   function wifeFr(f) {
     if (trim(f.wife_fr)) return trim(f.wife_fr);
     var ps = personsOfFamily(f.id), i;
@@ -1763,9 +1825,9 @@
     return all.join(", ");
   }
   function kvStack(k, ar, fr) {
-    if (!ar && !fr) return "";
-    return '<div class="kv"><span class="k">' + k + '</span><div class="v" style="display:flex; flex-direction:column; gap:4px; min-width:0">' +
-      (ar ? "<div>" + esc(ar) + "</div>" : "") + (fr ? '<div dir="ltr" style="text-align:left">' + esc(fr) + "</div>" : "") + "</div></div>";
+    var v = pick(ar, fr);
+    if (!v) return "";
+    return '<div class="kv"><span class="k">' + k + '</span><div class="v" dir="auto" style="white-space:pre-line; min-width:0">' + esc(v) + "</div></div>";
   }
   function kidNames(f) {
     var ps = personsOfFamily(f.id), extra = trim(f.children), all = [], i, p, full, fn, dup;
@@ -1773,7 +1835,8 @@
     for (i = 0; i < ps.length; i++) {
       p = ps[i];
       if (p.rel !== "ابن" && p.rel !== "ابنة") continue;
-      full = pFull(p);
+      full = pFullAr(p);
+      if (!full) continue;
       fn = trim(p.first);
       if (extra && (has(extra, full) || (fn && has(extra, fn)))) continue;
       dup = false;
@@ -1874,11 +1937,11 @@
         if (fams2.length > 1) {
           var lines = [];
           for (m = 0; m < fams2.length && m < 3; m++) {
-            lines.push(esc(famTitle(fams2[m])) + (fams2[m].wife ? T(" · الزوجة: ") + esc(fams2[m].wife) : ""));
+            lines.push(esc(famTitle(fams2[m])) + (wifeName(fams2[m]) ? T(" · الزوجة: ") + esc(wifeName(fams2[m])) : ""));
           }
           sub = lines.join("<br>");
-        } else if (fams2.length === 1 && fams2[0].wife) {
-          sub = T("الزوجة: ") + esc(fams2[0].wife);
+        } else if (fams2.length === 1 && wifeName(fams2[0])) {
+          sub = T("الزوجة: ") + esc(wifeName(fams2[0]));
         }
         html += '<div class="addr" data-act="open-address" data-id="' + a.id + '">' +
           '<div class="num">' + esc(a.dar || "—") + T("<small>دار</small></div>") +
@@ -1926,7 +1989,7 @@
     for (i = 0; i < state.addresses.length; i++) {
       a = state.addresses[i];
       if (trim(a.dar) !== d) continue;
-      if (z && trim(a.zokka).toLowerCase() !== z) continue;
+      if (z && trim(FRM ? zokkaFr(a) : a.zokka).toLowerCase() !== z) continue;
       if (trim(a.apt).toLowerCase() !== ap) continue;
       out.push(a);
     }
@@ -1940,15 +2003,16 @@
       "</div>";
   }
   function familyFieldsHTML() {
-    return T('<div class="field"><label for="fHead">رب الأسرة</label>') +
+    return '<div class="ar-only">' + T('<div class="field"><label for="fHead">رب الأسرة</label>') +
         T('<input id="fHead" type="text" placeholder="سمية رب الأسرة"></div>') +
-      '<div class="field"><label for="fNameFr">' + T("اسم الأسرة بالفرنسية") + " " + T("(اختياري)") + '</label><input id="fNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="AZNAG Mohamed"></div>' +
       T('<div class="field"><label for="fWife">الزوجة</label>') +
         T('<input id="fWife" type="text" placeholder="سمية الزوجة، إلا كانت"></div>') +
-      '<div class="field"><label for="fWifeFr">' + T("الزوجة بالفرنسية") + " " + T("(اختياري)") + '</label><input id="fWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="ALAOUI Fatima"></div>' +
       T('<div class="field"><label for="fChildren">الأبناء</label>') +
-        T('<textarea id="fChildren" placeholder="أسماء الأبناء، وحّدهم بـ ، ولا بـ سطر"></textarea></div>') +
-      '<div class="field"><label for="fChildrenFr">' + T("الأبناء بالفرنسية") + " " + T("(اختياري)") + '</label><textarea id="fChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef"></textarea></div>' +
+        T('<textarea id="fChildren" placeholder="أسماء الأبناء، وحّدهم بـ ، ولا بـ سطر"></textarea></div>') + "</div>" +
+      '<div class="fr-only">' +
+      '<div class="field"><label for="fNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="fNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="AZNAG Mohamed"></div>' +
+      '<div class="field"><label for="fWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="fWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="ALAOUI Fatima"></div>' +
+      '<div class="field"><label for="fChildrenFr">' + T("الأبناء بالفرنسية") + '</label><textarea id="fChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef"></textarea></div>' + "</div>" +
       '<div class="field"><label>' + T("صورة رب الأسرة (اختياري)") + '</label><div class="photo-box">' +
         '<img id="fPhotoPrev" alt="" style="display:none">' +
         '<div style="flex:1">' + photoBtns("fPhoto") +
@@ -1983,7 +2047,7 @@
       box.innerHTML = T('<div class="sechead" style="margin-top:4px">العنوان والأسرة</div>') +
           '<div class="addrbox">' +
           '<div class="t">' + esc(addrLine(addr)) + "</div>" +
-          T('<div class="s">رب الأسرة: ') + esc(famTitle(fam)) + (fam.wife ? T(" · الزوجة: ") + esc(fam.wife) : "") + "</div>" +
+          T('<div class="s">رب الأسرة: ') + esc(famTitle(fam)) + (wifeName(fam) ? T(" · الزوجة: ") + esc(wifeName(fam)) : "") + "</div>" +
           (ps.length ? T('<div class="who">مسجلين هنا: ') + who.join(T("، ")) + "</div>" : "") +
           '<div style="margin-top:10px; display:flex; gap:8px">' +
             T('<button type="button" class="btn-small" data-act="changefam">تغيير الأسرة</button>') +
@@ -2005,7 +2069,7 @@
           var f = fams[k];
           var pf = personsOfFamily(f.id);
           famsHTML += '<div class="sug"><div><div class="s1">' + esc(famTitle(f)) + "</div>" +
-            '<div class="s2">' + (f.wife ? T("الزوجة: ") + esc(f.wife) + " · " : "") + peopleWord(pf.length) + "</div></div>" +
+            '<div class="s2">' + (wifeName(f) ? T("الزوجة: ") + esc(wifeName(f)) + " · " : "") + peopleWord(pf.length) + "</div></div>" +
             '<button type="button" class="pick" data-act="pickfam" data-id="' + f.id + T('">استعملها</button></div>');
         }
         if (!form.forceNewFamily) {
@@ -2029,19 +2093,20 @@
     box.innerHTML =
       T('<div class="sechead" style="margin-top:4px">العنوان</div>') +
       T('<div class="banner">عمّر الزنقة، رقم الدار ورقم الشقة. إلا كان العنوان مسجل من قبل، غادي يبان ليك هنا وكتختارو بلا ما تعاود تعمرو.</div>') +
-      T('<div class="field"><label for="aZokka">الشارع أو الزنقة</label><input id="aZokka" type="text" placeholder="مثال: زنقة 3"></div>') +
+      '<div class="ar-only">' + T('<div class="field"><label for="aZokka">الشارع أو الزنقة</label><input id="aZokka" type="text" placeholder="مثال: زنقة 3"></div>') + "</div>" +
+      '<div class="fr-only"><div class="field"><label for="aZokkaFr">' + T("الزنقة بالفرنسية") + '</label><input id="aZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Rue 3"></div></div>' +
       '<div class="row">' +
         T('<div class="field"><label for="aDar">رقم الدار</label><input id="aDar" type="text" inputmode="numeric" placeholder="12"></div>') +
         T('<div class="field"><label for="aApt">رقم الشقة</label><input id="aApt" type="text" placeholder="4"></div>') +
       "</div>" +
-      T('<div class="field"><label for="aHay">الحي</label><input id="aHay" type="text" placeholder="اسم الحي"></div>') +
-      '<div class="field"><label for="aHayFr">' + T("الحي بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(state.settings.hay_fr || "Hay Salam") + '"></div>' +
-      '<div class="field"><label for="aZokkaFr">' + T("الزنقة بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Rue 3"></div>' +
-      '<div class="field"><label for="aAddrFr">' + T("العنوان بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="N° 12, Rue ..., Hay ..."></div>' +
+      '<div class="ar-only">' + T('<div class="field"><label for="aHay">الحي</label><input id="aHay" type="text" placeholder="اسم الحي"></div>') + "</div>" +
+      '<div class="fr-only"><div class="field"><label for="aHayFr">' + T("الحي بالفرنسية") + '</label><input id="aHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Hay Salam"></div>' +
+      '<div class="field"><label for="aAddrFr">' + T("العنوان بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="N° 12, Rue ..., Hay ..."></div></div>' +
       '<div id="sugBox"></div>' +
       T('<div class="sechead" id="famHead" style="display:none">أسرة جديدة</div>') +
       '<div id="familyBox" style="display:none">' + familyFieldsHTML() + "</div>";
     $("aHay").value = state.settings.hay || "";
+    if ($("aHayFr")) $("aHayFr").value = state.settings.hay_fr || "";
     if (form.prefillZokka && $("aZokka")) $("aZokka").value = form.prefillZokka;
     if (form.prefillDar && $("aDar")) $("aDar").value = form.prefillDar;
     if (form.prefillApt && $("aApt")) $("aApt").value = form.prefillApt;
@@ -2056,7 +2121,7 @@
   function updateSug() {
     var sb = $("sugBox"), fb = $("familyBox");
     if (!sb || !fb) return;
-    var z = $("aZokka") ? $("aZokka").value : "";
+    var z = FRM ? ($("aZokkaFr") ? $("aZokkaFr").value : "") : ($("aZokka") ? $("aZokka").value : "");
     var d = $("aDar") ? $("aDar").value : "";
     var ap = $("aApt") ? $("aApt").value : "";
     var matches = findAddrMatches(z, d, ap);
@@ -2376,16 +2441,16 @@
       if (onlyEmpty && trim(e.value)) return;
       e.value = v;
       if (!/\bscanned\b/.test(e.className)) e.className = trim(e.className + " scanned");
-      filled.push(label);
+      if (e.offsetParent !== null) filled.push(label);
     };
-    mark("pFirstFr", r.firstFr, false, T("الاسم بالفرنسية"));
-    mark("pLastFr", r.lastFr, false, "");
-    mark("pFirst", r.firstAr, true, T("الاسم بالعربية"));
-    mark("pLast", r.lastAr, true, "");
+    mark("pFirstFr", r.firstFr, false, T("السمية"));
+    mark("pLastFr", r.lastFr, false, T("السمية"));
+    mark("pFirst", r.firstAr, true, T("السمية"));
+    mark("pLast", r.lastAr, true, T("السمية"));
     mark("pCin", r.cin, false, T("رقم البطاقة"));
     mark("pBirth", r.birth, false, T("تاريخ الازدياد"));
     mark("pBirthPlaceFr", r.placeFr, false, T("مكان الازدياد"));
-    mark("pBirthPlace", r.placeAr, true, "");
+    mark("pBirthPlace", r.placeAr, true, T("مكان الازدياد"));
     updateCinHint();
     if (r.cin && $("pCin") && !/\bcinbad\b/.test($("pCin").className)) $("pCin").className = "scanned";
     if (r.sex) { Scan.title = r.sex === "F" ? "السيدة" : "السيد"; var sp = { title: Scan.title }; filled.push(T("الجنس: ") + (LANG === "fr" ? sexFr(sp).toLowerCase() : sexAr(sp))); }
@@ -2402,7 +2467,7 @@
       msg += "\n⚠️ " + T("البطاقة سالات صلاحيتها فـ ") + ex[2] + "/" + ex[1] + "/" + ex[0];
       warn = true;
     }
-    if (!r.firstAr && r.firstFr && !trim($("pFirst") ? $("pFirst").value : "x")) msg += "\n" + T("الاسم بالعربية ما تقراش، كتبو بيدك.");
+    if (!FRM && !r.firstAr && r.firstFr && !trim($("pFirst") ? $("pFirst").value : "x")) msg += "\n" + T("الاسم بالعربية ما تقراش، كتبو بيدك.");
     scanStatus(msg, warn);
     toast(T("تقرات البطاقة. راجع المعلومات."));
   }
@@ -2460,7 +2525,7 @@
   }
 
   function syncFamilyFields(fam, rec, oldFull) {
-    var full = pFull(rec);
+    var full = pFullAr(rec);
     if (rec.rel === "رب الأسرة" && (!trim(fam.head) || fam.head === full || fam.head === oldFull)) fam.head = full;
     if (rec.rel === "الزوجة" && (!trim(fam.wife) || fam.wife === full || fam.wife === oldFull)) fam.wife = full;
     if (rec.rel === "ابن" || rec.rel === "ابنة") {
@@ -2476,7 +2541,9 @@
   function savePerson() {
     var first = $("pFirst") ? trim($("pFirst").value) : "";
     var last = $("pLast") ? trim($("pLast").value) : "";
-    if (!first && !last) { flagField("pFirst", T("كتب الاسم الشخصي والاسم العائلي.")); return; }
+    if (FRM) {
+      if (!trim($("pFirstFr").value) && !trim($("pLastFr").value)) { flagField("pFirstFr", T("كتب الاسم الشخصي والاسم العائلي.")); return; }
+    } else if (!first && !last) { flagField("pFirst", T("كتب الاسم الشخصي والاسم العائلي.")); return; }
     var rel = $("pRel") ? $("pRel").value : "";
     if (!rel) { flagField("pRel", T("اختار العلاقة برب الأسرة.")); return; }
 
@@ -2502,11 +2569,12 @@
     var createdAddr = false;
     if (!addr) {
       var zokka = $("aZokka") ? trim($("aZokka").value) : "";
+      var zokkaFrIn = $("aZokkaFr") ? trim($("aZokkaFr").value).replace(/\s+/g, " ") : "";
       var dar = $("aDar") ? trim($("aDar").value) : "";
       var apt = $("aApt") ? trim($("aApt").value) : "";
       var hay = $("aHay") ? trim($("aHay").value) : "";
-      if (!dar && !zokka) { flagField("aZokka", T("عمّر الشارع أو الزنقة ورقم الدار.")); return; }
-      var matches = findAddrMatches(zokka, dar, apt);
+      if (!dar && !(FRM ? zokkaFrIn : zokka)) { flagField(FRM ? "aZokkaFr" : "aZokka", T("عمّر الشارع أو الزنقة ورقم الدار.")); return; }
+      var matches = findAddrMatches(FRM ? zokkaFrIn : zokka, dar, apt);
       if (matches.length && !form.forceNewAddr) { toast(T("هاد العنوان كاين. اختارو من اللائحة فوق.")); return; }
       addr = { id: uid(), hay: hay || state.settings.hay || "", zokka: zokka, dar: dar, apt: apt, addr_fr: $("aAddrFr") ? trim($("aAddrFr").value).replace(/\s+/g, " ") : "", zokka_fr: $("aZokkaFr") ? trim($("aZokkaFr").value).replace(/\s+/g, " ") : "", hay_fr: $("aHayFr") ? trim($("aHayFr").value).replace(/\s+/g, " ") : "", created_at: nowISO(), updated_at: nowISO() };
       state.addresses.push(addr);
@@ -2518,8 +2586,9 @@
     if (!fam) {
       if (!$("fHead")) { toast(T("اختار الأسرة من اللائحة فوق.")); return; }
       var fh = trim($("fHead").value), fw = trim($("fWife").value), fc = trim($("fChildren").value);
-      if (!fh && !fw && !fc) {
-        flagField("fHead", T("عمّر رب الأسرة ولا الزوجة ولا الأبناء."));
+      var famEmpty = FRM ? !(trim($("fNameFr").value) || trim($("fWifeFr").value) || trim($("fChildrenFr").value)) : (!fh && !fw && !fc);
+      if (famEmpty) {
+        flagField(FRM ? "fNameFr" : "fHead", T("عمّر رب الأسرة ولا الزوجة ولا الأبناء."));
         if (createdAddr) state.addresses.pop();
         return;
       }
@@ -2604,7 +2673,7 @@
       state.persons.push(rec);
     }
 
-    syncFamilyFields(fam, rec, old ? pFull(old) : "");
+    syncFamilyFields(fam, rec, old ? pFullAr(old) : "");
     fam.updated_at = nowISO();
 
     if (addr.hay && addr.hay !== state.settings.hay) {
@@ -2632,7 +2701,7 @@
         var f = fams[i], n = personsOfFamily(f.id).length;
         rows += '<div class="person" data-act="open-family" data-fid="' + f.id + '">' +
           '<div class="pbody"><div class="pname">' + esc(famTitle(f)) + "</div>" +
-          '<div class="pmeta">' + (f.wife ? T("الزوجة: ") + esc(f.wife) + " · " : "") + peopleWord(n) + "</div></div>" +
+          '<div class="pmeta">' + (wifeName(f) ? T("الزوجة: ") + esc(wifeName(f)) + " · " : "") + peopleWord(n) + "</div></div>" +
           '<div style="color:var(--muted)">‹</div></div>';
       }
     } else {
@@ -2640,8 +2709,7 @@
     }
     openSheet(
       T("<h3>دار ") + esc(a.dar || "—") + (a.apt ? T(" · شقة ") + esc(a.apt) : "") + " · " + esc(streetName(a)) + "</h3>" +
-      (a.addr_fr ? '<div class="latname" dir="ltr">' + esc(a.addr_fr) + "</div>" : "") +
-      '<div class="sub">' + esc(a.hay || "") + (a.hay ? " · " : "") + famWord(fams.length) + " · " + peopleWord(personsOfAddress(id).length) + "</div>" +
+      '<div class="sub">' + esc(pick(a.hay, hayFr(a))) + (pick(a.hay, hayFr(a)) ? " · " : "") + famWord(fams.length) + " · " + peopleWord(personsOfAddress(id).length) + "</div>" +
       addrPartsRows(a) + '<div style="height:10px"></div>' +
       rows +
       '<div class="sheet-actions" style="margin-top:14px">' +
@@ -2668,8 +2736,7 @@
         var p = ps[i];
         var meta = [p.mihna, p.hala];
         var parts = [];
-        if (pFullFr(p)) parts.push(ltr(pFullFr(p)));
-        if (p.mihna) parts.push(esc(p.mihna));
+        if (pick(p.mihna, p.mihna_fr)) parts.push(esc(pick(p.mihna, p.mihna_fr)));
         if (p.hala) parts.push(esc(T(p.hala)));
         if (p.tel) parts.push(ltr(p.tel));
         rows += '<div class="person" data-act="open-person" data-pid="' + p.id + '">' +
@@ -2695,7 +2762,6 @@
     }
     openSheet(
       "<h3>" + esc(famTitle(f)) + "</h3>" +
-      (famTitleFr(f) ? '<div class="latname" dir="ltr">' + esc(famTitleFr(f)) + "</div>" : "") +
       '<div class="sub">' + (a ? esc(addrLine(a)) : "") + "</div>" +
       kvBi(T("الزوجة"), f.wife, wifeFr(f)) + kvStack(T("الأبناء"), kidNames(f), kidNamesFr(f)) +
       (f.photo ? '<img class="detail-photo" src="' + f.photo + '" alt="">' : "") +
@@ -2749,7 +2815,6 @@
     };
     openSheet(
       "<h3>" + esc(pFull(p)) + "</h3>" +
-      (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("الجنس"), sexAr(p), sexFr(p)) + kvBi(T("الجنسية"), natAr(p), natFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
       kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kvBi(T("مستوى الدراسة"), studyAr(p), studyFr(p)) + kvBi(T("مكان العمل"), p.work, p.work_fr) + addrPartsRows(a) + addrFrRow(a, pid) + stayRow(p, pid) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
@@ -2760,9 +2825,9 @@
       '<div style="height:10px"></div>' +
       '<button class="btn-line" data-act="status-form" data-pid="' + pid + '">' + T("رحل ولا توفي") + "</button>" +
       '<div style="height:8px"></div>' +
-      '<button class="btn-line" data-act="cert-form" data-pid="' + pid + T('">طباعة شهادة السكنى') + (certsOf(pid).length ? " (" + certsOf(pid).length + " قبل)" : "") + "</button>" +
+      '<button class="btn-line" data-act="cert-form" data-pid="' + pid + T('">طباعة شهادة السكنى') + (certsOf(pid).length ? " (" + certsOf(pid).length + ")" : "") + "</button>" +
       '<div style="height:8px"></div>' +
-      (fam ? '<button class="btn-line" data-act="sheet-back-family" data-fid="' + fam.id + '">رجوع للأسرة</button><div style="height:8px"></div>' : "") +
+      (fam ? '<button class="btn-line" data-act="sheet-back-family" data-fid="' + fam.id + '">' + T("رجوع للأسرة") + '</button><div style="height:8px"></div>' : "") +
       '<button class="btn-danger" data-act="sheet-del-person" data-pid="' + pid + T('">حذف هاد الشخص</button>')
     );
   }
@@ -2773,14 +2838,14 @@
     editPhoto = f.photo || "";
     openSheet(
       T("<h3>تعديل الأسرة</h3><div class=\"sub\">رب الأسرة، الزوجة والأبناء.</div>") +
-      T('<div class="field"><label for="eHead">رب الأسرة</label><input id="eHead" type="text" value="') + esc(f.head || "") + '"></div>' +
-      '<div class="field"><label for="eNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="eNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.name_fr || "") + '" placeholder="' + esc((function () { var h = famHeadPerson(f); return (h && pFullFr(h)) || "AZNAG Mohamed"; })()) + '"></div>' +
-      '<div class="hint" style="margin:-6px 2px 14px">' + T("إلا خليتيها خاوية، كياخد الاسم بالفرنسية ديال رب الأسرة.") + "</div>" +
+      '<div class="ar-only">' + T('<div class="field"><label for="eHead">رب الأسرة</label><input id="eHead" type="text" value="') + esc(f.head || "") + '"></div>' +
       T('<div class="field"><label for="eWife">الزوجة</label><input id="eWife" type="text" value="') + esc(f.wife || "") + '"></div>' +
+      T('<div class="field"><label for="eChildren">الأبناء</label><textarea id="eChildren">') + esc(f.children || "") + "</textarea></div></div>" +
+      '<div class="fr-only"><div class="field"><label for="eNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="eNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.name_fr || "") + '" placeholder="' + esc((function () { var h = famHeadPerson(f); return (h && pFullFr(h)) || "AZNAG Mohamed"; })()) + '"></div>' +
+      '<div class="hint" style="margin:-6px 2px 14px">' + T("إلا خليتيها خاوية، كياخد الاسم بالفرنسية ديال رب الأسرة.") + "</div>" +
       '<div class="field"><label for="eWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="eWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.wife_fr || "") + '" placeholder="' + esc(wifeFr({ id: f.id }) || "ALAOUI Fatima") + '"></div>' +
-      T('<div class="field"><label for="eChildren">الأبناء</label><textarea id="eChildren">') + esc(f.children || "") + "</textarea></div>" +
       '<div class="field"><label for="eChildrenFr">' + T("الأبناء بالفرنسية") + '</label><textarea id="eChildrenFr" dir="ltr" placeholder="Ali, Nadia, Youssef">' + esc(f.children_fr || "") + "</textarea></div>" +
-      '<div class="hint" style="margin:-6px 2px 14px">' + T("الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.") + "</div>" +
+      '<div class="hint" style="margin:-6px 2px 14px">' + T("الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.") + "</div></div>" +
       '<div class="field"><label>' + T("صورة رب الأسرة") + '</label><div class="photo-box">' +
         '<img id="ePrev" alt="" ' + (editPhoto ? 'src="' + editPhoto + '" style="display:block"' : 'style="display:none"') + ">" +
         '<div style="flex:1">' + photoBtns("ePhoto") +
@@ -2798,14 +2863,14 @@
     addrEditReturn = pid || null;
     openSheet(
       T("<h3>تعديل العنوان</h3><div class=\"sub\">صحح الزنقة، رقم الدار ولا الشقة إلا كان فيهم غلط.</div>") +
-      T('<div class="field"><label for="eHay">الحي</label><input id="eHay" type="text" value="') + esc(a.hay || "") + '"></div>' +
-      '<div class="field"><label for="eHayFr">' + T("الحي بالفرنسية") + '</label><input id="eHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.hay_fr || "") + '" placeholder="' + esc(hayFr({ hay: a.hay }) || "Hay Salam") + '"></div>' +
-      T('<div class="field"><label for="eZokka">الشارع أو الزنقة</label><input id="eZokka" type="text" value="') + esc(a.zokka || "") + '"></div>' +
-      '<div class="field"><label for="eZokkaFr">' + T("الزنقة بالفرنسية") + '</label><input id="eZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.zokka_fr || "") + '" placeholder="' + esc(autoZokkaFr(a.zokka) || "Rue 3") + '"></div>' +
+      '<div class="ar-only">' + T('<div class="field"><label for="eHay">الحي</label><input id="eHay" type="text" value="') + esc(a.hay || "") + '"></div>' +
+      T('<div class="field"><label for="eZokka">الشارع أو الزنقة</label><input id="eZokka" type="text" value="') + esc(a.zokka || "") + '"></div></div>' +
+      '<div class="fr-only"><div class="field"><label for="eHayFr">' + T("الحي بالفرنسية") + '</label><input id="eHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.hay_fr || "") + '" placeholder="' + esc(hayFr({ hay: a.hay }) || "Hay Salam") + '"></div>' +
+      '<div class="field"><label for="eZokkaFr">' + T("الزنقة بالفرنسية") + '</label><input id="eZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.zokka_fr || "") + '" placeholder="' + esc(autoZokkaFr(a.zokka) || "Rue 3") + '"></div></div>' +
       T('<div class="row"><div class="field"><label for="eDar">رقم الدار</label><input id="eDar" type="text" value="') + esc(a.dar || "") + '"></div>' +
       T('<div class="field"><label for="eApt">رقم الشقة</label><input id="eApt" type="text" value="') + esc(a.apt || "") + '"></div></div>' +
-      '<div class="field"><label for="eAddrFr">' + T("العنوان بالفرنسية") + '</label><input id="eAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(addrFrHint(a)) + '" value="' + esc(a.addr_fr || "") + '"></div>' +
-      '<div class="hint" style="margin:-6px 2px 14px">' + T("كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.") + "</div>" +
+      '<div class="fr-only"><div class="field"><label for="eAddrFr">' + T("العنوان بالفرنسية") + '</label><input id="eAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(addrFrHint(a)) + '" value="' + esc(a.addr_fr || "") + '"></div>' +
+      '<div class="hint" style="margin:-6px 2px 14px">' + T("كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.") + "</div></div>" +
       '<div class="sheet-actions"><button class="btn-primary" data-act="addr-edit-save" data-id="' + id + T('">حفظ</button>') +
       '<button class="btn-line" data-act="addr-edit-cancel" data-id="' + id + T('">إلغاء</button></div>')
     );
@@ -2925,7 +2990,7 @@
       }, 1500);
       return true;
     } catch (e) {
-      toast(T("ما قدرناش نصاوبو الملف. حل التطبيق بـ Chrome وعاود."));
+      toast(T("ما قدرناش نصاوبو الملف. حل التطبيق بـ كروم وعاود."));
       return false;
     }
   }
@@ -2933,7 +2998,7 @@
   function exportCSV() {
     if (!state.persons.length) { toast(T("ما كاين ما نصدّرو.")); return; }
     download("daftar-alhay-" + stamp() + ".csv", buildCSV(), "text/csv;charset=utf-8;");
-    toast(T("تصاوب ملف CSV فـ التنزيلات. إلا ما لقيتيهش، حل التطبيق بـ Chrome."));
+    toast(T("تصاوب الملف فـ التنزيلات. إلا ما لقيتيهش، حل التطبيق بـ كروم."));
   }
 
   function backupText() {
@@ -2949,7 +3014,7 @@
     render(); renderBackupInfo();
   }
 
-  /* ---------- المشاركة (واتساب، Drive...) ---------- */
+  /* ---------- المشاركة (واتساب، درايف...) ---------- */
   function canShareFiles() {
     try {
       if (!window.navigator.share || !window.navigator.canShare || typeof File === "undefined") return false;
@@ -3071,6 +3136,8 @@
   }
   var SET_FIELDS = { setHayFr: "hay_fr", setCommune: "commune", setCommuneFr: "commune_fr", setRegion: "region", setPref: "pref", setPrefFr: "pref_fr", setSigner: "signer", setSignerTitle: "signer_title", setCity: "city", setCertHead: "cert_head", setCertHeadLeft: "cert_head_left", setSignerFr: "signer_fr", setSignerTitleFr: "signer_title_fr", setCityFr: "city_fr" };
   function fillSettings() {
+    var rs = $("setRegion"), ri;
+    if (rs) for (ri = 0; ri < rs.options.length; ri++) if (REGIONS.hasOwnProperty(rs.options[ri].value)) rs.options[ri].textContent = REGIONS[rs.options[ri].value][FRM ? 1 : 0];
     if ($("setHay")) $("setHay").value = state.settings.hay || "";
     var k;
     for (k in SET_FIELDS) if (SET_FIELDS.hasOwnProperty(k) && $(k)) $(k).value = state.settings[SET_FIELDS[k]] || "";
@@ -3099,7 +3166,7 @@
   function renderHeadPrev() {
     var box = $("headPrev");
     if (!box) return;
-    box.innerHTML = '<div class="cert" dir="rtl">' + headHTML(state.settings.cert_head, state.settings.cert_head_left, state.settings.cert_logo, nextCertNo()) + "</div>";
+    box.innerHTML = '<div class="cert" dir="' + (FRM ? "ltr" : "rtl") + '">' + headHTML(FRM ? "" : state.settings.cert_head, FRM ? state.settings.cert_head_left : "", state.settings.cert_logo, nextCertNo(), LANG) + "</div>";
   }
   function shrinkLogo(file, cb) {
     var reader = new FileReader();
@@ -3168,9 +3235,8 @@
     var miss = [];
     if (!trim(p.cin)) miss.push(T("رقم البطاقة الوطنية"));
     if (!p.birth) miss.push(T("تاريخ الازدياد"));
-    if (!trim(p.birth_place)) miss.push(T("مكان الازدياد"));
+    if (!trim(FRM ? p.birth_place_fr : p.birth_place)) miss.push(T("مكان الازدياد"));
     var fem = isFemTitle(p);
-    var cl = state.settings.cert_lang || (LANG === "fr" ? "fr" : "ar");
     var opt = function (v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; };
     var inp = function (id, label, val, ph, isLtr) {
       return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="text"' + (isLtr ? ' dir="ltr"' : "") +
@@ -3183,19 +3249,16 @@
       (miss.length ? '<div class="missing">' + T("ناقص: ") + esc(miss.join(T("، "))) + T(". تقدر تطبع، ولكن الخانة غادي تبقى خاوية.") +
         ' <button type="button" class="btn-small" data-act="sheet-edit-person" data-pid="' + pid + '" style="margin-top:8px">' + T("كمّل المعلومات") + "</button></div>" : "") +
       '<div id="cWarnAr" class="missing" style="display:none">' + T("اسم الموقّع ولا المدينة ما مسجلينش. دخلهم فـ «البيانات ← شهادة السكنى».") + "</div>" +
-      '<div class="field"><label for="cLang">' + T("لغة الشهادة") + '</label><select id="cLang">' +
-        opt("ar", T("العربية"), cl === "ar") + opt("fr", "Français", cl === "fr") + opt("both", T("بجوج (عربي + فرنسي)"), cl === "both") + "</select></div>" +
       '<div class="row"><div class="field"><label for="cTitle">' + T("اللقب") + '</label><select id="cTitle">' +
-        opt("السيد", LANG === "fr" ? "Monsieur" : "السيد / Monsieur", !fem) + opt("السيدة", LANG === "fr" ? "Madame" : "السيدة / Madame", fem) + "</select></div>" +
+        opt("السيد", FRM ? "Monsieur" : "السيد", !fem) + opt("السيدة", FRM ? "Madame" : "السيدة", fem) + "</select></div>" +
       inp("cSince", T("ساكن من (اختياري)"), p.since || "", T("مثال: 2015"), false) + "</div>" +
-      '<div class="field"><label for="cCin">' + T("رقم البطاقة الوطنية") + (LANG === "fr" ? "" : " · N° CIN") + "</label>" +
+      '<div class="field"><label for="cCin">' + T("رقم البطاقة الوطنية") + "</label>" +
         '<input id="cCin" type="text" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase" placeholder="AB123456" value="' + esc(p.cin || "") + '"></div>' +
       '<div id="cArBox"><div class="field"><label for="cPurpose">' + T("الغرض من الشهادة") + '</label><input id="cPurpose" type="text" placeholder="' + esc(T("مثال: ملف البطاقة الوطنية")) + '" list="cPurposes">' +
         '<datalist id="cPurposes"><option value="ملف البطاقة الوطنية"><option value="ملف جواز السفر"><option value="ملف إداري"><option value="التسجيل المدرسي"><option value="ملف بنكي"></datalist></div></div>' +
       '<div id="cFrBox">' +
         '<div class="field"><label for="cPurposeFr">' + T("الغرض بالفرنسية") + '</label><input id="cPurposeFr" type="text" dir="ltr" placeholder="Dossier administratif" list="cPurposesFr">' +
           '<datalist id="cPurposesFr"><option value="Dossier de carte nationale"><option value="Dossier de passeport"><option value="Dossier administratif"><option value="Inscription scolaire"><option value="Dossier bancaire"></datalist></div>' +
-        '<div class="sechead">' + T("المعلومات بالحروف اللاتينية") + "</div>" +
         '<div class="row">' + inp("cFirstFr", T("الاسم الشخصي"), p.first_fr, "Mohamed", true) + inp("cLastFr", T("الاسم العائلي"), p.last_fr, "AZNAG", true) + "</div>" +
         '<div class="row">' + inp("cBirthPlaceFr", T("مكان الازدياد"), p.birth_place_fr, "Rabat", true) + inp("cMihnaFr", T("المهنة"), p.mihna_fr, "Enseignant", true) + "</div>" +
         inp("cAddrFr", T("العنوان بالفرنسية"), addrFrDefault, "N° " + (a ? (a.dar || "") : "") + ", Rue ..., Hay ...", true) +
@@ -3209,7 +3272,7 @@
   }
 
   function syncCertLang() {
-    var l = $("cLang") ? $("cLang").value : "ar";
+    var l = LANG;
     if ($("cArBox")) $("cArBox").style.display = l === "fr" ? "none" : "block";
     if ($("cFrBox")) $("cFrBox").style.display = l === "ar" ? "none" : "block";
     var st = state.settings, miss = false;
@@ -3247,7 +3310,7 @@
       title: $("cTitle") ? $("cTitle").value : titleAr(p),
       purpose: $("cPurpose") ? trim($("cPurpose").value) : "",
       since: $("cSince") ? trim($("cSince").value) : "",
-      name: pFull(p),
+      name: pFullAr(p) || pFullFr(p),
       cin: trim(p.cin),
       birth: dmy(p.birth),
       birth_place: trim(p.birth_place),
@@ -3258,7 +3321,7 @@
       city: trim(state.settings.city),
       head: state.settings.cert_head || "",
       head_left: state.settings.cert_head_left || "",
-      lang: $("cLang") ? $("cLang").value : "ar"
+      lang: LANG
     };
     var v = function (id) { return $(id) ? trim($(id).value) : ""; };
     if (c.lang !== "ar") {
@@ -3272,7 +3335,6 @@
       c.signer_fr = trim(state.settings.signer_fr); c.signer_title_fr = trim(state.settings.signer_title_fr); c.city_fr = trim(state.settings.city_fr);
     }
     if (c.lang === "fr") c.purpose = "";
-    state.settings.cert_lang = c.lang;
     if (c.title === "السيد" || c.title === "السيدة") p.title = c.title;
     if (c.since && c.since !== p.since) p.since = c.since;
     state.certs.push(c);
@@ -3286,7 +3348,7 @@
     var e = fem ? "e" : "";
     var line = function (k, val) { return "<div><b>" + k + "</b><span>" + (val ? esc(val) : "&nbsp;") + "</span></div>"; };
     return '<div class="cert" dir="ltr" lang="fr">' +
-      headHTML(c.head, c.head_left, state.settings.cert_logo || "", c.no, "fr") +
+      headHTML("", c.head_left, state.settings.cert_logo || "", c.no, "fr") +
       "<h1><span>CERTIFICAT DE RÉSIDENCE</span></h1>" +
       "<p>" + (c.signer_fr ? "Je soussigné, " + esc(c.signer_fr) + (c.signer_title_fr ? ", " + esc(c.signer_title_fr) : "") + ", certifie que " : "Il est certifié que ") +
         (fem ? "Madame" : "Monsieur") + " :</p>" +
@@ -3346,7 +3408,7 @@
     if (cl !== "ar") {
       box.innerHTML = cl === "fr" ? certFrHTML(c) : certBothHTML(c);
       setTimeout(function () {
-        try { window.print(); } catch (e) { toast(T("ما قدرناش نطبعو. حل التطبيق بـ Chrome وعاود.")); }
+        try { window.print(); } catch (e) { toast(T("ما قدرناش نطبعو. حل التطبيق بـ كروم وعاود.")); }
       }, 60);
       return;
     }
@@ -3355,7 +3417,7 @@
     var ltrLine = function (k, v) { return "<div><b>" + k + "</b><span>" + (v ? ltr(v) : "&nbsp;") + "</span></div>"; };
     box.innerHTML =
       '<div class="cert" dir="rtl">' +
-        headHTML(c.head, c.head_left, state.settings.cert_logo || "", c.no, "ar") +
+        headHTML(c.head, "", state.settings.cert_logo || "", c.no, "ar") +
         "<h1><span>شهادة السكنى</span></h1>" +
         "<p>" + (c.signer ? "يشهد الموقّع أسفله " + esc(c.signer) + (c.signer_title ? "، " + esc(c.signer_title) + "،" : "") : "يُشهد") +
           " أن " + esc(c.title) + ":</p>" +
@@ -3377,7 +3439,7 @@
         "</div>" +
       "</div>";
     setTimeout(function () {
-      try { window.print(); } catch (e) { toast(T("ما قدرناش نطبعو. حل التطبيق بـ Chrome وعاود.")); }
+      try { window.print(); } catch (e) { toast(T("ما قدرناش نطبعو. حل التطبيق بـ كروم وعاود.")); }
     }, 60);
   }
 
@@ -3389,9 +3451,8 @@
     var list = state.certs.slice(0).reverse(), html = "", i, c;
     for (i = 0; i < list.length && i < 30; i++) {
       c = list[i];
-      html += '<div class="certlog"><div class="cb"><div class="c1">' + esc(LANG === "fr" && c.name_fr ? c.name_fr : c.name) +
-        (certLangOf(c) === "fr" ? T(" (فرنسي)") : (certLangOf(c) === "both" ? T(" (عربي + فرنسي)") : "")) + "</div>" +
-        T('<div class="c2">رقم ') + ltr(c.no) + " · " + ltr(c.date) + (c.purpose ? " · " + esc(c.purpose) : "") + "</div></div>" +
+      html += '<div class="certlog"><div class="cb"><div class="c1">' + esc(pick(c.name, c.name_fr)) + "</div>" +
+        T('<div class="c2">رقم ') + ltr(c.no) + " · " + ltr(c.date) + (pick(c.purpose, c.purpose_fr) ? " · " + esc(pick(c.purpose, c.purpose_fr)) : "") + "</div></div>" +
         '<button type="button" class="btn-small" data-act="cert-reprint" data-id="' + c.id + T('">عاود اطبع</button></div>');
     }
     if (list.length > 30) html += T('<div class="hint">كاينين ') + (list.length - 30) + T(" شهادات قدام. كاملين كاينين فالنسخة الاحتياطية.</div>");
@@ -3739,21 +3800,21 @@
     if (how) {
       if (isStandalone()) how.innerHTML = esc(T("التطبيق مزاد للشاشة الرئيسية."));
       else if (Pwa.prompt) how.innerHTML = "";
-      else how.innerHTML = esc(isIOS() ? T("فـ iPhone: دوس على زر المشاركة ⬆ فـ Safari، ومن بعد «إضافة إلى الشاشة الرئيسية».") : T("فـ Android: من قائمة Chrome ⋮ اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق»."));
+      else how.innerHTML = esc(isIOS() ? T("فـ iPhone: دوس على زر المشاركة ⬆ فـ Safari، ومن بعد «إضافة إلى الشاشة الرئيسية».") : T("فـ أندرويد: من قائمة كروم ⋮ اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق»."));
     }
   }
   function pwaInit() {
     try {
       window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); Pwa.prompt = e; renderPwa(); }, false);
       window.addEventListener("appinstalled", function () { Pwa.prompt = null; renderPwa(); toast(T("تزاد التطبيق للشاشة الرئيسية")); }, false);
-      if (!("serviceWorker" in window.navigator)) { Pwa.note = T("هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ Chrome."); renderPwa(); return; }
+      if (!("serviceWorker" in window.navigator)) { Pwa.note = T("هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ كروم."); renderPwa(); return; }
       if (window.location.protocol !== "https:" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-        Pwa.note = T("باش يخدم بلا انترنيت، حل التطبيق من الرابط ديالو (https) ماشي من ملف."); renderPwa(); return;
+        Pwa.note = T("باش يخدم بلا انترنيت، حل التطبيق من الرابط ديالو ماشي من ملف."); renderPwa(); return;
       }
       window.navigator.serviceWorker.register("sw.js").then(function (reg) {
         if (window.navigator.serviceWorker.controller || reg.active) { Pwa.ready = true; renderPwa(); }
         window.navigator.serviceWorker.ready.then(function () { Pwa.ready = true; renderPwa(); });
-      })["catch"](function () { Pwa.note = T("هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ Chrome."); renderPwa(); });
+      })["catch"](function () { Pwa.note = T("هاد المتصفح ما كيدعمش الخدمة بلا انترنيت. حل التطبيق بـ كروم."); renderPwa(); });
     } catch (e) {}
     renderPwa();
   }
@@ -3790,7 +3851,7 @@
     var due = backupDue();
     if (!due) { box.innerHTML = ""; return; }
     box.innerHTML = '<div class="bkbar"><b>' + (due === "never" ? T("ما عمرك درتي نسخة احتياطية") : T("فات وقت النسخة الاحتياطية")) + "</b>" +
-      (due === "never" ? T("إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ Google Drive ولا صيفطها لراسك.")
+      (due === "never" ? T("إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ جوجل درايف ولا صيفطها لراسك.")
         : T("آخر نسخة احتياطية كانت قبل ") + daysSince(state.settings.last_backup) + T(" يوم، وتزادو تبديلات من بعدها.")) +
       '<div class="bkb"><button type="button" class="go" data-act="' + (canShareFiles() ? "share-backup" : "export-json") + '">' + T("نسخة احتياطية دابا") + "</button>" +
       '<button type="button" class="later" data-act="bk-snooze">' + T("من بعد") + "</button></div></div>";
@@ -3875,7 +3936,6 @@
     var kv = function (k, v, latin) { return v ? '<div class="kv"><span class="k">' + k + '</span><span class="v">' + (latin ? ltr(v) : esc(v)) + "</span></div>" : ""; };
     openSheet(
       "<h3>" + esc(pFull(p)) + "</h3>" +
-      (pFullFr(p) ? '<div class="latname" dir="ltr">' + esc(pFullFr(p)) + "</div>" : "") +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + "</div>" +
       '<div class="missing"><b>' + esc(statusText(p)) + "</b>" + (p.status_note ? "<br>" + esc(p.status_note) : "") + "</div>" +
       kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("الجنس"), sexAr(p), sexFr(p)) + kvBi(T("الجنسية"), natAr(p), natFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) + telRow(p.tel) +
@@ -4049,6 +4109,7 @@
     if (act === "lang-ar") { if (LANG !== "ar") setLang("ar"); return; }
     if (act === "lang-fr") { if (LANG !== "fr") setLang("fr"); return; }
     if (act === "lang-toggle") { setLang(LANG === "fr" ? "ar" : "fr"); return; }
+    if (act === "pick-ar" || act === "pick-fr") { var nl = act === "pick-fr" ? "fr" : "ar"; if (nl === LANG) { try { window.localStorage.setItem("daftar_lang", nl); } catch (e3) {} LANG_CHOSEN = true; $("langPick").style.display = "none"; } else setLang(nl); return; }
     if (act === "cert-print") { issueCert(pid); return; }
     if (act === "cert-reprint") { printCert(certById(id)); return; }
     if (act === "cert-back") { openPerson(pid); return; }
@@ -4123,7 +4184,7 @@
         renderHeadPrev();
         return;
       }
-      if (t.id === "aZokka" || t.id === "aDar" || t.id === "aApt" || t.id === "aHay") updateSug();
+      if (t.id === "aZokka" || t.id === "aZokkaFr" || t.id === "aDar" || t.id === "aApt" || t.id === "aHay") updateSug();
     } catch (e) { showFatal(e && e.message); }
   }
 
@@ -4210,9 +4271,9 @@
       applyLang();
       themeInit();
       pwaInit();
-      if ($("langChip")) $("langChip").innerHTML = LANG === "fr" ? "العربية" : "Français";
       if ($("langAr")) $("langAr").className = "btn-line" + (LANG === "ar" ? " on" : "");
       if ($("langFr")) $("langFr").className = "btn-line" + (LANG === "fr" ? " on" : "");
+      if (!LANG_CHOSEN && $("langPick")) $("langPick").style.display = "flex";
       if (state.settings.pin_hash) showLock();
       fillSettings();
       updateStorageUI();
