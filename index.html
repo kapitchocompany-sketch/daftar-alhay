@@ -1313,6 +1313,10 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "الغرض بالعربية": "Objet du certificat (arabe)",
+    " (عربي)": " (AR)",
+    "اسم الموقّع ولا المدينة بالعربية ما مسجلينش. باش تعمرهم، بدل اللغة للعربية فـ «البيانات ← اللغة».": "Le signataire ou la ville en arabe ne sont pas renseignés. Pour les saisir, passez l'application en arabe (Données ← Langue).",
+    "المعلومات بالحروف اللاتينية": "Informations en lettres latines",
     "الاسم الشخصي بالفرنسية": "Prénom",
     "الاسم العائلي بالفرنسية": "Nom",
     "بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.": "Comme sur la carte nationale (CIN).",
@@ -3237,6 +3241,7 @@
     if (!p.birth) miss.push(T("تاريخ الازدياد"));
     if (!trim(FRM ? p.birth_place_fr : p.birth_place)) miss.push(T("مكان الازدياد"));
     var fem = isFemTitle(p);
+    var cl = state.settings.cert_lang === "fr" || state.settings.cert_lang === "both" || state.settings.cert_lang === "ar" ? state.settings.cert_lang : LANG;
     var opt = function (v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; };
     var inp = function (id, label, val, ph, isLtr) {
       return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="text"' + (isLtr ? ' dir="ltr"' : "") +
@@ -3249,14 +3254,17 @@
       (miss.length ? '<div class="missing">' + T("ناقص: ") + esc(miss.join(T("، "))) + T(". تقدر تطبع، ولكن الخانة غادي تبقى خاوية.") +
         ' <button type="button" class="btn-small" data-act="sheet-edit-person" data-pid="' + pid + '" style="margin-top:8px">' + T("كمّل المعلومات") + "</button></div>" : "") +
       '<div id="cWarnAr" class="missing" style="display:none">' + T("اسم الموقّع ولا المدينة ما مسجلينش. دخلهم فـ «البيانات ← شهادة السكنى».") + "</div>" +
+      '<div class="field"><label for="cLang">' + T("لغة الشهادة") + '</label><select id="cLang">' +
+        opt("ar", T("العربية"), cl === "ar") + opt("fr", FRM ? "Français" : "الفرنسية", cl === "fr") + opt("both", T("بجوج (عربي + فرنسي)"), cl === "both") + "</select></div>" +
       '<div class="row"><div class="field"><label for="cTitle">' + T("اللقب") + '</label><select id="cTitle">' +
         opt("السيد", FRM ? "Monsieur" : "السيد", !fem) + opt("السيدة", FRM ? "Madame" : "السيدة", fem) + "</select></div>" +
       inp("cSince", T("ساكن من (اختياري)"), p.since || "", T("مثال: 2015"), false) + "</div>" +
       '<div class="field"><label for="cCin">' + T("رقم البطاقة الوطنية") + "</label>" +
         '<input id="cCin" type="text" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase" placeholder="AB123456" value="' + esc(p.cin || "") + '"></div>' +
-      '<div id="cArBox"><div class="field"><label for="cPurpose">' + T("الغرض من الشهادة") + '</label><input id="cPurpose" type="text" placeholder="' + esc(T("مثال: ملف البطاقة الوطنية")) + '" list="cPurposes">' +
+      '<div id="cArBox"><div class="field"><label for="cPurpose">' + (FRM ? T("الغرض بالعربية") : T("الغرض من الشهادة")) + '</label><input id="cPurpose" type="text" placeholder="' + esc(T("مثال: ملف البطاقة الوطنية")) + '" list="cPurposes">' +
         '<datalist id="cPurposes"><option value="ملف البطاقة الوطنية"><option value="ملف جواز السفر"><option value="ملف إداري"><option value="التسجيل المدرسي"><option value="ملف بنكي"></datalist></div></div>' +
       '<div id="cFrBox">' +
+        (FRM ? "" : '<div class="sechead">' + T("المعلومات بالحروف اللاتينية") + "</div>") +
         '<div class="field"><label for="cPurposeFr">' + T("الغرض بالفرنسية") + '</label><input id="cPurposeFr" type="text" dir="ltr" placeholder="Dossier administratif" list="cPurposesFr">' +
           '<datalist id="cPurposesFr"><option value="Dossier de carte nationale"><option value="Dossier de passeport"><option value="Dossier administratif"><option value="Inscription scolaire"><option value="Dossier bancaire"></datalist></div>' +
         '<div class="row">' + inp("cFirstFr", T("الاسم الشخصي"), p.first_fr, "Mohamed", true) + inp("cLastFr", T("الاسم العائلي"), p.last_fr, "AZNAG", true) + "</div>" +
@@ -3272,13 +3280,17 @@
   }
 
   function syncCertLang() {
-    var l = LANG;
+    var l = $("cLang") ? $("cLang").value : LANG;
     if ($("cArBox")) $("cArBox").style.display = l === "fr" ? "none" : "block";
     if ($("cFrBox")) $("cFrBox").style.display = l === "ar" ? "none" : "block";
     var st = state.settings, miss = false;
     if (l !== "fr" && (!trim(st.signer) || !trim(st.city))) miss = true;
     if (l !== "ar" && (!trim(st.signer_fr) || !trim(st.city_fr))) miss = true;
-    if ($("cWarnAr")) $("cWarnAr").style.display = miss ? "block" : "none";
+    if ($("cWarnAr")) {
+      var otherMiss = FRM ? (l !== "fr" && (!trim(st.signer) || !trim(st.city))) : (l !== "ar" && (!trim(st.signer_fr) || !trim(st.city_fr)));
+      $("cWarnAr").innerHTML = otherMiss ? (FRM ? T("اسم الموقّع ولا المدينة بالعربية ما مسجلينش. باش تعمرهم، بدل اللغة للعربية فـ «البيانات ← اللغة».") : T("اسم الموقّع ولا المدينة بالفرنسية ما مسجلينش. باش تعمرهم، بدل اللغة للفرنسية فـ «البيانات ← اللغة».")) : T("اسم الموقّع ولا المدينة ما مسجلينش. دخلهم فـ «البيانات ← شهادة السكنى».");
+      $("cWarnAr").style.display = miss ? "block" : "none";
+    }
   }
 
 
@@ -3321,7 +3333,7 @@
       city: trim(state.settings.city),
       head: state.settings.cert_head || "",
       head_left: state.settings.cert_head_left || "",
-      lang: LANG
+      lang: $("cLang") ? $("cLang").value : LANG
     };
     var v = function (id) { return $(id) ? trim($(id).value) : ""; };
     if (c.lang !== "ar") {
@@ -3335,6 +3347,7 @@
       c.signer_fr = trim(state.settings.signer_fr); c.signer_title_fr = trim(state.settings.signer_title_fr); c.city_fr = trim(state.settings.city_fr);
     }
     if (c.lang === "fr") c.purpose = "";
+    state.settings.cert_lang = c.lang;
     if (c.title === "السيد" || c.title === "السيدة") p.title = c.title;
     if (c.since && c.since !== p.since) p.since = c.since;
     state.certs.push(c);
@@ -3451,7 +3464,8 @@
     var list = state.certs.slice(0).reverse(), html = "", i, c;
     for (i = 0; i < list.length && i < 30; i++) {
       c = list[i];
-      html += '<div class="certlog"><div class="cb"><div class="c1">' + esc(pick(c.name, c.name_fr)) + "</div>" +
+      html += '<div class="certlog"><div class="cb"><div class="c1">' + esc(pick(c.name, c.name_fr)) +
+        (certLangOf(c) === LANG ? "" : certLangOf(c) === "both" ? T(" (عربي + فرنسي)") : certLangOf(c) === "fr" ? T(" (فرنسي)") : T(" (عربي)")) + "</div>" +
         T('<div class="c2">رقم ') + ltr(c.no) + " · " + ltr(c.date) + (pick(c.purpose, c.purpose_fr) ? " · " + esc(pick(c.purpose, c.purpose_fr)) : "") + "</div></div>" +
         '<button type="button" class="btn-small" data-act="cert-reprint" data-id="' + c.id + T('">عاود اطبع</button></div>');
     }
