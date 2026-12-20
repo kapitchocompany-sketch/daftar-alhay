@@ -175,7 +175,7 @@
   .person .pmeta{font-size:12px; color:var(--muted); font-weight:400; word-break:break-word; margin-top:1px}
   .rel{display:inline-block; background:var(--accent-soft); color:var(--accent-ink); border:1px solid #cfd8f0; border-radius:6px; padding:0 6px; font-size:10.5px; font-weight:800; margin-inline-start:6px; vertical-align:middle; line-height:1.7}
   .rel.head{background:#eeeaf7; border-color:#ddd5ef; color:#4b3a86}
-  .detail-photo{width:100%; max-height:220px; object-fit:cover; border-radius:var(--r-sm); margin-top:10px; border:1px solid var(--line)}
+  .detail-photo{display:block; width:132px; height:176px; object-fit:cover; object-position:center top; border-radius:var(--r-sm); margin-top:12px; border:1px solid var(--line); box-shadow:var(--shadow)}
 
   /* ===== استمارة ===== */
   .banner{background:var(--surface-2); border:1px solid var(--line); color:var(--ink-2); border-radius:var(--r-md); padding:12px 14px; font-size:12.5px; margin-bottom:14px; line-height:1.65}
@@ -202,12 +202,24 @@
   .langpick button small{font-size:13px; font-weight:400; opacity:.85}
   .scanbox{border:1.5px dashed var(--line-2); border-radius:var(--r-md); padding:12px; margin:0 0 16px; background:var(--accent-soft)}
   .scanhead{font-weight:700; font-size:15px}
-  .scanrow{display:flex; gap:10px}
-  .scanslot{flex:1; min-width:0}
-  .scanimg{position:relative; height:92px; border-radius:10px; background:rgba(127,127,127,.12); display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:8px; font-size:13px; color:var(--muted)}
+  .scanrow{display:flex; flex-direction:column; gap:8px}
+  .scanslot{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px}
+  .scanimg{position:relative; flex:0 0 auto; width:96px; height:64px; border-radius:8px; background:rgba(127,127,127,.12); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:24px; opacity:.9}
   .scanimg img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none}
   .scanimg.has img{display:block}
-  .scanimg.has span{position:absolute; bottom:4px; inset-inline-start:6px; background:rgba(0,0,0,.55); color:#fff; border-radius:6px; padding:1px 7px; font-size:12px}
+  .scanimg.has span{display:none}
+  .scanside{flex:1; min-width:0}
+  .scanface{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px; margin-top:8px}
+  .scanface img{flex:0 0 auto; width:72px; height:96px; object-fit:cover; border-radius:8px; border:1px solid var(--line)}
+  .scanface.off img{opacity:.35; filter:grayscale(1)}
+  .scanface .btn-small{flex:1; min-width:0; padding-inline:6px; white-space:nowrap}
+  .cropwrap{position:relative; margin:10px 0 12px; touch-action:none; user-select:none; -webkit-user-select:none}
+  .cropwrap img{display:block; width:100%; border-radius:8px}
+  .cropbox{position:absolute; border:2.5px solid #fff; border-radius:6px; box-shadow:0 0 0 9999px rgba(0,0,0,.5); cursor:move; touch-action:none}
+  .cropclip{position:absolute; inset:0; overflow:hidden; border-radius:8px; pointer-events:none}
+  .cropwrap input[type=range]{width:100%}
+  .scanlbl{font-weight:700; font-size:14px; margin-bottom:6px}
+  .scanslot .photo-btns .file-btn{min-height:44px !important; padding:8px 6px !important; font-size:13.5px}
   .scanstatus{font-size:13px; margin-top:10px; line-height:1.7; white-space:pre-line}
   .scanstatus:empty{display:none}
   .scanstatus.warn{color:var(--danger)}
@@ -433,12 +445,26 @@
         <div class="hint" style="margin:2px 0 10px">صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ.</div>
         <div class="scanrow">
           <div class="scanslot">
-            <div class="scanimg"><img id="scanPrevF" alt=""><span>الوجه</span></div>
-            <div class="photo-btns"><div class="btn-line file-btn">📷<input id="scanF" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn">🖼️<input id="scanFG" type="file" accept="image/*"></div></div>
+            <div class="scanimg"><img id="scanPrevF" alt=""><span aria-hidden="true">🪪</span></div>
+            <div class="scanside">
+              <div class="scanlbl">وجه البطاقة</div>
+              <div class="photo-btns"><div class="btn-line file-btn"><span aria-hidden="true">📷</span>&nbsp;<span>تصوير</span><input id="scanF" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn"><span aria-hidden="true">🖼️</span>&nbsp;<span>الگاليري</span><input id="scanFG" type="file" accept="image/*"></div></div>
+            </div>
           </div>
           <div class="scanslot">
-            <div class="scanimg"><img id="scanPrevB" alt=""><span>الظهر</span></div>
-            <div class="photo-btns"><div class="btn-line file-btn">📷<input id="scanB" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn">🖼️<input id="scanBG" type="file" accept="image/*"></div></div>
+            <div class="scanimg"><img id="scanPrevB" alt=""><span aria-hidden="true">🪪</span></div>
+            <div class="scanside">
+              <div class="scanlbl">ظهر البطاقة</div>
+              <div class="photo-btns"><div class="btn-line file-btn"><span aria-hidden="true">📷</span>&nbsp;<span>تصوير</span><input id="scanB" type="file" accept="image/*" capture="environment"></div><div class="btn-line file-btn"><span aria-hidden="true">🖼️</span>&nbsp;<span>الگاليري</span><input id="scanBG" type="file" accept="image/*"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="scanface" id="scanFace" style="display:none">
+          <img id="scanFaceImg" alt="">
+          <div class="scanside">
+            <div class="scanlbl">صورة رب الأسرة من البطاقة</div>
+            <div class="hint" id="scanFaceHint" style="margin:0 0 6px">غادي تبان فالواجهة ديال ملف الأسرة.</div>
+            <div class="photo-btns"><button type="button" class="btn-small" data-act="face-edit">✂️&nbsp;<span>عدّل القص</span></button><button type="button" class="btn-small" id="faceToggle" data-act="face-toggle">ما نستعملهاش</button></div>
           </div>
         </div>
         <button type="button" class="btn-primary" id="scanBtn" data-act="scan-read" disabled style="width:100%;margin-top:10px">قرا البطاقة وعمّر</button>
@@ -1216,6 +1242,9 @@
     "📇 عمّر من البطاقة الوطنية": "📇 Remplir depuis la CIN",
     "صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ.": "Photographiez le recto et le verso de la carte : l'application remplit les champs. Vérifiez-les avant d'enregistrer.",
     "الوجه": "Recto",
+    "وجه البطاقة": "Recto de la carte",
+    "ظهر البطاقة": "Verso de la carte",
+    "الگاليري": "Galerie",
     "الظهر": "Verso",
     "قرا البطاقة وعمّر": "Lire la carte et remplir",
     "كيتوجد القارئ… (أول مرة كيلزم الانترنيت)": "Préparation du lecteur… (Internet requis la première fois)",
@@ -1314,6 +1343,13 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "صورة رب الأسرة من البطاقة": "Photo du chef de famille (depuis la carte)",
+    "غادي تبان فالواجهة ديال ملف الأسرة.": "Elle s'affichera en tête de la fiche de la famille.",
+    "عدّل القص": "Recadrer",
+    "ما نستعملهاش": "Ne pas l'utiliser",
+    "استعمل الصورة": "Utiliser la photo",
+    "حرّك المربع على الوجه، وكبّرو ولا صغّرو.": "Déplacez le cadre sur le visage et ajustez sa taille.",
+    "الحجم": "Taille",
     "الغرض بالعربية": "Objet du certificat (arabe)",
     " (عربي)": " (AR)",
     "اسم الموقّع ولا المدينة بالعربية ما مسجلينش. باش تعمرهم، بدل اللغة للعربية فـ «البيانات ← اللغة».": "Le signataire ou la ville en arabe ne sont pas renseignés. Pour les saisir, passez l'application en arabe (Données ← Langue).",
@@ -2169,6 +2205,7 @@
       form.addressId = null; form.familyId = null; form.forceNewAddr = false; form.forceNewFamily = false;
       renderAddrBlock();
     } else if (act === "clearphoto") {
+      if (form.photoFromCard) { Scan.faceOff = true; form.photoFromCard = false; faceApply(); }
       form.photo = "";
       if ($("fPhotoPrev")) { $("fPhotoPrev").style.display = "none"; $("fPhotoPrev").removeAttribute("src"); }
       if ($("fPhotoClear")) $("fPhotoClear").style.display = "none";
@@ -2201,11 +2238,13 @@
   }
 
   // ===== قراءة البطاقة الوطنية (OCR فالتليفون، بلا ما تخرج الصور) =====
-  var Scan = { F: "", B: "", busy: false, title: "" };
+  var Scan = { F: "", B: "", busy: false, title: "", face: "", faceBox: null, faceOff: false };
+  var HEAD_REL = "رب الأسرة";
   var OCR_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 
   function scanReset() {
-    Scan.F = ""; Scan.B = ""; Scan.title = "";
+    Scan.F = ""; Scan.B = ""; Scan.title = ""; Scan.face = ""; Scan.faceBox = null; Scan.faceOff = false;
+    if ($("scanFace")) $("scanFace").style.display = "none";
     var k, ids = ["F", "B"];
     for (k = 0; k < ids.length; k++) {
       var im = $("scanPrev" + ids[k]);
@@ -2243,8 +2282,127 @@
       Scan[side] = u;
       var im = $("scanPrev" + side);
       if (im) { im.src = u; im.parentNode.className = "scanimg has"; }
+      if (side === "F") faceFromCard(u);
       scanStatus("");
       scanBtnState();
+    });
+  }
+
+  // ===== صورة رب الأسرة من وجه البطاقة =====
+  // فالبطاقة الوطنية الجديدة، الصورة كاينة على اليسار. كنقصوها تلقائياً، وإلا كان المتصفح كيعرف الوجوه كنستعملوه.
+  function faceGuess(w, h) {
+    if (w >= h) return { x: 0.03, y: 0.2, w: 0.6 * 0.75 * h / w, h: 0.6 };
+    var bw = 0.5, bh = bw * w / h / 0.75;
+    if (bh > 0.9) { bh = 0.9; bw = bh * 0.75 * h / w; }
+    return { x: (1 - bw) / 2, y: (1 - bh) / 2, w: bw, h: bh };
+  }
+  function faceClamp(b, w, h) {
+    // كنحافظو على 3/4 بالبيكسل وكنخليو المربع داخل الصورة
+    var pw = b.w * w, ph = pw / 0.75;
+    if (ph > h) { ph = h; pw = ph * 0.75; }
+    if (pw > w) { pw = w; ph = pw / 0.75; }
+    var x = Math.max(0, Math.min(b.x * w, w - pw)), y = Math.max(0, Math.min(b.y * h, h - ph));
+    return { x: x / w, y: y / h, w: pw / w, h: ph / h };
+  }
+  function faceCut(src, b, cb) {
+    var img = new Image();
+    img.onload = function () {
+      var w = img.width, h = img.height, bb = faceClamp(b, w, h);
+      var c = document.createElement("canvas"); c.width = 360; c.height = 480;
+      c.getContext("2d").drawImage(img, bb.x * w, bb.y * h, bb.w * w, bb.h * h, 0, 0, 360, 480);
+      try { cb(c.toDataURL("image/jpeg", 0.75), bb); } catch (e) { cb("", bb); }
+    };
+    img.onerror = function () { cb("", b); };
+    img.src = src;
+  }
+  function faceFromCard(src) {
+    var img = new Image();
+    img.onload = function () {
+      var w = img.width, h = img.height, done = false;
+      var finish = function (b) { if (done) return; done = true; faceCut(src, b, function (u, bb) { if (!u || Scan.F !== src) return; Scan.face = u; Scan.faceBox = bb; faceApply(); }); };
+      try {
+        if (window.FaceDetector) {
+          new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 }).detect(img).then(function (fs) {
+            var best = null, i;
+            for (i = 0; i < (fs || []).length; i++) { var r = fs[i].boundingBox; if (!best || r.width * r.height > best.width * best.height) best = r; }
+            if (!best) { finish(faceGuess(w, h)); return; }
+            var ph = best.height * 2.1, pw = ph * 0.75, cx = best.x + best.width / 2, cy = best.y + best.height * 0.55;
+            finish({ x: (cx - pw / 2) / w, y: (cy - ph / 2) / h, w: pw / w, h: ph / h });
+          }, function () { finish(faceGuess(w, h)); });
+          return;
+        }
+      } catch (e) {}
+      finish(faceGuess(w, h));
+    };
+    img.src = src;
+  }
+  function faceUsed() { return !!(Scan.face && !Scan.faceOff); }
+  function faceApply() {
+    var box = $("scanFace");
+    if (box) {
+      box.style.display = Scan.face ? "flex" : "none";
+      box.className = "scanface" + (Scan.faceOff ? " off" : "");
+      if ($("scanFaceImg") && Scan.face) $("scanFaceImg").src = Scan.face;
+      if ($("faceToggle")) $("faceToggle").textContent = Scan.faceOff ? T("استعمل الصورة") : T("ما نستعملهاش");
+    }
+    // الأسرة الجديدة: كتولي هي صورة رب الأسرة إلا ما كانتش صورة مختارة من قبل
+    if (faceUsed()) {
+      if (!form.photo || form.photoFromCard) { form.photo = Scan.face; form.photoFromCard = true; }
+    } else if (form.photoFromCard) { form.photo = ""; form.photoFromCard = false; }
+    if ($("fPhotoPrev")) {
+      if (form.photo) { $("fPhotoPrev").src = form.photo; $("fPhotoPrev").style.display = "block"; if ($("fPhotoClear")) $("fPhotoClear").style.display = "inline-block"; }
+      else { $("fPhotoPrev").style.display = "none"; $("fPhotoPrev").removeAttribute("src"); if ($("fPhotoClear")) $("fPhotoClear").style.display = "none"; }
+    }
+  }
+  var Crop = null;
+  function faceEditOpen() {
+    if (!Scan.F) return;
+    Crop = { b: Scan.faceBox || { x: 0.3, y: 0.2, w: 0.3, h: 0.6 } };
+    openSheet('<h3 style="margin:6px 0 4px">' + T("عدّل القص") + "</h3>" +
+      '<div class="hint" style="margin:0">' + T("حرّك المربع على الوجه، وكبّرو ولا صغّرو.") + "</div>" +
+      '<div class="cropwrap" id="cropWrap"><img id="cropImg" alt="" src="' + Scan.F + '"><div class="cropclip"></div><div class="cropbox" id="cropBox"></div></div>' +
+      '<label for="cropSize" style="font-size:13px;font-weight:700">' + T("الحجم") + "</label>" +
+      '<input id="cropSize" type="range" min="8" max="100" step="1">' +
+      '<div class="row" style="margin-top:12px"><button type="button" class="btn-primary" data-act="face-save">' + T("حفظ") + '</button><button type="button" class="btn-line" data-act="close-sheet">' + T("إلغاء") + "</button></div>");
+    var im = $("cropImg");
+    var ready = function () {
+      Crop.W = im.naturalWidth; Crop.H = im.naturalHeight;
+      Crop.b = faceClamp(Crop.b, Crop.W, Crop.H);
+      $("cropSize").value = Math.round(Crop.b.w * 100);
+      cropDraw();
+    };
+    if (im.complete && im.naturalWidth) ready(); else im.onload = ready;
+    var bx = $("cropBox"), drag = null;
+    bx.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, y: e.clientY, b: { x: Crop.b.x, y: Crop.b.y, w: Crop.b.w, h: Crop.b.h } };
+      try { bx.setPointerCapture(e.pointerId); } catch (er) {}
+      e.preventDefault();
+    });
+    bx.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var r = im.getBoundingClientRect();
+      Crop.b = faceClamp({ x: drag.b.x + (e.clientX - drag.x) / r.width, y: drag.b.y + (e.clientY - drag.y) / r.height, w: drag.b.w, h: drag.b.h }, Crop.W, Crop.H);
+      cropDraw();
+    });
+    var end = function () { drag = null; };
+    bx.addEventListener("pointerup", end); bx.addEventListener("pointercancel", end);
+    $("cropSize").addEventListener("input", function () {
+      var nw = (+this.value) / 100, cx = Crop.b.x + Crop.b.w / 2, cy = Crop.b.y + Crop.b.h / 2;
+      var nh = nw * Crop.W / Crop.H / 0.75;
+      Crop.b = faceClamp({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh }, Crop.W, Crop.H);
+      cropDraw();
+    });
+  }
+  function cropDraw() {
+    var bx = $("cropBox"); if (!bx || !Crop) return;
+    bx.style.left = (Crop.b.x * 100) + "%"; bx.style.top = (Crop.b.y * 100) + "%";
+    bx.style.width = (Crop.b.w * 100) + "%"; bx.style.height = (Crop.b.h * 100) + "%";
+  }
+  function faceEditSave() {
+    if (!Crop) { closeSheet(); return; }
+    faceCut(Scan.F, Crop.b, function (u, bb) {
+      if (u) { Scan.face = u; Scan.faceBox = bb; Scan.faceOff = false; if (form.photoFromCard) form.photo = ""; faceApply(); }
+      Crop = null; closeSheet();
     });
   }
 
@@ -2630,6 +2788,9 @@
     };
     if (old) { var ok0; for (ok0 in old) if (old.hasOwnProperty(ok0) && !rec.hasOwnProperty(ok0)) rec[ok0] = old[ok0]; }
     if (Scan.title) rec.title = Scan.title;
+    // صورة رب الأسرة من البطاقة: غير إلا كان هاد الشخص هو رب الأسرة
+    if (createdFam && form.photoFromCard && rel !== HEAD_REL) fam.photo = "";
+    if (!createdFam && faceUsed() && rel === HEAD_REL && !fam.photo) fam.photo = Scan.face;
 
     var telN = normTel(rec.tel);
     if (telN.length >= 6) {
@@ -4073,6 +4234,9 @@
     if (act === "open-family") { openFamily(fid); return; }
     if (act === "call") return;
     if (act === "scan-read") { scanRead(); return; }
+    if (act === "face-edit") { faceEditOpen(); return; }
+    if (act === "face-save") { faceEditSave(); return; }
+    if (act === "face-toggle") { Scan.faceOff = !Scan.faceOff; faceApply(); return; }
     if (act === "open-person") { openPerson(pid); return; }
     if (act === "close-sheet") { closeSheet(); return; }
     if (act === "pickaddr" || act === "newaddr" || act === "pickfam" || act === "newfam" || act === "changefam" || act === "changeaddr" || act === "clearphoto") {
@@ -4213,7 +4377,7 @@
       }
       if ((t.id === "fPhoto" || t.id === "fPhotoG") && t.files && t.files[0]) {
         shrinkPhoto(t.files[0], function (u) {
-          form.photo = u;
+          form.photo = u; form.photoFromCard = false;
           if ($("fPhotoPrev")) { $("fPhotoPrev").src = u; $("fPhotoPrev").style.display = "block"; }
           if ($("fPhotoClear")) $("fPhotoClear").style.display = "inline-block";
         });
