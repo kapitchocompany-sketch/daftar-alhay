@@ -1,6 +1,6 @@
 /* دفتر الحي — service worker: كيخلي التطبيق يخدم بلا انترنيت.
    بدّل CACHE ملي تبدل شي ملف من غير index.html. */
-var CACHE = "daftar-alhay-v3";
+var CACHE = "daftar-alhay-v4";
 var OCR_CACHE = "daftar-alhay-ocr-v1";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
