@@ -207,6 +207,14 @@
   .langpick .lpbox{width:100%; max-width:360px; display:flex; flex-direction:column; gap:14px; align-items:stretch; text-align:center}
   .langpick img{width:84px; height:84px; border-radius:20px; margin:0 auto 10px; display:block}
   .langpick button{display:flex; flex-direction:column; align-items:center; gap:4px; padding:18px 14px; font-size:21px}
+  .gtitle{font-size:24px; font-weight:800; color:var(--ink)}
+  .langpick .gbtn{flex-direction:row; justify-content:center; gap:10px; font-size:18px}
+  .gbtn{display:flex; align-items:center; justify-content:center; gap:10px}
+  .glogo{width:22px; height:22px; flex:none; background:#fff; border-radius:50%; padding:2px}
+  .guser{display:flex; align-items:center; gap:10px; margin-bottom:4px}
+  .guser .glogo{width:30px; height:30px}
+  .guser b{display:block; font-size:16px}
+  .guser span{display:block; font-size:13px; color:var(--ink-2)}
   .langpick button small{font-size:13px; font-weight:400; opacity:.85}
   .scanbox{border:1.5px dashed var(--line-2); border-radius:var(--r-md); padding:12px; margin:0 0 16px; background:var(--accent-soft)}
   .scanhead{font-weight:700; font-size:15px}
@@ -504,17 +512,6 @@
       </div>
       <div class="hint fr-only" style="margin:-6px 2px 12px">بحال ما مكتوب فالبطاقة الوطنية. اختياري، وكيعمر الشهادة بالفرنسية.</div>
       <div class="field">
-        <label for="pRel">العلاقة برب الأسرة</label>
-        <select id="pRel">
-          <option value="">— اختار —</option>
-          <option>رب الأسرة</option>
-          <option>الزوجة</option>
-          <option>ابن</option>
-          <option>ابنة</option>
-          <option>أخرى</option>
-        </select>
-      </div>
-      <div class="field">
         <label for="pCin">رقم البطاقة الوطنية</label>
         <input id="pCin" type="text" placeholder="AB123456" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase">
         <div class="cinhint" id="cinHint"></div>
@@ -556,6 +553,27 @@
         </div>
       </div>
       <div class="field">
+        <label for="pSex">الجنس</label>
+        <select id="pSex">
+          <option value="">— اختار —</option>
+          <option value="السيد">بن</option>
+          <option value="السيدة">بنت</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pSince">ساكن فهاد الدار من</label>
+        <input id="pSince" type="date">
+      </div>
+      <div class="field">
+        <label for="pSakan">الصفة السكنية</label>
+        <select id="pSakan">
+          <option value="">— اختار —</option>
+          <option value="مالك">مالك</option>
+          <option value="مكتري">مكتري</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="pHala">الحالة العائلية</label>
         <select id="pHala">
           <option value="">اختر</option>
@@ -569,14 +587,22 @@
           <option>أرملة</option>
         </select>
       </div>
+      <div id="famExtraSlot"></div>
+      <div class="field">
+        <label for="pRel">العلاقة برب الأسرة</label>
+        <select id="pRel">
+          <option value="">— اختار —</option>
+          <option>رب الأسرة</option>
+          <option>الزوجة</option>
+          <option>ابن</option>
+          <option>ابنة</option>
+          <option>أخرى</option>
+        </select>
+      </div>
       <div class="field" id="pStudyBox" style="display:none">
         <label for="pStudy">مستوى الدراسة</label>
         <select id="pStudy"><option value="">— اختار —</option><option value="pre">التعليم الأولي (روض الأطفال)</option><option value="p1">السنة الأولى ابتدائي</option><option value="p2">السنة الثانية ابتدائي</option><option value="p3">السنة الثالثة ابتدائي</option><option value="p4">السنة الرابعة ابتدائي</option><option value="p5">السنة الخامسة ابتدائي</option><option value="p6">السنة السادسة ابتدائي</option><option value="c1">السنة الأولى إعدادي</option><option value="c2">السنة الثانية إعدادي</option><option value="c3">السنة الثالثة إعدادي</option><option value="tc">الجذع المشترك</option><option value="b1">السنة الأولى باكالوريا</option><option value="b2">السنة الثانية باكالوريا</option><option value="fp">التكوين المهني</option><option value="u">التعليم العالي (الجامعة)</option><option value="none">غير متمدرس</option></select>
         <div class="hint" style="margin-top:4px">للأبناء المتمدرسين.</div>
-      </div>
-      <div class="field">
-        <label for="pSince">ساكن فهاد الدار من</label>
-        <input id="pSince" type="text" dir="ltr" inputmode="numeric" maxlength="10" placeholder="2015">
       </div>
       <div class="field">
         <label for="pTel">الهاتف</label>
@@ -602,6 +628,10 @@
   </section>
   <!-- ===== البيانات ===== -->
   <section id="view-data" class="view">
+    <div class="card" id="gCard">
+      <div class="sechead">Google Drive</div>
+      <div id="gBox"></div>
+    </div>
     <div class="card">
       <div class="sechead">اللغة</div>
       <div class="langrow">
@@ -763,6 +793,15 @@
   </section>
   <div id="verLine" class="verline"></div>
 </main>
+<div id="gGate" class="langpick" style="display:none; z-index:9998">
+  <div class="lpbox">
+    <img src="icon-192.png" alt="">
+    <div class="gtitle">دفتر الحي</div>
+    <div class="hint" style="margin:0 0 6px">دخل بحساب Google ديالك باش المعلومات تتصور بوحدها فـ Google Drive.</div>
+    <button type="button" class="btn-line gbtn" data-act="g-login"><span class="gl"></span>الدخول بـ Google</button>
+    <div class="hint">التطبيق كيشوف غير الملف اللي كيدير هو فـ Drive، ما كيقيسش الملفات الأخرى ديالك. من بعد الدخول، التطبيق كيخدم حتى بلا انترنيت.</div>
+  </div>
+</div>
 <div id="langPick" class="langpick" style="display:none">
   <div class="lpbox">
     <img src="icon-192.png" alt="">
@@ -1355,6 +1394,42 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "ما تمش الدخول بـ Google.": "La connexion Google a échoué.",
+    "ما قدرناش نوصلو لـ Google. شوف الانترنيت.": "Impossible de joindre Google. Vérifiez la connexion Internet.",
+    "Google واجد، عاود اضغط.": "Google est prêt, appuyez à nouveau.",
+    "خاصك الانترنيت باش تدخل بـ Google.": "Une connexion Internet est nécessaire pour se connecter à Google.",
+    "لقينا نسخة احتياطية فـ Google Drive ديالك. واش نرجعوها للتليفون؟": "Une sauvegarde existe dans votre Google Drive. La restaurer sur ce téléphone ?",
+    "دخلتي بـ ": "Connecté : ",
+    "واش بغيتي تخرج من حساب Google؟ المعلومات كتبقى فالتليفون، ولكن النسخة التلقائية فـ Drive غادي توقف.": "Se déconnecter de Google ? Les données restent sur le téléphone, mais la sauvegarde automatique sur Drive s'arrêtera.",
+    "ما كايناش نسخة فـ Google Drive مازال.": "Aucune sauvegarde dans Google Drive pour l'instant.",
+    "ما قدرناش نجيبو النسخة من Drive.": "Impossible de récupérer la sauvegarde depuis Drive.",
+    "واش نرجعو النسخة اللي فـ Google Drive؟ المعلومات اللي فالتليفون كتبقى، واللي فـ Drive كتزاد عليها.": "Restaurer la sauvegarde de Google Drive ? Les données du téléphone sont conservées et celles de Drive y sont ajoutées.",
+    "تصورات النسخة فـ Google Drive.": "Sauvegarde enregistrée dans Google Drive.",
+    "ما تصوراتش النسخة. شوف الانترنيت.": "Sauvegarde non enregistrée. Vérifiez la connexion Internet.",
+    "كنتصلو بـ Google...": "Connexion à Google…",
+    "كنصورو النسخة فـ Drive...": "Sauvegarde sur Drive…",
+    "كنجيبو النسخة من Drive...": "Récupération depuis Drive…",
+    "ما تصوراتش آخر نسخة فـ Drive. غادي نعاودو ملي يرجع الانترنيت.": "La dernière sauvegarde sur Drive a échoué. Nouvel essai au retour d'Internet.",
+    "كاين تبديلات مازال ما تصوراتش فـ Drive. كيتصورو بوحدهم، ولا اضغط «صور دابا».": "Des modifications ne sont pas encore sur Drive. Elles seront sauvegardées automatiquement, ou appuyez sur « Sauvegarder maintenant ».",
+    "آخر نسخة فـ Drive: ": "Dernière sauvegarde sur Drive : ",
+    "الربط مع Google Drive مازال ما توجدش (خاص Client ID ديال Google).": "La liaison Google Drive n'est pas encore configurée (Client ID Google manquant).",
+    "الدخول بـ Google": "Se connecter avec Google",
+    "المعلومات كتتصور بوحدها فـ Google Drive ديالك فـ ملف واحد.": "Les données sont sauvegardées automatiquement dans votre Google Drive, dans un seul fichier.",
+    "صور دابا فـ Drive": "Sauvegarder maintenant sur Drive",
+    "رجع المعلومات من Drive": "Restaurer depuis Drive",
+    "خروج من حساب Google": "Se déconnecter de Google",
+    "التطبيق كيشوف غير الملف ديالو فـ Drive، ما كيقيسش الملفات الأخرى ديالك.": "L'application ne voit que son propre fichier dans Drive, elle ne touche pas à vos autres fichiers.",
+    "سمية الملف: ": "Nom du fichier : ",
+    "دخل بحساب Google ديالك باش المعلومات تتصور بوحدها فـ Google Drive.": "Connectez-vous avec votre compte Google pour que les données soient sauvegardées automatiquement dans Google Drive.",
+    "التطبيق كيشوف غير الملف اللي كيدير هو فـ Drive، ما كيقيسش الملفات الأخرى ديالك. من بعد الدخول، التطبيق كيخدم حتى بلا انترنيت.": "L'application ne voit que le fichier qu'elle crée dans Drive, pas vos autres fichiers. Après la connexion, elle fonctionne aussi sans Internet.",
+    "الزوجة والأبناء (اختياري)": "Épouse et enfants (facultatif)",
+    "الصفة السكنية (فرنسي)": "Statut d'occupation (français)",
+    "بن": "Homme",
+    "بنت": "Femme",
+    "الصفة السكنية": "Statut d'occupation",
+    "مالك": "Propriétaire",
+    "مكتري": "Locataire",
+    "كيقرا العنوان…": "Lecture de l'adresse…",
     "معلومات الزوجة (اختياري)": "Informations de l'épouse (facultatif)",
     "زيد ابن": "Ajouter un enfant",
     "سمية الابن ولا البنت": "Prénom de l'enfant",
@@ -1598,7 +1673,7 @@
   }
 
   function storeSave(noMark) {
-    if (!noMark) state.settings.last_change = nowISO();
+    if (!noMark) { state.settings.last_change = nowISO(); gSchedule(); }
     if (Store.mode !== "local") { updateStorageUI(); return false; }
     try {
       window.localStorage.setItem(Store.key, JSON.stringify({
@@ -1811,10 +1886,14 @@
     var kid = rel && (rel.value === "ابن" || rel.value === "ابنة");
     box.style.display = (kid || (st && st.value)) ? "block" : "none";
   }
+  // «ساكن من» ولّا تاريخ (2015-03-01)؛ القديم ممكن يكون عام بوحدو (2015)
+  function sinceShow(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "")); return m ? m[3] + "/" + m[2] + "/" + m[1] : String(v || ""); }
+  var SAKAN_FR = { "مالك": "Propriétaire", "مكتري": "Locataire", "أخرى": "Autre" };
+  function sakanFr(v) { return SAKAN_FR.hasOwnProperty(v) ? SAKAN_FR[v] : ""; }
   function sinceYear(p) { var m = /(\d{4})/.exec(String(p.since || "")); return m ? parseInt(m[1], 10) : 0; }
   function stayFrText(p) {
     var y = sinceYear(p), n = y ? (new Date()).getFullYear() - y : -1;
-    return "Depuis " + (/^\d{4}$/.test(p.since) ? "" : "le ") + p.since + (n > 0 ? " (" + n + " an" + (n > 1 ? "s" : "") + ")" : n === 0 ? " (moins d'un an)" : "");
+    return "Depuis " + (/^\d{4}$/.test(p.since) ? "" : "le ") + sinceShow(p.since) + (n > 0 ? " (" + n + " an" + (n > 1 ? "s" : "") + ")" : n === 0 ? " (moins d'un an)" : "");
   }
   function stayRow(p, pid) {
     var y = sinceYear(p);
@@ -1822,7 +1901,7 @@
       return pid ? '<div class="kv"><span class="k">' + T("مدة السكنى") + '</span><span class="v"><button type="button" class="linkbtn" data-act="sheet-edit-person" data-pid="' + pid + '">+ ' + T("زيد تاريخ السكنى") + "</button></span></div>" : "";
     }
     var n = y ? (new Date()).getFullYear() - y : -1;
-    var ar = "من " + p.since, fr = "Depuis " + (/^\d{4}$/.test(p.since) ? "" : "le ") + p.since;
+    var ar = "من " + sinceShow(p.since), fr = "Depuis " + (/^\d{4}$/.test(p.since) ? "" : "le ") + sinceShow(p.since);
     if (n > 0) { ar += " (" + (n === 1 ? "عام واحد" : n === 2 ? "عامين" : n + " " + (n <= 10 ? "سنوات" : "سنة")) + ")"; fr += " (" + n + " an" + (n > 1 ? "s" : "") + ")"; }
     else if (n === 0) { ar += " (" + "أقل من عام" + ")"; fr += " (moins d'un an)"; }
     return kvBi(T("مدة السكنى"), ar, fr);
@@ -2167,18 +2246,36 @@
     w.updated_at = nowISO();
     return w;
   }
+  // الزوجة والأبناء: كيبانو تحت «الحالة العائلية»، غير إلا كانت أسرة جديدة والشخص متزوج. كلهم اختياريين
+  function famExtraHTML() {
+    return '<div id="famExtra" style="display:none"><div class="sechead">' + T("الزوجة والأبناء (اختياري)") + "</div>" +
+      '<div class="ar-only">' + T('<div class="field"><label for="fWife">الزوجة</label>') +
+        T('<input id="fWife" type="text" placeholder="سمية الزوجة، إلا كانت"></div>') + "</div>" +
+      '<div class="fr-only"><div class="field"><label for="fWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="fWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="ALAOUI Fatima"></div></div>' +
+      wifeInfoHTML("f", null) +
+      '<div class="ar-only"><div class="field"><label>' + T("الأبناء") + "</label>" + kidsBox("fChildren", "", false) + "</div></div>" +
+      '<div class="fr-only"><div class="field"><label>' + T("الأبناء بالفرنسية") + "</label>" + kidsBox("fChildrenFr", "", true) + "</div></div>" +
+      "</div>";
+  }
+  function isMarried() { return /^متزوج/.test(($("pHala") || {}).value || ""); }
+  function famExtraOn() { var fb = $("familyBox"), fx = $("famExtra"); return !!(fb && fx && fb.style.display !== "none" && isMarried()); }
+  function updateFamExtra() {
+    var slot = $("famExtraSlot"), fb = $("familyBox");
+    if (!slot) return;
+    if (!fb) { slot.innerHTML = ""; return; }
+    if (!$("famExtra")) slot.innerHTML = famExtraHTML();
+    $("famExtra").style.display = famExtraOn() ? "block" : "none";
+  }
+  // الخانات اللي مخبية ما كتتحسبش فالحفظ
+  function fxVal(id) { return famExtraOn() && $(id) ? trim($(id).value) : ""; }
+  function fxKids(id) { return famExtraOn() ? kidsVal(id) : ""; }
   function familyFieldsHTML() {
     return '<div class="ar-only">' + T('<div class="field"><label for="fHead">رب الأسرة</label>') +
         T('<input id="fHead" type="text" placeholder="سمية رب الأسرة"></div>') +
-      T('<div class="field"><label for="fWife">الزوجة</label>') +
-        T('<input id="fWife" type="text" placeholder="سمية الزوجة، إلا كانت"></div>') +
       "</div>" +
       '<div class="fr-only">' +
       '<div class="field"><label for="fNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="fNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="AZNAG Mohamed"></div>' +
-      '<div class="field"><label for="fWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="fWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="ALAOUI Fatima"></div>' +
-      "</div>" + wifeInfoHTML("f", null) +
-      '<div class="ar-only"><div class="field"><label>' + T("الأبناء") + "</label>" + kidsBox("fChildren", "", false) + "</div></div>" +
-      '<div class="fr-only"><div class="field"><label>' + T("الأبناء بالفرنسية") + "</label>" + kidsBox("fChildrenFr", "", true) + "</div></div>" +
+      "</div>" +
       '<div class="field"><label>' + T("صورة رب الأسرة (اختياري)") + '</label><div class="photo-box">' +
         '<img id="fPhotoPrev" alt="" style="display:none">' +
         '<div style="flex:1">' + photoBtns("fPhoto") +
@@ -2199,6 +2296,12 @@
   }
 
   function renderAddrBlock() {
+    // كل مرة كتتعاود الأسرة، كتتعاود حتى خانات الزوجة والأبناء
+    if ($("famExtraSlot")) $("famExtraSlot").innerHTML = "";
+    renderAddrBlock0();
+    updateFamExtra();
+  }
+  function renderAddrBlock0() {
     var box = $("addrBlock");
     if (!box) return;
 
@@ -2292,11 +2395,13 @@
       sb.innerHTML = html;
       fb.style.display = "none";
       if ($("famHead")) $("famHead").style.display = "none";
+      updateFamExtra();
       return;
     }
     sb.innerHTML = "";
     fb.style.display = "block";
     if ($("famHead")) $("famHead").style.display = "flex";
+    updateFamExtra();
   }
 
   function handleAddrAct(act, el) {
@@ -2665,13 +2770,49 @@
     im.onerror = function () { cb(false); };
     im.src = full;
   }
+  // كنلقاو فين كاين سطر العنوان فالظهر (من السطر بالفرنسية ولا بالعربية) وكنقصوه ونكبروه
+  var ADDR_FR_STRONG = /\b(?:RUE|HAY|CITE|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RESIDENCE|QUARTIER|ZANKAT|IMM|IMMEUBLE)\b/;
+  var ADDR_AR_STRONG = /(?:زنقة|حي|تجزئة|دوار|درب|شارع|إقامة|اقامة|العنوان)/;
+  function addrLineUrl(src, lines, cb) {
+    // كنخدمو بالكلمة بوحدها (ماشي السطر كامل): إلا كانت البطاقة مايلة السطر كيشد جوج صفوف
+    var ar = null, fr = null, i, j, t, u, ws, wd;
+    for (i = 0; i < lines.length; i++) {
+      t = String(lines[i].text || ""); u = noAccents(t).toUpperCase();
+      if (/<</.test(u) || /ETAT|CIVI|FILS|SEXE/.test(u) || /الحالة|المدنية|بنت|الجنس/.test(t)) continue;
+      ws = lines[i].words || [];
+      for (j = 0; j < ws.length; j++) {
+        wd = String(ws[j].text || ""); if (!ws[j].bbox) continue;
+        if (!fr && (/^[A-Z]{0,3}RE?SSE$/.test(noAccents(wd).toUpperCase()) || ADDR_FR_STRONG.test(noAccents(wd).toUpperCase()))) fr = ws[j].bbox;
+        if (!ar && /^(?:زنقة|حي|تجزئة|دوار|درب|شارع|إقامة|اقامة|العنوان)$/.test(wd)) ar = ws[j].bbox;
+      }
+    }
+    if (!ar && !fr) { cb(""); return; }
+    var im = new Image();
+    im.onload = function () {
+      var W = im.width, H = im.height, y0, y1, lh;
+      if (ar) { lh = ar.y1 - ar.y0; y0 = ar.y0 - lh * 0.6; y1 = ar.y1 + lh * 0.5; }
+      else { lh = fr.y1 - fr.y0; y0 = fr.y0 - lh * 2.6; y1 = fr.y0 + lh * 0.1; }
+      // ما نخليوش السطر بالفرنسية يدخل معانا
+      if (fr && ar && fr.y0 > ar.y0) y1 = Math.min(y1, fr.y0 + (fr.y1 - fr.y0) * 0.15);
+      y0 = Math.max(0, y0); y1 = Math.min(H, y1);
+      if (y1 - y0 < 8) { cb(""); return; }
+      var sc = Math.max(1, Math.min(3, 150 / (y1 - y0)));
+      var c = document.createElement("canvas"); c.width = Math.round(W * sc); c.height = Math.round((y1 - y0) * sc);
+      var g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(im, 0, y0, W, y1 - y0, 0, 0, c.width, c.height);
+      try { cb(inkUrl(c)); } catch (e) { cb(""); }
+    };
+    im.onerror = function () { cb(""); };
+    im.src = src;
+  }
   function scanRead() {
     if (Scan.busy || !(Scan.F || Scan.B)) return;
-    Scan.busy = true; scanBtnState();
+    Scan.busy = true; scanBtnState(); Scan.linesB = null;
     scanStatus(T("كيتوجد القارئ… (أول مرة كيلزم الانترنيت)"));
     loadOcr(function (err) {
       if (err) { Scan.busy = false; scanBtnState(); scanStatus(T("ما قدرناش نحملو القارئ. أول مرة خاص الانترنيت، من بعد كيخدم بلا بيها."), true); return; }
-      var sides = [], label = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر") }, cur = "", out = [], mrz = [], worker = null;
+      var sides = [], label = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر") }, cur = "", out = [], mrz = [], addrL = [], worker = null;
       if (Scan.F) sides.push("F");
       if (Scan.B) sides.push("B");
       var fail = function () {
@@ -2691,8 +2832,8 @@
             if (i >= sides.length) {
               try { w.terminate(); } catch (e1) {}
               Scan.busy = false; scanBtnState();
-              Scan.raw = out.concat(mrz);
-              scanApply(parseCinLines(mrz.concat(out)));
+              Scan.raw = out.concat(mrz, addrL);
+              scanApply(parseCinLines(mrz.concat(addrL, out)));
               return;
             }
             cur = sides[i++];
@@ -2702,11 +2843,12 @@
               // إلا كانت البطاقة صغيرة فالتصويرة: كنقصوها ونعاودو القراية
               return new Promise(function (ok) {
                 cardCut(side, r0 && r0.data, function (cut) {
-                  if (!cut) { ok(r0); return; }
+                  if (!cut) { if (side === "B") Scan.linesB = (r0 && r0.data && r0.data.lines) || []; ok(r0); return; }
                   scanStatus(T("كيقرا ") + label[side] + "… " + T("(قصينا البطاقة)"));
                   w.recognize(Scan["ocr" + side] || Scan[side], { rotateAuto: true }).then(function (r1) {
                     // القراية الأولى كتبقى من ورا الثانية، باش إلا شي حاجة ما تقراتش فالثانية نلقاوها
                     var a1 = (r1 && r1.data && r1.data.lines) || [], a0 = (r0 && r0.data && r0.data.lines) || [];
+                    if (side === "B") Scan.linesB = a1;
                     ok({ data: { lines: a1.concat(a0) } });
                   }, function () { ok(r0); });
                 });
@@ -2717,7 +2859,23 @@
               if (cur !== "B") { next(); return; }
               // قراية ثانية ديال الظهر غير بالحروف ديال السطور اللي تحت (MRZ)، باش يتقراو الاسم ورقم البطاقة مزيان
               cur = "M";
-              var back = function () { try { w.setParameters({ tessedit_char_whitelist: "" }).then(next, next); } catch (eP) { next(); } };
+              // من بعد: قراية ثالثة غير لسطر العنوان بالعربية، بالعربية بوحدها، باش يتقرا مزيان وبالترتيب
+              var afterAddr = function () { next(); };
+              var addrPass = function () {
+                addrLineUrl(Scan.ocrB || Scan.B, Scan.linesB || [], function (u) {
+                  if (!u || !w.reinitialize) { afterAddr(); return; }
+                  cur = "A";
+                  scanStatus(T("كيقرا العنوان…"));
+                  w.reinitialize("ara").then(function () {
+                    return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" });
+                  }).then(function () { return w.recognize(u); }).then(function (r3) {
+                    var l3 = (r3 && r3.data && r3.data.lines) || [], q;
+                    for (q = 0; q < l3.length; q++) addrL.push({ side: "A", text: l3[q].text || "" });
+                    afterAddr();
+                  }, afterAddr);
+                });
+              };
+              var back = function () { try { w.setParameters({ tessedit_char_whitelist: "" }).then(addrPass, addrPass); } catch (eP) { addrPass(); } };
               try {
                 w.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<" }).then(function () {
                   return w.recognize(Scan.ocrB || Scan.B, { rotateAuto: true });
@@ -2834,7 +2992,7 @@
     var dates = [], latNames = [], seenHead = false;
     for (i = 0; i < clean.length; i++) {
       var c = clean[i], up = noAccents(c.lat).toUpperCase();
-      if (c.side === "M") continue;
+      if (c.side === "M" || c.side === "A") continue;
       if (/IDMAR|<<</.test(up.replace(/\s/g, ""))) continue;
       var dm, dre = /(\d{2})[.\/\-, ](\d{2})[.\/\-, ](\d{4})/g;
       while ((dm = dre.exec(c.lat))) {
@@ -2894,7 +3052,7 @@
     }
     if (res.cin) res.cin = cleanCin(res.cin);
     var ad = parseCinAddress(clean);
-    res.addrAr = ad.ar; res.addrFr = ad.fr;
+    res.addrAr = arAddrNorm(ad.ar); res.addrFr = trim(String(ad.fr || "").replace(/\bN[O0°]?\s*[.°]?\s*(?=\d)/gi, "N° "));
     if (!res.sex) {
       for (i = 0; i < clean.length; i++) {
         var sm = noAccents(clean[i].lat).toUpperCase().match(/SEXE\s*:?\s*([MF])\b/);
@@ -2908,14 +3066,37 @@
   // ===== العنوان من ظهر البطاقة =====
   var AR_CH = /[\u0600-\u06FF]/;
   var ADDR_LBL_FR = /^(FILS|FILLE|ET\s+DE|SEXE|N[°O]?\s*ETAT|ETAT\s+CIVIL|IDMAR|I<MAR)/;
-  var ADDR_KW_FR = /\b(?:HAY|RUE|ZANKAT|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RES|RESIDENCE|CITE|IMM|APPT|QUARTIER|NR|N°)\b/;
-  var ADDR_KW_AR = /(?:^|\s)(?:حي|زنقة|شارع|تجزئة|تجزثة|تجزثئة|دوار|درب|بلوك|إقامة|اقامة|عمارة|رقم|ممر|زقاق)(?:\s|$)/;
+  var ADDR_KW_FR = /\b(?:HAY|RUE|ZANKAT|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RES|RESIDENCE|CITE|IMM|APPT|QUARTIER)\b/;
+  var ADDR_KW_AR = /(?:^|\s)(?:حي|زنقة|شارع|تجزئة|تجزثة|تجزثئة|دوار|درب|بلوك|إقامة|اقامة|عمارة|ممر|زقاق)(?:\s|$)/;
+  // تصحيح الأخطاء المعروفة ديال القراية فالعنوان بالعربية
+  function arAddrNorm(x) {
+    x = String(x || "").replace(/[\u064B-\u0652\u0640]/g, "");
+    x = x.replace(/(^|\s)(?:زثقة|زتقة|زنكة|زنفة|رنقة|زنقه|زنتة|ز[\u0600-\u06FF]{1,2}[قفك][ةه])(?=\s|$)/g, "$1زنقة").replace(/(^|\s)(?:تجزثة|تجزثئة|تجزنة|تجزيئة)(?=\s|$)/g, "$1تجزئة").replace(/(^|\s)رفم(?=\s|$)/g, "$1رقم");
+    return trim(x.replace(/\s+/g, " "));
+  }
+  // السطر اللي تقرا بوحدو (side A): كنحيدو العنوان والخربشة اللي قبل أول كلمة، وكنوقفو فالمدينة
+  function arAddrFromLine(t) {
+    t = arAddrNorm(String(t || "").replace(/[A-Za-zÀ-ÿ:;|_<>»«“”"'(),.\/\\#+=*&%$@!?\[\]{}~^-]+/g, " "));
+    var m = t.match(/(?:^|\s)(زنقة|شارع|حي|تجزئة|دوار|درب|إقامة|اقامة|بلوك|زقاق|ممر|طريق|عمارة|رقم)(?=\s)/);
+    if (!m) return "";
+    t = t.slice(m.index).replace(/^\s+/, "");
+    var w = t.split(" "), outW = [], j;
+    for (j = 0; j < w.length; j++) {
+      outW.push(w[j]);
+      if (j > 0 && CITY_AR.test(w[j])) break;
+    }
+    // كنحيدو الخربشة فالخر: كلمات قصار بزاف ولا أرقام بوحدهم من بعد آخر كلمة معروفة
+    while (outW.length > 2 && /^[\u0600-\u06FF]$|^\d{1}$/.test(outW[outW.length - 1])) outW.pop();
+    t = outW.join(" ");
+    return /\d/.test(t) || /(?:حي|دوار|تجزئة|درب)\s/.test(t) ? t : "";
+  }
   function parseCinAddress(clean) {
     var out = { ar: "", fr: "" }, i, raw, m, k;
+    for (i = 0; i < clean.length && !out.ar; i++) if (clean[i].side === "A") out.ar = arAddrFromLine(clean[i].raw);
     for (i = 0; i < clean.length; i++) {
       raw = clean[i].raw;
       // بالفرنسية: من بعد «Adresse» حتى أول حرف عربي
-      if (!out.fr && (m = noAccents(raw).match(/ADRESSE\s*[:.;]?\s*/i))) {
+      if (!out.fr && clean[i].side !== "A" && (m = noAccents(raw).match(/(?:^|[^A-Za-z])[A-Za-z]{0,3}[Rr][Ee]?[Ss][Ss][Ee]\s*[:.;]?\s*/))) {
         var rest = raw.slice(m.index + m[0].length), cut = rest.search(AR_CH);
         if (cut >= 0) rest = rest.slice(0, cut);
         rest = trim(rest.replace(/\s+/g, " ").replace(/[|_]+/g, " "));
@@ -2928,7 +3109,7 @@
       }
       // بالعربية: من بعد «العنوان»، بلا الحروف اللاتينية
       k = raw.indexOf("العنوان");
-      if (!out.ar && k >= 0) {
+      if (!out.ar && k >= 0 && clean[i].side !== "A") {
         var ra = raw.slice(k + 7), lk = noAccents(ra).search(/ADRESSE/i);
         if (lk >= 0) ra = ra.slice(0, lk);
         ra = trim(ra.replace(/[A-Za-zÀ-ÿ:;|_]+/g, " ").replace(/\s+/g, " "));
@@ -2944,6 +3125,8 @@
     for (i = 0; i < clean.length && (!out.ar || !out.fr); i++) {
       if (clean[i].side !== "B") continue;
       raw = clean[i].raw;
+      // سطر رقم البطاقة ورقم الحالة المدنية، ولا الوالدين: ماشي عنوان
+      if (/الحالة|المدنية|بنت|الجنس/.test(raw) || /ETAT|CIVI|FILS|SEXE|\bBEN\b|\bBENT\b/.test(noAccents(raw).toUpperCase())) continue;
       var la = trim(clean[i].lat.replace(/[|_]+/g, " ").replace(/\s+/g, " ")), lu = noAccents(la).toUpperCase();
       if (!out.fr && !/<</.test(lu) && ADDR_KW_FR.test(lu) && /\d/.test(lu) && la.replace(/[^A-Za-z]/g, "").length >= 6) {
         out.fr = trim(la.replace(/^(?:ADRESSE\s*:?\s*)/i, "").replace(/(?:\s+[a-zA-Z]{1,2})+$/, "").replace(/[^A-Za-zÀ-ÿ0-9°]+$/, ""));
@@ -3024,7 +3207,7 @@
   function scanShowRaw() {
     var box = $("scanRawBox"), pre = $("scanRaw"), L = Scan.raw || [], i, cur = "", txt = [];
     if (!box || !pre) return;
-    var lbl = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر") };
+    var lbl = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر"), A: T("العنوان") };
     for (i = 0; i < L.length; i++) {
       var t = trim(String(L[i].text || "").replace(/[\u200e\u200f\u202a-\u202e]/g, ""));
       if (!t) continue;
@@ -3075,7 +3258,7 @@
     }
     updateCinHint();
     if (r.cin && $("pCin") && !/\bcinbad\b/.test($("pCin").className)) $("pCin").className = "scanned";
-    if (r.sex) { Scan.title = r.sex === "F" ? "السيدة" : "السيد"; var sp = { title: Scan.title }; filled.push(T("الجنس: ") + (LANG === "fr" ? sexFr(sp).toLowerCase() : sexAr(sp))); }
+    if (r.sex) { Scan.title = r.sex === "F" ? "السيدة" : "السيد"; mark("pSex", Scan.title, true, ""); var sp = { title: Scan.title }; filled.push(T("الجنس: ") + (LANG === "fr" ? sexFr(sp).toLowerCase() : sexAr(sp))); }
     var uniq = [], k;
     for (k = 0; k < filled.length; k++) if (filled[k] && uniq.indexOf(filled[k]) < 0) uniq.push(filled[k]);
     if (!uniq.length) {
@@ -3106,11 +3289,15 @@
     var ids = ["pFirst", "pLast", "pFirstFr", "pLastFr", "pCin", "pBirth", "pBirthPlace", "pBirthPlaceFr", "pMihna", "pMihnaFr", "pWork", "pWorkFr", "pSince", "pTel", "pNotas", "pNotasFr"], i;
     for (i = 0; i < ids.length; i++) if ($(ids[i])) $(ids[i]).value = "";
     if ($("pHala")) $("pHala").value = "";
+    if ($("pSex")) $("pSex").value = "";
+    if ($("pSakan")) $("pSakan").value = "";
+    if ($("pSince")) $("pSince").removeAttribute("data-old");
     if ($("pRel")) $("pRel").value = "";
     if ($("pStudy")) $("pStudy").value = "";
     updateStudyBox();
     updateCinHint();
     scanReset();
+    updateFamExtra();
   }
 
   function startNewPerson(addressId, familyId, newFamily) {
@@ -3145,7 +3332,13 @@
     if ($("pHala")) $("pHala").value = p.hala || "";
     if ($("pTel")) $("pTel").value = p.tel || "";
     if ($("pNotas")) $("pNotas").value = p.notas || "";
-    if ($("pSince")) $("pSince").value = p.since || "";
+    if ($("pSince")) {
+      // تاريخ كامل كيتعمر؛ القديم (عام بوحدو) كيتحفظ إلا ما تبدلش
+      if (/^\d{4}-\d{2}-\d{2}$/.test(p.since || "")) $("pSince").value = p.since;
+      else if (p.since) $("pSince").setAttribute("data-old", p.since);
+    }
+    if ($("pSex")) $("pSex").value = (p.title === "السيد" || p.title === "السيدة") ? p.title : "";
+    if ($("pSakan")) $("pSakan").value = p.sakan || "";
     if ($("pStudy")) $("pStudy").value = STUDY.hasOwnProperty(p.study) ? p.study : "";
     updateStudyBox();
     if ($("pNotasFr")) $("pNotasFr").value = p.notas_fr || "";
@@ -3169,6 +3362,7 @@
   }
 
   function savePerson() {
+    var famExtraWasOn = famExtraOn();
     var first = $("pFirst") ? trim($("pFirst").value) : "";
     var last = $("pLast") ? trim($("pLast").value) : "";
     if (FRM) {
@@ -3212,14 +3406,19 @@
     var createdFam = false;
     if (!fam) {
       if (!$("fHead")) { toast(T("اختار الأسرة من اللائحة فوق.")); return; }
-      var fh = trim($("fHead").value), fw = trim($("fWife").value), fc = kidsVal("fChildren");
-      var famEmpty = FRM ? !(trim($("fNameFr").value) || trim($("fWifeFr").value) || kidsVal("fChildrenFr")) : (!fh && !fw && !fc);
+      var fh = trim($("fHead").value), fw = fxVal("fWife"), fc = fxKids("fChildren");
+      var famEmpty = FRM ? !(trim($("fNameFr").value) || fxVal("fWifeFr") || fxKids("fChildrenFr")) : (!fh && !fw && !fc);
+      // الشخص هو رب الأسرة: كناخدو السمية ديالو
+      if (famEmpty && (rel === "رب الأسرة" || !rel)) {
+        if (FRM) { var pfr = trim(($("pLastFr") ? $("pLastFr").value.toUpperCase() : "") + " " + ($("pFirstFr") ? $("pFirstFr").value : "")); if (pfr && $("fNameFr")) { $("fNameFr").value = pfr; famEmpty = false; } }
+        else { var par = trim(first + " " + last); if (par) { fh = par; famEmpty = false; } }
+      }
       if (famEmpty) {
         flagField(FRM ? "fNameFr" : "fHead", T("عمّر رب الأسرة ولا الزوجة ولا الأبناء."));
         if (createdAddr) state.addresses.pop();
         return;
       }
-      fam = { id: uid(), address_id: addr.id, head: fh, name_fr: $("fNameFr") ? trim($("fNameFr").value).replace(/\s+/g, " ") : "", wife_fr: $("fWifeFr") ? trim($("fWifeFr").value).replace(/\s+/g, " ") : "", children_fr: kidsVal("fChildrenFr"), wife: fw, children: fc, photo: form.photo || "", created_at: nowISO(), updated_at: nowISO() };
+      fam = { id: uid(), address_id: addr.id, head: fh, name_fr: $("fNameFr") ? trim($("fNameFr").value).replace(/\s+/g, " ") : "", wife_fr: fxVal("fWifeFr").replace(/\s+/g, " "), children_fr: fxKids("fChildrenFr"), wife: fw, children: fc, photo: form.photo || "", created_at: nowISO(), updated_at: nowISO() };
       state.families.push(fam);
       createdFam = true;
     }
@@ -3244,7 +3443,8 @@
       hala: $("pHala") ? $("pHala").value : "",
       tel: $("pTel") ? trim($("pTel").value) : "",
       notas: $("pNotas") ? trim($("pNotas").value) : "",
-      since: $("pSince") ? trim($("pSince").value) : "",
+      since: $("pSince") ? (trim($("pSince").value) || $("pSince").getAttribute("data-old") || "") : "",
+      sakan: $("pSakan") ? $("pSakan").value : "",
       study: ($("pStudy") && (rel === "ابن" || rel === "ابنة" || $("pStudy").value)) ? $("pStudy").value : "",
       notas_fr: $("pNotasFr") ? trim($("pNotasFr").value) : "",
       created_at: old ? old.created_at : nowISO(),
@@ -3252,6 +3452,7 @@
     };
     if (old) { var ok0; for (ok0 in old) if (old.hasOwnProperty(ok0) && !rec.hasOwnProperty(ok0)) rec[ok0] = old[ok0]; }
     if (Scan.title) rec.title = Scan.title;
+    if ($("pSex") && $("pSex").value) rec.title = $("pSex").value;
     // صورة رب الأسرة من البطاقة: غير إلا كان هاد الشخص هو رب الأسرة
     if (createdFam && form.photoFromCard && rel !== HEAD_REL) fam.photo = "";
     if (!createdFam && faceUsed() && rel === HEAD_REL && !fam.photo) fam.photo = Scan.face;
@@ -3304,7 +3505,7 @@
     }
 
     syncFamilyFields(fam, rec, old ? pFullAr(old) : "");
-    if (createdFam && rel !== "الزوجة") saveWifeInfo(fam, "f");
+    if (createdFam && rel !== "الزوجة" && famExtraWasOn) saveWifeInfo(fam, "f");
     fam.updated_at = nowISO();
 
     if (addr.hay && addr.hay !== state.settings.hay) {
@@ -3461,7 +3662,7 @@
       "<h3>" + esc(pFull(p)) + "</h3>" +
       '<div class="sub">' + esc(T(p.rel || "")) + (a ? " · " + esc(addrLine(a)) : "") + (fam ? " · " + esc(famTitle(fam)) : "") + "</div>" +
       kvBi(T("اللقب"), titleAr(p), titleFr(p)) + kvBi(T("الجنس"), sexAr(p), sexFr(p)) + kvBi(T("الجنسية"), natAr(p), natFr(p)) + kvBi(T("العلاقة برب الأسرة"), p.rel, relFr(p.rel)) + kv(T("رقم البطاقة الوطنية"), p.cin, true) + birthRow(p) + kvBi(T("مكان الازدياد"), p.birth_place, p.birth_place_fr) +
-      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kvBi(T("مستوى الدراسة"), studyAr(p), studyFr(p)) + kvBi(T("مكان العمل"), p.work, p.work_fr) + addrPartsRows(a) + addrFrRow(a, pid) + stayRow(p, pid) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
+      kvBi(T("المهنة"), p.mihna, p.mihna_fr) + kvBi(T("مستوى الدراسة"), studyAr(p), studyFr(p)) + kvBi(T("مكان العمل"), p.work, p.work_fr) + addrPartsRows(a) + addrFrRow(a, pid) + stayRow(p, pid) + kvBi(T("الصفة السكنية"), p.sakan, sakanFr(p.sakan)) + (fam ? kvBi(T("الأسرة"), famTitle(fam), famTitleFr(fam)) : "") + kvBi(T("الحالة العائلية"), p.hala, halaFr(p.hala)) + telRow(p.tel) + contactBtns(p.tel) + notesRow(p) +
       '<div class="sheet-actions" style="margin-top:16px">' +
         '<button class="btn-primary" data-act="sheet-edit-person" data-pid="' + pid + T('">تعديل</button>') +
         T('<button class="btn-line" data-act="close-sheet">إغلاق</button>') +
@@ -3584,7 +3785,7 @@
   }
 
   function buildCSV() {
-    var head = [T("البلد"), T("البلد (فرنسي)"), T("الجهة"), T("الجهة (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("الجماعة"), T("الجماعة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("الجنس"), T("الجنس (فرنسي)"), T("الجنسية"), T("الجنسية (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("مكان العمل"), T("مكان العمل (فرنسي)"), T("مستوى الدراسة"), T("مستوى الدراسة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ساكن من"), T("مدة السكنى (فرنسي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
+    var head = [T("البلد"), T("البلد (فرنسي)"), T("الجهة"), T("الجهة (فرنسي)"), T("العمالة"), T("العمالة (فرنسي)"), T("الجماعة"), T("الجماعة (فرنسي)"), T("المدينة"), T("المدينة (فرنسي)"), T("الحي"), T("الحي (فرنسي)"), T("الشارع أو الزنقة"), T("رقم الدار"), T("رقم الشقة"), T("الزنقة (فرنسي)"), T("العنوان (فرنسي)"), T("رب الأسرة"), T("اسم الأسرة (فرنسي)"), T("الزوجة"), T("الزوجة (فرنسي)"), T("الأبناء"), T("الأبناء (فرنسي)"), T("الاسم الشخصي"), T("الاسم العائلي"), T("الاسم الشخصي (فرنسي)"), T("الاسم العائلي (فرنسي)"), T("اللقب"), T("اللقب (فرنسي)"), T("الجنس"), T("الجنس (فرنسي)"), T("الجنسية"), T("الجنسية (فرنسي)"), T("العلاقة برب الأسرة"), T("العلاقة (فرنسي)"), T("رقم البطاقة الوطنية"), T("تاريخ الازدياد"), T("تاريخ الازدياد (فرنسي)"), T("مكان الازدياد"), T("مكان الازدياد (فرنسي)"), T("المهنة"), T("المهنة (فرنسي)"), T("مكان العمل"), T("مكان العمل (فرنسي)"), T("مستوى الدراسة"), T("مستوى الدراسة (فرنسي)"), T("الحالة العائلية"), T("الحالة العائلية (فرنسي)"), T("الهاتف"), T("الهاتف (دولي)"), T("ساكن من"), T("مدة السكنى (فرنسي)"), T("الصفة السكنية"), T("الصفة السكنية (فرنسي)"), T("ملاحظة"), T("ملاحظة (فرنسي)"), T("تاريخ التسجيل"), T("الحالة")];
     var rows = [], i, j, k;
     var addrs = state.addresses.slice(0);
     addrs.sort(function (x, y) { return streetName(x).localeCompare(streetName(y), "ar") || darNum(x) - darNum(y); });
@@ -3597,7 +3798,7 @@
         ps.sort(relSort);
         for (k = 0; k < ps.length; k++) {
           var p = ps[k];
-          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], prefAr(), prefFr(), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.work || "", p.work_fr || "", studyAr(p), studyFr(p), p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", p.since || "", p.since ? stayFrText(p) : "", p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
+          rows.push(["المغرب", "Maroc", REGIONS[regionKey()][0], REGIONS[regionKey()][1], prefAr(), prefFr(), communeAr(), communeFr(), trim(state.settings.city), trim(state.settings.city_fr), a.hay, hayFr(a), a.zokka, a.dar, a.apt, zokkaFr(a), a.addr_fr || "", famTitle(f), famTitleFr(f), f.wife, wifeFr(f), kidNames(f), kidNamesFr(f), p.first, p.last, p.first_fr || "", p.last_fr || "", titleAr(p), titleFr(p), sexAr(p), sexFr(p), natAr(p), natFr(p), p.rel, relFr(p.rel), p.cin, p.birth, dateLongFr(p.birth), p.birth_place, p.birth_place_fr || "", p.mihna, p.mihna_fr || "", p.work || "", p.work_fr || "", studyAr(p), studyFr(p), p.hala, halaFr(p.hala), p.tel, telParts(p.tel) ? telParts(p.tel).intl : "", sinceShow(p.since), p.since ? stayFrText(p) : "", p.sakan || "", sakanFr(p.sakan), p.notas, p.notas_fr || "", String(p.created_at || "").substring(0, 10), statusText(p)]);
         }
       }
     }
@@ -3700,57 +3901,63 @@
     toast(T("تصاوبت النسخة الاحتياطية فـ التنزيلات."));
   }
 
+  // كتزيد المعلومات ديال نسخة احتياطية للي فالتليفون (اللي عندو نفس الرقم كيتبدل)
+  function mergeBackup(data) {
+    if (!data || !isArr(data.addresses) || !isArr(data.persons)) { toast(T("ما لقيتش سجلات فـ هاد الملف.")); return false; }
+    var fams = isArr(data.families) ? data.families : [];
+    var aAdd = 0, fAdd = 0, pAdd = 0, pUp = 0, i, j;
+    for (i = 0; i < data.addresses.length; i++) {
+      var a = data.addresses[i];
+      if (!a || !a.id) continue;
+      var found = false;
+      for (j = 0; j < state.addresses.length; j++) if (state.addresses[j].id === a.id) { state.addresses[j] = a; found = true; }
+      if (!found) { state.addresses.push(a); aAdd++; }
+    }
+    for (i = 0; i < fams.length; i++) {
+      var f = fams[i];
+      if (!f || !f.id) continue;
+      var foundF = false;
+      for (j = 0; j < state.families.length; j++) if (state.families[j].id === f.id) { state.families[j] = f; foundF = true; }
+      if (!foundF) { state.families.push(f); fAdd++; }
+    }
+    for (i = 0; i < data.persons.length; i++) {
+      var p = data.persons[i];
+      if (!p || !p.id) continue;
+      var foundP = false;
+      for (j = 0; j < state.persons.length; j++) if (state.persons[j].id === p.id) { state.persons[j] = p; foundP = true; pUp++; }
+      if (!foundP) { state.persons.push(p); pAdd++; }
+    }
+    if (isArr(data.certs)) {
+      for (i = 0; i < data.certs.length; i++) {
+        var c = data.certs[i];
+        if (!c || !c.id) continue;
+        var foundC = false;
+        for (j = 0; j < state.certs.length; j++) if (state.certs[j].id === c.id) { state.certs[j] = c; foundC = true; }
+        if (!foundC) state.certs.push(c);
+      }
+    }
+    if (data.settings) {
+      var ik = ["hay", "hay_fr", "commune", "commune_fr", "region", "pref", "pref_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang"];
+      for (i = 0; i < ik.length; i++) {
+        if (data.settings[ik[i]] && !state.settings[ik[i]]) state.settings[ik[i]] = String(data.settings[ik[i]]);
+      }
+      fillSettings();
+    }
+    latinizeState();
+    storeSave();
+    render();
+    toast(T("تزادو ") + pAdd + T(" أشخاص، ") + fAdd + T(" أسر و ") + aAdd + T(" دور"));
+    return true;
+  }
   function importData(file) {
     var reader = new FileReader();
     reader.onload = function () {
       var data;
       try { data = JSON.parse(String(reader.result)); }
       catch (e) { toast(T("الملف ماشي صحيح.")); return; }
-      if (!data || !isArr(data.addresses) || !isArr(data.persons)) { toast(T("ما لقيتش سجلات فـ هاد الملف.")); return; }
-      var fams = isArr(data.families) ? data.families : [];
-      var aAdd = 0, fAdd = 0, pAdd = 0, pUp = 0, i, j;
-      for (i = 0; i < data.addresses.length; i++) {
-        var a = data.addresses[i];
-        if (!a || !a.id) continue;
-        var found = false;
-        for (j = 0; j < state.addresses.length; j++) if (state.addresses[j].id === a.id) { state.addresses[j] = a; found = true; }
-        if (!found) { state.addresses.push(a); aAdd++; }
-      }
-      for (i = 0; i < fams.length; i++) {
-        var f = fams[i];
-        if (!f || !f.id) continue;
-        var foundF = false;
-        for (j = 0; j < state.families.length; j++) if (state.families[j].id === f.id) { state.families[j] = f; foundF = true; }
-        if (!foundF) { state.families.push(f); fAdd++; }
-      }
-      for (i = 0; i < data.persons.length; i++) {
-        var p = data.persons[i];
-        if (!p || !p.id) continue;
-        var foundP = false;
-        for (j = 0; j < state.persons.length; j++) if (state.persons[j].id === p.id) { state.persons[j] = p; foundP = true; pUp++; }
-        if (!foundP) { state.persons.push(p); pAdd++; }
-      }
-      if (isArr(data.certs)) {
-        for (i = 0; i < data.certs.length; i++) {
-          var c = data.certs[i];
-          if (!c || !c.id) continue;
-          var foundC = false;
-          for (j = 0; j < state.certs.length; j++) if (state.certs[j].id === c.id) { state.certs[j] = c; foundC = true; }
-          if (!foundC) state.certs.push(c);
-        }
-      }
-      if (data.settings) {
-        var ik = ["hay", "hay_fr", "commune", "commune_fr", "region", "pref", "pref_fr", "signer", "signer_title", "city", "cert_head", "cert_head_left", "cert_logo", "signer_fr", "signer_title_fr", "city_fr", "cert_lang"];
-        for (i = 0; i < ik.length; i++) {
-          if (data.settings[ik[i]] && !state.settings[ik[i]]) state.settings[ik[i]] = String(data.settings[ik[i]]);
-        }
-        fillSettings();
-      }
-      latinizeState();
-      storeSave();
-      render();
-      toast(T("تزادو ") + pAdd + T(" أشخاص، ") + fAdd + T(" أسر و ") + aAdd + T(" دور"));
+      mergeBackup(data);
     };
+
     reader.onerror = function () { toast(T("ما قدرناش نقراو الملف.")); };
     reader.readAsText(file, "utf-8");
   }
@@ -3897,7 +4104,7 @@
         opt("ar", T("العربية"), cl === "ar") + opt("fr", FRM ? "Français" : "الفرنسية", cl === "fr") + opt("both", T("بجوج (عربي + فرنسي)"), cl === "both") + "</select></div>" +
       '<div class="row"><div class="field"><label for="cTitle">' + T("اللقب") + '</label><select id="cTitle">' +
         opt("السيد", FRM ? "Monsieur" : "السيد", !fem) + opt("السيدة", FRM ? "Madame" : "السيدة", fem) + "</select></div>" +
-      inp("cSince", T("ساكن من (اختياري)"), p.since || "", T("مثال: 2015"), false) + "</div>" +
+      inp("cSince", T("ساكن من (اختياري)"), sinceShow(p.since), T("مثال: 2015"), false) + "</div>" +
       '<div class="field"><label for="cCin">' + T("رقم البطاقة الوطنية") + "</label>" +
         '<input id="cCin" type="text" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase" placeholder="AB123456" value="' + esc(p.cin || "") + '"></div>' +
       '<div id="cArBox"><div class="field"><label for="cPurpose">' + (FRM ? T("الغرض بالعربية") : T("الغرض من الشهادة")) + '</label><input id="cPurpose" type="text" placeholder="' + esc(T("مثال: ملف البطاقة الوطنية")) + '" list="cPurposes">' +
@@ -4506,7 +4713,7 @@
     box.innerHTML = '<div class="bkbar"><b>' + (due === "never" ? T("ما عمرك درتي نسخة احتياطية") : T("فات وقت النسخة الاحتياطية")) + "</b>" +
       (due === "never" ? T("إلا ضاع التليفون ولا تبدل، المعلومات كاملة غادي تمشي. دير نسخة واحفظها فـ جوجل درايف ولا صيفطها لراسك.")
         : T("آخر نسخة احتياطية كانت قبل ") + daysSince(state.settings.last_backup) + T(" يوم، وتزادو تبديلات من بعدها.")) +
-      '<div class="bkb"><button type="button" class="go" data-act="' + (canShareFiles() ? "share-backup" : "export-json") + '">' + T("نسخة احتياطية دابا") + "</button>" +
+      '<div class="bkb"><button type="button" class="go" data-act="' + (G.user ? "drive-now" : canShareFiles() ? "share-backup" : "export-json") + '">' + T("نسخة احتياطية دابا") + "</button>" +
       '<button type="button" class="later" data-act="bk-snooze">' + T("من بعد") + "</button></div></div>";
   }
   function renderBackupInfo() {
@@ -4703,6 +4910,11 @@
   }
 
   function doAct(act, el) {
+    if (act.indexOf("save") >= 0) gNudge();
+    if (act === "g-login") { gLogin(); return; }
+    if (act === "g-logout") { gLogout(); return; }
+    if (act === "drive-now") { gNow(); return; }
+    if (act === "drive-restore") { gRestore(false); return; }
     var id = el.getAttribute("data-id");
     var fid = el.getAttribute("data-fid");
     var pid = el.getAttribute("data-pid");
@@ -4890,6 +5102,7 @@
       if (t.id === "cLang") { syncCertLang(); return; }
       if (t.id === "pCin") { t.value = cleanCin(t.value); updateCinHint(); return; }
       if (t.id === "pRel") updateStudyBox();
+      if (t.id === "pHala") updateFamExtra();
       if (t.id === "cCin") { t.value = cleanCin(t.value); return; }
       if (t.id === "bkEvery") { state.settings.backup_every = t.value; storeSave(true); render(); toast(T("تسجل التذكير")); return; }
       if (t.id === "fStreet") { filt.street = t.value; render(); return; }
@@ -4922,6 +5135,7 @@
     try {
       if (ev.target && ev.target.id === "personForm") {
         ev.preventDefault();
+        gNudge();
         savePerson();
         return;
       }
@@ -4930,6 +5144,243 @@
         tryUnlock();
       }
     } catch (e) { showFatal(e && e.message); }
+  }
+
+  /* ---------- Google: الدخول والنسخة الاحتياطية فـ Drive ---------- */
+  // Client ID ديال OAuth (نوع "Web application") من Google Cloud Console. ماشي سر.
+  // إلا بقى خاوي، التطبيق كيخدم بلا دخول وبلا Drive.
+  var GOOGLE_CLIENT_ID = "";
+  var G_KEY = "daftar_google", G_FILE = "daftar-alhay-backup.json";
+  var G_SCOPE = "https://www.googleapis.com/auth/drive.file openid email profile";
+  var G_API = "https://www.googleapis.com";
+  var G = { user: null, tok: "", exp: 0, lib: false, libWait: [], client: null, onTok: null, busy: false, again: false, timer: 0, lastAsk: 0, state: "" };
+
+  function gOn() { return !!GOOGLE_CLIENT_ID; }
+  function gLoadUser() {
+    try { var u = JSON.parse(window.localStorage.getItem(G_KEY) || "null"); G.user = (u && u.email) ? u : null; } catch (e) { G.user = null; }
+  }
+  function gSaveUser() {
+    try { if (G.user) window.localStorage.setItem(G_KEY, JSON.stringify(G.user)); else window.localStorage.removeItem(G_KEY); } catch (e) {}
+  }
+  function gTokOk() { return !!G.tok && (new Date()).getTime() < G.exp - 60000; }
+  function gPending() {
+    if (!G.user) return false;
+    var c = state.settings.last_change;
+    return !!c && (!G.user.at || c > G.user.at);
+  }
+  function gLib(cb) {
+    if (cb) G.libWait.push(cb);
+    if (G.lib) { gLibDone(true); return; }
+    if (G.libLoading) return;
+    G.libLoading = true;
+    var s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.onload = function () { G.libLoading = false; G.lib = !!(window.google && google.accounts && google.accounts.oauth2); gLibDone(G.lib); };
+    s.onerror = function () { G.libLoading = false; gLibDone(false); };
+    document.head.appendChild(s);
+  }
+  function gLibDone(ok) {
+    var w = G.libWait; G.libWait = [];
+    for (var i = 0; i < w.length; i++) { try { w[i](ok); } catch (e) {} }
+    gRender();
+  }
+  function gClient() {
+    if (G.client) return G.client;
+    G.client = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: G_SCOPE,
+      callback: function (r) {
+        var f = G.onTok; G.onTok = null;
+        if (!r || r.error || !r.access_token) { G.state = ""; gRender(); toast(T("ما تمش الدخول بـ Google.")); return; }
+        G.tok = r.access_token;
+        G.exp = (new Date()).getTime() + (parseInt(r.expires_in, 10) || 3600) * 1000;
+        if (f) f();
+      },
+      error_callback: function () { G.onTok = null; G.state = ""; gRender(); }
+    });
+    return G.client;
+  }
+  // خاصها تتعيط وسط ضغطة ديال المستعمل (باش النافذة ديال Google ما تتبلوكاش)
+  function gAsk(prompt, then) {
+    if (!G.lib) {
+      gLib(function (ok) { if (!ok) toast(T("ما قدرناش نوصلو لـ Google. شوف الانترنيت.")); else toast(T("Google واجد، عاود اضغط.")); });
+      return false;
+    }
+    G.onTok = then || null;
+    G.lastAsk = (new Date()).getTime();
+    var o = { prompt: prompt || "" };
+    if (G.user && G.user.email) o.login_hint = G.user.email;
+    try { gClient().requestAccessToken(o); } catch (e) { G.onTok = null; toast(T("ما تمش الدخول بـ Google.")); return false; }
+    return true;
+  }
+  function gReq(method, url, body, headers, cb) {
+    var x = new XMLHttpRequest();
+    try { x.open(method, url, true); } catch (e) { cb(0, null); return; }
+    if (G.tok) x.setRequestHeader("Authorization", "Bearer " + G.tok);
+    for (var h in headers) if (headers.hasOwnProperty(h)) x.setRequestHeader(h, headers[h]);
+    x.onload = function () {
+      if (x.status === 401) { G.tok = ""; G.exp = 0; }
+      cb(x.status, x);
+    };
+    x.onerror = function () { cb(0, x); };
+    x.send(body === undefined ? null : body);
+  }
+  function gJSON(x) { try { return JSON.parse(x.responseText); } catch (e) { return null; } }
+
+  function gLogin() {
+    if (!navigator.onLine) { toast(T("خاصك الانترنيت باش تدخل بـ Google.")); return; }
+    G.state = "login"; gRender();
+    gAsk(G.user ? "" : "select_account", function () {
+      gReq("GET", G_API + "/oauth2/v3/userinfo", null, {}, function (st, x) {
+        var j = st === 200 ? gJSON(x) : null;
+        if (!j || !j.email) { G.state = ""; gRender(); toast(T("ما تمش الدخول بـ Google.")); return; }
+        var same = G.user && G.user.email === j.email;
+        G.user = { email: j.email, name: j.name || "", at: same ? G.user.at : "", fileId: same ? G.user.fileId : "" };
+        gSaveUser();
+        gGate();
+        gFind(function (id) {
+          G.state = "";
+          if (id && !state.persons.length && !state.addresses.length) {
+            if (confirm(T("لقينا نسخة احتياطية فـ Google Drive ديالك. واش نرجعوها للتليفون؟"))) { gRestore(true); return; }
+          }
+          if (state.persons.length || state.addresses.length) gUpload(); else gRender();
+          toast(T("دخلتي بـ ") + j.email);
+        });
+      });
+    });
+  }
+  function gLogout() {
+    if (!G.user) return;
+    if (!confirm(T("واش بغيتي تخرج من حساب Google؟ المعلومات كتبقى فالتليفون، ولكن النسخة التلقائية فـ Drive غادي توقف."))) return;
+    try { if (G.tok && window.google) google.accounts.oauth2.revoke(G.tok, function () {}); } catch (e) {}
+    G.user = null; G.tok = ""; G.exp = 0; G.state = "";
+    gSaveUser();
+    gRender(); gGate();
+  }
+  function gFind(cb) {
+    if (G.user && G.user.fileId) { cb(G.user.fileId); return; }
+    var q = encodeURIComponent("name='" + G_FILE + "' and trashed=false");
+    gReq("GET", G_API + "/drive/v3/files?q=" + q + "&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id%2CmodifiedTime)", null, {}, function (st, x) {
+      var j = st === 200 ? gJSON(x) : null;
+      var id = (j && j.files && j.files.length) ? j.files[0].id : "";
+      if (id && G.user) { G.user.fileId = id; gSaveUser(); }
+      cb(id);
+    });
+  }
+  function gUpload(cb) {
+    if (!G.user || !gTokOk()) { gRender(); if (cb) cb(false); return; }
+    if (G.busy) { G.again = true; if (cb) cb(false); return; }
+    G.busy = true; G.state = "up"; gRender();
+    var started = nowISO(), body = backupText();
+    var done = function (ok) {
+      G.busy = false;
+      if (ok) {
+        G.user.at = started; gSaveUser();
+        state.settings.last_backup = started;
+        state.settings.backup_snooze = "";
+        storeSave(true);
+        renderBackupBar(); renderBackupInfo();
+      }
+      G.state = ok ? "" : "err";
+      gRender();
+      if (G.again) { G.again = false; if (ok && gPending()) { gUpload(cb); return; } }
+      if (cb) cb(ok);
+    };
+    var meta = G.user.fileId ? "{}" : JSON.stringify({ name: G_FILE, mimeType: "application/json" });
+    var url = G_API + "/upload/drive/v3/files" + (G.user.fileId ? "/" + G.user.fileId : "") + "?uploadType=resumable&fields=id";
+    gReq(G.user.fileId ? "PATCH" : "POST", url, meta, { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, function (st, x) {
+      if (st === 404 && G.user.fileId) { G.user.fileId = ""; gSaveUser(); G.busy = false; gUpload(cb); return; }
+      var loc = (st === 200 && x) ? x.getResponseHeader("Location") : "";
+      if (!loc) { done(false); return; }
+      gReq("PUT", loc, body, { "Content-Type": "application/json" }, function (st2, x2) {
+        var j = (st2 === 200 || st2 === 201) ? gJSON(x2) : null;
+        if (j && j.id) { G.user.fileId = j.id; done(true); } else done(false);
+      });
+    });
+  }
+  function gRestore(fresh) {
+    if (!G.user) return;
+    var go = function () {
+      G.state = "down"; gRender();
+      gFind(function (id) {
+        if (!id) { G.state = ""; gRender(); toast(T("ما كايناش نسخة فـ Google Drive مازال.")); return; }
+        gReq("GET", G_API + "/drive/v3/files/" + id + "?alt=media", null, {}, function (st, x) {
+          G.state = "";
+          var data = st === 200 ? gJSON(x) : null;
+          if (!data) { gRender(); toast(T("ما قدرناش نجيبو النسخة من Drive.")); return; }
+          if (mergeBackup(data)) { G.user.at = nowISO(); state.settings.last_change = G.user.at; gSaveUser(); storeSave(true); }
+          gRender();
+        });
+      });
+    };
+    if (!fresh && !confirm(T("واش نرجعو النسخة اللي فـ Google Drive؟ المعلومات اللي فالتليفون كتبقى، واللي فـ Drive كتزاد عليها."))) return;
+    if (gTokOk()) go(); else gAsk("", go);
+  }
+  function gNow() {
+    if (!G.user) { gLogin(); return; }
+    if (gTokOk()) gUpload(function (ok) { toast(ok ? T("تصورات النسخة فـ Google Drive.") : T("ما تصوراتش النسخة. شوف الانترنيت.")); });
+    else gAsk("", function () { gUpload(function (ok) { toast(ok ? T("تصورات النسخة فـ Google Drive.") : T("ما تصوراتش النسخة. شوف الانترنيت.")); }); });
+  }
+  // كتعيط من storeSave: كل تبديل كيتصور بوحدو فـ Drive من بعد شوية
+  function gSchedule() {
+    if (!G.user) return;
+    if (G.timer) clearTimeout(G.timer);
+    G.timer = setTimeout(function () { G.timer = 0; if (gPending() && gTokOk() && navigator.onLine) gUpload(); else gRender(); }, 2500);
+  }
+  // ملي كيسجل شي حاجة والإذن ديال Google سالا: كنطلبو إذن جديد بلا ما نسولوه (وسط الضغطة)
+  function gNudge() {
+    if (!G.user || gTokOk() || !G.lib || !navigator.onLine) return;
+    if ((new Date()).getTime() - G.lastAsk < 10 * 60000) return;
+    gAsk("", function () { if (gPending()) gUpload(); else gRender(); });
+  }
+  function gGate() {
+    var el = $("gGate");
+    if (el) el.style.display = (gOn() && !G.user) ? "flex" : "none";
+  }
+  function gStatus() {
+    if (G.state === "login") return esc(T("كنتصلو بـ Google..."));
+    if (G.state === "up") return esc(T("كنصورو النسخة فـ Drive..."));
+    if (G.state === "down") return esc(T("كنجيبو النسخة من Drive..."));
+    if (G.state === "err") return esc(T("ما تصوراتش آخر نسخة فـ Drive. غادي نعاودو ملي يرجع الانترنيت."));
+    if (gPending()) return esc(T("كاين تبديلات مازال ما تصوراتش فـ Drive. كيتصورو بوحدهم، ولا اضغط «صور دابا»."));
+    if (G.user && G.user.at) {
+      var d = new Date(G.user.at);
+      if (isNaN(d.getTime())) return "";
+      return esc(T("آخر نسخة فـ Drive: ")) + ltr(pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes())) + " ✓";
+    }
+    return "";
+  }
+  function gRender() {
+    var box = $("gBox");
+    if (!box) return;
+    if (!gOn()) {
+      box.innerHTML = '<div class="hint" style="margin-top:0">' + esc(T("الربط مع Google Drive مازال ما توجدش (خاص Client ID ديال Google).")) + "</div>";
+      return;
+    }
+    if (!G.user) {
+      box.innerHTML = '<button type="button" class="btn-primary gbtn" data-act="g-login">' + G_LOGO + esc(T("الدخول بـ Google")) + "</button>" +
+        '<div class="hint">' + esc(T("المعلومات كتتصور بوحدها فـ Google Drive ديالك فـ ملف واحد.")) + "</div>";
+      return;
+    }
+    var busy = G.state === "up" || G.state === "down" || G.state === "login";
+    box.innerHTML = '<div class="guser">' + G_LOGO + '<div><b>' + esc(G.user.name || G.user.email) + '</b><span dir="ltr">' + esc(G.user.email) + "</span></div></div>" +
+      '<div class="hint" id="gStat" style="font-weight:700; color:var(--ink-2)">' + gStatus() + "</div>" +
+      '<button type="button" class="btn-primary" data-act="drive-now" style="margin:10px 0"' + (busy ? " disabled" : "") + ">" + esc(T("صور دابا فـ Drive")) + "</button>" +
+      '<button type="button" class="btn-line" data-act="drive-restore" style="margin-bottom:10px"' + (busy ? " disabled" : "") + ">" + esc(T("رجع المعلومات من Drive")) + "</button>" +
+      '<button type="button" class="btn-line" data-act="g-logout">' + esc(T("خروج من حساب Google")) + "</button>" +
+      '<div class="hint">' + esc(T("التطبيق كيشوف غير الملف ديالو فـ Drive، ما كيقيسش الملفات الأخرى ديالك.")) + '<br>' + esc(T("سمية الملف: ")) + '<span dir="ltr">' + G_FILE + "</span>" + "</div>";
+  }
+  var G_LOGO = '<svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+  function gInit() {
+    var sp = document.querySelector ? document.querySelector("#gGate .gl") : null;
+    if (sp) sp.innerHTML = G_LOGO;
+    gLoadUser();
+    gGate();
+    gRender();
+    if (!gOn()) return;
+    if (navigator.onLine) gLib();
+    window.addEventListener("online", function () { if (!G.lib) gLib(); if (gPending() && gTokOk()) gUpload(); else gRender(); }, false);
   }
 
   function boot() {
@@ -4944,6 +5395,7 @@
       applyLang();
       themeInit();
       pwaInit();
+      gInit();
       if ($("langAr")) $("langAr").className = "btn-line" + (LANG === "ar" ? " on" : "");
       if ($("langFr")) $("langFr").className = "btn-line" + (LANG === "fr" ? " on" : "");
       if (!LANG_CHOSEN && $("langPick")) $("langPick").style.display = "flex";
