@@ -1355,6 +1355,7 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "كيقرا العنوان…": "Lecture de l'adresse…",
     "معلومات الزوجة (اختياري)": "Informations de l'épouse (facultatif)",
     "زيد ابن": "Ajouter un enfant",
     "سمية الابن ولا البنت": "Prénom de l'enfant",
@@ -2665,13 +2666,49 @@
     im.onerror = function () { cb(false); };
     im.src = full;
   }
+  // كنلقاو فين كاين سطر العنوان فالظهر (من السطر بالفرنسية ولا بالعربية) وكنقصوه ونكبروه
+  var ADDR_FR_STRONG = /\b(?:RUE|HAY|CITE|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RESIDENCE|QUARTIER|ZANKAT|IMM|IMMEUBLE)\b/;
+  var ADDR_AR_STRONG = /(?:زنقة|حي|تجزئة|دوار|درب|شارع|إقامة|اقامة|العنوان)/;
+  function addrLineUrl(src, lines, cb) {
+    // كنخدمو بالكلمة بوحدها (ماشي السطر كامل): إلا كانت البطاقة مايلة السطر كيشد جوج صفوف
+    var ar = null, fr = null, i, j, t, u, ws, wd;
+    for (i = 0; i < lines.length; i++) {
+      t = String(lines[i].text || ""); u = noAccents(t).toUpperCase();
+      if (/<</.test(u) || /ETAT|CIVI|FILS|SEXE/.test(u) || /الحالة|المدنية|بنت|الجنس/.test(t)) continue;
+      ws = lines[i].words || [];
+      for (j = 0; j < ws.length; j++) {
+        wd = String(ws[j].text || ""); if (!ws[j].bbox) continue;
+        if (!fr && (/^[A-Z]{0,3}RE?SSE$/.test(noAccents(wd).toUpperCase()) || ADDR_FR_STRONG.test(noAccents(wd).toUpperCase()))) fr = ws[j].bbox;
+        if (!ar && /^(?:زنقة|حي|تجزئة|دوار|درب|شارع|إقامة|اقامة|العنوان)$/.test(wd)) ar = ws[j].bbox;
+      }
+    }
+    if (!ar && !fr) { cb(""); return; }
+    var im = new Image();
+    im.onload = function () {
+      var W = im.width, H = im.height, y0, y1, lh;
+      if (ar) { lh = ar.y1 - ar.y0; y0 = ar.y0 - lh * 0.6; y1 = ar.y1 + lh * 0.5; }
+      else { lh = fr.y1 - fr.y0; y0 = fr.y0 - lh * 2.6; y1 = fr.y0 + lh * 0.1; }
+      // ما نخليوش السطر بالفرنسية يدخل معانا
+      if (fr && ar && fr.y0 > ar.y0) y1 = Math.min(y1, fr.y0 + (fr.y1 - fr.y0) * 0.15);
+      y0 = Math.max(0, y0); y1 = Math.min(H, y1);
+      if (y1 - y0 < 8) { cb(""); return; }
+      var sc = Math.max(1, Math.min(3, 150 / (y1 - y0)));
+      var c = document.createElement("canvas"); c.width = Math.round(W * sc); c.height = Math.round((y1 - y0) * sc);
+      var g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(im, 0, y0, W, y1 - y0, 0, 0, c.width, c.height);
+      try { cb(inkUrl(c)); } catch (e) { cb(""); }
+    };
+    im.onerror = function () { cb(""); };
+    im.src = src;
+  }
   function scanRead() {
     if (Scan.busy || !(Scan.F || Scan.B)) return;
-    Scan.busy = true; scanBtnState();
+    Scan.busy = true; scanBtnState(); Scan.linesB = null;
     scanStatus(T("كيتوجد القارئ… (أول مرة كيلزم الانترنيت)"));
     loadOcr(function (err) {
       if (err) { Scan.busy = false; scanBtnState(); scanStatus(T("ما قدرناش نحملو القارئ. أول مرة خاص الانترنيت، من بعد كيخدم بلا بيها."), true); return; }
-      var sides = [], label = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر") }, cur = "", out = [], mrz = [], worker = null;
+      var sides = [], label = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر") }, cur = "", out = [], mrz = [], addrL = [], worker = null;
       if (Scan.F) sides.push("F");
       if (Scan.B) sides.push("B");
       var fail = function () {
@@ -2691,8 +2728,8 @@
             if (i >= sides.length) {
               try { w.terminate(); } catch (e1) {}
               Scan.busy = false; scanBtnState();
-              Scan.raw = out.concat(mrz);
-              scanApply(parseCinLines(mrz.concat(out)));
+              Scan.raw = out.concat(mrz, addrL);
+              scanApply(parseCinLines(mrz.concat(addrL, out)));
               return;
             }
             cur = sides[i++];
@@ -2702,11 +2739,12 @@
               // إلا كانت البطاقة صغيرة فالتصويرة: كنقصوها ونعاودو القراية
               return new Promise(function (ok) {
                 cardCut(side, r0 && r0.data, function (cut) {
-                  if (!cut) { ok(r0); return; }
+                  if (!cut) { if (side === "B") Scan.linesB = (r0 && r0.data && r0.data.lines) || []; ok(r0); return; }
                   scanStatus(T("كيقرا ") + label[side] + "… " + T("(قصينا البطاقة)"));
                   w.recognize(Scan["ocr" + side] || Scan[side], { rotateAuto: true }).then(function (r1) {
                     // القراية الأولى كتبقى من ورا الثانية، باش إلا شي حاجة ما تقراتش فالثانية نلقاوها
                     var a1 = (r1 && r1.data && r1.data.lines) || [], a0 = (r0 && r0.data && r0.data.lines) || [];
+                    if (side === "B") Scan.linesB = a1;
                     ok({ data: { lines: a1.concat(a0) } });
                   }, function () { ok(r0); });
                 });
@@ -2717,7 +2755,23 @@
               if (cur !== "B") { next(); return; }
               // قراية ثانية ديال الظهر غير بالحروف ديال السطور اللي تحت (MRZ)، باش يتقراو الاسم ورقم البطاقة مزيان
               cur = "M";
-              var back = function () { try { w.setParameters({ tessedit_char_whitelist: "" }).then(next, next); } catch (eP) { next(); } };
+              // من بعد: قراية ثالثة غير لسطر العنوان بالعربية، بالعربية بوحدها، باش يتقرا مزيان وبالترتيب
+              var afterAddr = function () { next(); };
+              var addrPass = function () {
+                addrLineUrl(Scan.ocrB || Scan.B, Scan.linesB || [], function (u) {
+                  if (!u || !w.reinitialize) { afterAddr(); return; }
+                  cur = "A";
+                  scanStatus(T("كيقرا العنوان…"));
+                  w.reinitialize("ara").then(function () {
+                    return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" });
+                  }).then(function () { return w.recognize(u); }).then(function (r3) {
+                    var l3 = (r3 && r3.data && r3.data.lines) || [], q;
+                    for (q = 0; q < l3.length; q++) addrL.push({ side: "A", text: l3[q].text || "" });
+                    afterAddr();
+                  }, afterAddr);
+                });
+              };
+              var back = function () { try { w.setParameters({ tessedit_char_whitelist: "" }).then(addrPass, addrPass); } catch (eP) { addrPass(); } };
               try {
                 w.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<" }).then(function () {
                   return w.recognize(Scan.ocrB || Scan.B, { rotateAuto: true });
@@ -2834,7 +2888,7 @@
     var dates = [], latNames = [], seenHead = false;
     for (i = 0; i < clean.length; i++) {
       var c = clean[i], up = noAccents(c.lat).toUpperCase();
-      if (c.side === "M") continue;
+      if (c.side === "M" || c.side === "A") continue;
       if (/IDMAR|<<</.test(up.replace(/\s/g, ""))) continue;
       var dm, dre = /(\d{2})[.\/\-, ](\d{2})[.\/\-, ](\d{4})/g;
       while ((dm = dre.exec(c.lat))) {
@@ -2894,7 +2948,7 @@
     }
     if (res.cin) res.cin = cleanCin(res.cin);
     var ad = parseCinAddress(clean);
-    res.addrAr = ad.ar; res.addrFr = ad.fr;
+    res.addrAr = arAddrNorm(ad.ar); res.addrFr = trim(String(ad.fr || "").replace(/\bN[O0°]?\s*[.°]?\s*(?=\d)/gi, "N° "));
     if (!res.sex) {
       for (i = 0; i < clean.length; i++) {
         var sm = noAccents(clean[i].lat).toUpperCase().match(/SEXE\s*:?\s*([MF])\b/);
@@ -2908,14 +2962,37 @@
   // ===== العنوان من ظهر البطاقة =====
   var AR_CH = /[\u0600-\u06FF]/;
   var ADDR_LBL_FR = /^(FILS|FILLE|ET\s+DE|SEXE|N[°O]?\s*ETAT|ETAT\s+CIVIL|IDMAR|I<MAR)/;
-  var ADDR_KW_FR = /\b(?:HAY|RUE|ZANKAT|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RES|RESIDENCE|CITE|IMM|APPT|QUARTIER|NR|N°)\b/;
-  var ADDR_KW_AR = /(?:^|\s)(?:حي|زنقة|شارع|تجزئة|تجزثة|تجزثئة|دوار|درب|بلوك|إقامة|اقامة|عمارة|رقم|ممر|زقاق)(?:\s|$)/;
+  var ADDR_KW_FR = /\b(?:HAY|RUE|ZANKAT|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RES|RESIDENCE|CITE|IMM|APPT|QUARTIER)\b/;
+  var ADDR_KW_AR = /(?:^|\s)(?:حي|زنقة|شارع|تجزئة|تجزثة|تجزثئة|دوار|درب|بلوك|إقامة|اقامة|عمارة|ممر|زقاق)(?:\s|$)/;
+  // تصحيح الأخطاء المعروفة ديال القراية فالعنوان بالعربية
+  function arAddrNorm(x) {
+    x = String(x || "").replace(/[\u064B-\u0652\u0640]/g, "");
+    x = x.replace(/(^|\s)(?:زثقة|زتقة|زنكة|زنفة|رنقة|زنقه|زنتة|ز[\u0600-\u06FF]{1,2}[قفك][ةه])(?=\s|$)/g, "$1زنقة").replace(/(^|\s)(?:تجزثة|تجزثئة|تجزنة|تجزيئة)(?=\s|$)/g, "$1تجزئة").replace(/(^|\s)رفم(?=\s|$)/g, "$1رقم");
+    return trim(x.replace(/\s+/g, " "));
+  }
+  // السطر اللي تقرا بوحدو (side A): كنحيدو العنوان والخربشة اللي قبل أول كلمة، وكنوقفو فالمدينة
+  function arAddrFromLine(t) {
+    t = arAddrNorm(String(t || "").replace(/[A-Za-zÀ-ÿ:;|_<>»«“”"'(),.\/\\#+=*&%$@!?\[\]{}~^-]+/g, " "));
+    var m = t.match(/(?:^|\s)(زنقة|شارع|حي|تجزئة|دوار|درب|إقامة|اقامة|بلوك|زقاق|ممر|طريق|عمارة|رقم)(?=\s)/);
+    if (!m) return "";
+    t = t.slice(m.index).replace(/^\s+/, "");
+    var w = t.split(" "), outW = [], j;
+    for (j = 0; j < w.length; j++) {
+      outW.push(w[j]);
+      if (j > 0 && CITY_AR.test(w[j])) break;
+    }
+    // كنحيدو الخربشة فالخر: كلمات قصار بزاف ولا أرقام بوحدهم من بعد آخر كلمة معروفة
+    while (outW.length > 2 && /^[\u0600-\u06FF]$|^\d{1}$/.test(outW[outW.length - 1])) outW.pop();
+    t = outW.join(" ");
+    return /\d/.test(t) || /(?:حي|دوار|تجزئة|درب)\s/.test(t) ? t : "";
+  }
   function parseCinAddress(clean) {
     var out = { ar: "", fr: "" }, i, raw, m, k;
+    for (i = 0; i < clean.length && !out.ar; i++) if (clean[i].side === "A") out.ar = arAddrFromLine(clean[i].raw);
     for (i = 0; i < clean.length; i++) {
       raw = clean[i].raw;
       // بالفرنسية: من بعد «Adresse» حتى أول حرف عربي
-      if (!out.fr && (m = noAccents(raw).match(/ADRESSE\s*[:.;]?\s*/i))) {
+      if (!out.fr && clean[i].side !== "A" && (m = noAccents(raw).match(/(?:^|[^A-Za-z])[A-Za-z]{0,3}[Rr][Ee]?[Ss][Ss][Ee]\s*[:.;]?\s*/))) {
         var rest = raw.slice(m.index + m[0].length), cut = rest.search(AR_CH);
         if (cut >= 0) rest = rest.slice(0, cut);
         rest = trim(rest.replace(/\s+/g, " ").replace(/[|_]+/g, " "));
@@ -2928,7 +3005,7 @@
       }
       // بالعربية: من بعد «العنوان»، بلا الحروف اللاتينية
       k = raw.indexOf("العنوان");
-      if (!out.ar && k >= 0) {
+      if (!out.ar && k >= 0 && clean[i].side !== "A") {
         var ra = raw.slice(k + 7), lk = noAccents(ra).search(/ADRESSE/i);
         if (lk >= 0) ra = ra.slice(0, lk);
         ra = trim(ra.replace(/[A-Za-zÀ-ÿ:;|_]+/g, " ").replace(/\s+/g, " "));
@@ -2944,6 +3021,8 @@
     for (i = 0; i < clean.length && (!out.ar || !out.fr); i++) {
       if (clean[i].side !== "B") continue;
       raw = clean[i].raw;
+      // سطر رقم البطاقة ورقم الحالة المدنية، ولا الوالدين: ماشي عنوان
+      if (/الحالة|المدنية|بنت|الجنس/.test(raw) || /ETAT|CIVI|FILS|SEXE|\bBEN\b|\bBENT\b/.test(noAccents(raw).toUpperCase())) continue;
       var la = trim(clean[i].lat.replace(/[|_]+/g, " ").replace(/\s+/g, " ")), lu = noAccents(la).toUpperCase();
       if (!out.fr && !/<</.test(lu) && ADDR_KW_FR.test(lu) && /\d/.test(lu) && la.replace(/[^A-Za-z]/g, "").length >= 6) {
         out.fr = trim(la.replace(/^(?:ADRESSE\s*:?\s*)/i, "").replace(/(?:\s+[a-zA-Z]{1,2})+$/, "").replace(/[^A-Za-zÀ-ÿ0-9°]+$/, ""));
@@ -3024,7 +3103,7 @@
   function scanShowRaw() {
     var box = $("scanRawBox"), pre = $("scanRaw"), L = Scan.raw || [], i, cur = "", txt = [];
     if (!box || !pre) return;
-    var lbl = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر") };
+    var lbl = { F: T("الوجه"), B: T("الظهر"), M: T("السطور اللي تحت فالظهر"), A: T("العنوان") };
     for (i = 0; i < L.length; i++) {
       var t = trim(String(L[i].text || "").replace(/[\u200e\u200f\u202a-\u202e]/g, ""));
       if (!t) continue;
