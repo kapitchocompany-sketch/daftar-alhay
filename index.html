@@ -445,7 +445,7 @@
       <div class="sechead" style="margin-top:4px">بيانات الشخص</div>
       <div class="scanbox" id="scanBox">
         <div class="scanhead">📇 عمّر من البطاقة الوطنية</div>
-        <div class="hint" style="margin:2px 0 10px">صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ.</div>
+        <div class="hint" style="margin:2px 0 10px">صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ. باش تتقرا مزيان: قرّب البطاقة حتى تعمر التصويرة، فبلاصة فيها الضو، وبلا لمعة.</div>
         <div class="scanrow">
           <div class="scanslot">
             <div class="scanimg"><img id="scanPrevF" alt=""><span aria-hidden="true">🪪</span></div>
@@ -1244,7 +1244,7 @@
     "(اختياري)": "(facultatif)",
     "تعديل": "Modifier",
     "📇 عمّر من البطاقة الوطنية": "📇 Remplir depuis la CIN",
-    "صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ.": "Photographiez le recto et le verso de la carte : l'application remplit les champs. Vérifiez-les avant d'enregistrer.",
+    "صوّر الوجه والظهر ديال البطاقة، والتطبيق كيعمر الخانات بوحدو. راجعهم قبل الحفظ. باش تتقرا مزيان: قرّب البطاقة حتى تعمر التصويرة، فبلاصة فيها الضو، وبلا لمعة.": "Photographiez le recto et le verso de la carte : l'application remplit les champs. Vérifiez-les avant d'enregistrer. Pour une bonne lecture : approchez la carte pour qu'elle remplisse la photo, avec une bonne lumière et sans reflet.",
     "الوجه": "Recto",
     "وجه البطاقة": "Recto de la carte",
     "ظهر البطاقة": "Verso de la carte",
@@ -1347,6 +1347,7 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "(قصينا البطاقة)": "(carte recadrée)",
     "تعديل العنوان": "Modifier l'adresse",
     "عمّر العنوان كيف ما مكتوب فالبطاقة الوطنية. إلا كان مسجل من قبل، غادي يبان ليك هنا وتختارو بلا ما تعاود تعمرو.": "Saisissez l'adresse telle qu'elle figure sur la CIN. Si elle est déjà enregistrée, elle apparaîtra ici et vous pourrez la choisir.",
     "مثال: حي السلام زنقة 3 رقم 12": "Ex. : Hay Salam Rue 3 N° 12",
@@ -2279,7 +2280,7 @@
   var OCR_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 
   function scanReset() {
-    Scan.F = ""; Scan.B = ""; Scan.title = ""; Scan.face = ""; Scan.faceBox = null; Scan.faceOff = false;
+    Scan.F = ""; Scan.B = ""; Scan.FullF = ""; Scan.FullB = ""; Scan.cutF = false; Scan.cutB = false; Scan.ocrF = ""; Scan.ocrB = ""; Scan.title = ""; Scan.face = ""; Scan.faceBox = null; Scan.faceOff = false; Scan.faceEdited = false;
     if ($("scanFace")) $("scanFace").style.display = "none";
     Scan.raw = [];
     if ($("scanRawBox")) { $("scanRawBox").style.display = "none"; $("scanRawBox").open = false; }
@@ -2298,16 +2299,20 @@
   function scanBtnState() { if ($("scanBtn")) $("scanBtn").disabled = Scan.busy || !(Scan.F || Scan.B); }
   function scanStatus(msg, warn) { var e = $("scanStatus"); if (!e) return; e.textContent = msg || ""; e.className = "scanstatus" + (warn ? " warn" : ""); }
 
+  function scaledUrl(img, max) {
+    var w = img.width, h = img.height, s = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement("canvas");
+    c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.92);
+  }
   function scanPrepImage(file, cb) {
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var max = 1800, w = img.width, h = img.height, s = Math.min(1, max / Math.max(w, h));
-        var c = document.createElement("canvas");
-        c.width = Math.round(w * s); c.height = Math.round(h * s);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        cb(c.toDataURL("image/jpeg", 0.92));
+        // نسخة صغيرة للقراية الأولى، ونسخة كبيرة باش نقصو منها البطاقة إلا كانت صغيرة فالتصويرة
+        cb(scaledUrl(img, 1800), scaledUrl(img, 4000));
       };
       img.onerror = function () { toast(T("ما قدرناش نقراو الصورة.")); };
       img.src = reader.result;
@@ -2316,8 +2321,9 @@
     reader.readAsDataURL(file);
   }
   function scanSetImage(side, file) {
-    scanPrepImage(file, function (u) {
-      Scan[side] = u;
+    scanPrepImage(file, function (u, full) {
+      Scan[side] = u; Scan["Full" + side] = full; Scan["cut" + side] = false; Scan["ocr" + side] = "";
+      if (side === "F") Scan.faceEdited = false;
       var im = $("scanPrev" + side);
       if (im) { im.src = u; im.parentNode.className = "scanimg has"; }
       if (side === "F") faceFromCard(u);
@@ -2328,6 +2334,40 @@
 
   // ===== صورة رب الأسرة من وجه البطاقة =====
   // فالبطاقة الوطنية الجديدة، الصورة كاينة على اليمين. كنقصوها تلقائياً، وإلا كان المتصفح كيعرف الوجوه كنستعملوه.
+  // كنقلبو على الصورة فالنص اليمين ديال البطاقة: بلوك كبير لونو مختلف على الخلفية
+  function photoBox(img) {
+    try {
+      var W = img.width, H = img.height;
+      if (W < H) return null;
+      var sc = Math.min(1, 320 / W), w = Math.round(W * sc), h = Math.round(H * sc);
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+      var d = g.getImageData(0, 0, w, h).data, x, y, i, R = [], G = [], B = [];
+      for (i = 0; i < d.length; i += 16) { R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
+      var cr = quant(R, 0.7), cg = quant(G, 0.7), cb = quant(B, 0.7);
+      var off = function (x, y) { var k = (y * w + x) * 4; return Math.abs(d[k] - cr) + Math.abs(d[k + 1] - cg) + Math.abs(d[k + 2] - cb) > 75; };
+      // أطول سلسلة ديال القيم > lim، بلا ما تلمس الحاشية (الحاشية غالبا هي الطابلة)
+      var longest = function (arr, lim) {
+        var bst = null, st = -1, j;
+        for (j = 0; j <= arr.length; j++) {
+          if (j < arr.length && arr[j] > lim) { if (st < 0) st = j; continue; }
+          if (st >= 0) { if (st > 0 && j < arr.length && (!bst || j - st > bst[1] - bst[0] + 1)) bst = [st, j - 1]; st = -1; }
+        }
+        return bst;
+      };
+      var ya = Math.round(h * 0.08), yb = Math.round(h * 0.95), cols = [], rows = [];
+      for (x = 0; x < w; x++) { var n = 0; for (y = ya; y < yb; y++) if (off(x, y)) n++; cols.push(n / (yb - ya)); }
+      var cx = longest(cols, 0.3);
+      if (!cx || cx[1] - cx[0] + 1 < w * 0.1 || cx[1] - cx[0] + 1 > w * 0.45) return null;
+      var x0 = cx[0], x1 = cx[1], xa = 0;
+      for (y = 0; y < h; y++) { var m = 0; for (x = x0; x <= x1; x++) if (off(x, y)) m++; rows.push(m / (x1 - x0 + 1)); }
+      var cy = longest(rows, 0.5);
+      if (!cy || cy[1] - cy[0] + 1 < h * 0.3) return null;
+      var y0 = cy[0], y1 = cy[1];
+      var bw = (x1 - x0 + 1) / w, bh = (y1 - y0 + 1) / h;
+      return { x: (xa + x0) / w, y: y0 / h, w: bw, h: bh };
+    } catch (e) { return null; }
+  }
   function faceGuess(w, h) {
     // فالبطاقة الجديدة الصورة على اليمين
     if (w >= h) { var gw = 0.58 * 0.75 * h / w; return { x: 0.95 - gw, y: 0.24, w: gw, h: 0.58 }; }
@@ -2364,14 +2404,14 @@
           new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 }).detect(img).then(function (fs) {
             var best = null, i;
             for (i = 0; i < (fs || []).length; i++) { var r = fs[i].boundingBox; if (!best || r.width * r.height > best.width * best.height) best = r; }
-            if (!best) { finish(faceGuess(w, h)); return; }
+            if (!best) { finish(photoBox(img) || faceGuess(w, h)); return; }
             var ph = best.height * 2.1, pw = ph * 0.75, cx = best.x + best.width / 2, cy = best.y + best.height * 0.55;
             finish({ x: (cx - pw / 2) / w, y: (cy - ph / 2) / h, w: pw / w, h: ph / h });
-          }, function () { finish(faceGuess(w, h)); });
+          }, function () { finish(photoBox(img) || faceGuess(w, h)); });
           return;
         }
       } catch (e) {}
-      finish(faceGuess(w, h));
+      finish(photoBox(img) || faceGuess(w, h));
     };
     img.src = src;
   }
@@ -2440,7 +2480,7 @@
   function faceEditSave() {
     if (!Crop) { closeSheet(); return; }
     faceCut(Scan.F, Crop.b, function (u, bb) {
-      if (u) { Scan.face = u; Scan.faceBox = bb; Scan.faceOff = false; if (form.photoFromCard) form.photo = ""; faceApply(); }
+      if (u) { Scan.face = u; Scan.faceBox = bb; Scan.faceOff = false; Scan.faceEdited = true; if (form.photoFromCard) form.photo = ""; faceApply(); }
       Crop = null; closeSheet();
     });
   }
@@ -2454,6 +2494,102 @@
     document.head.appendChild(sc);
   }
 
+  // ===== قص البطاقة من التصويرة =====
+  // كنقلبو على البلاصة اللي فيها الكتابة، وإلا كانت البطاقة صغيرة فالتصويرة كنقصوها ونكبروها قبل ما نقراوها
+  function quant(a, q) { a = a.slice().sort(function (x, y) { return x - y; }); return a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))]; }
+  function textBox(data) {
+    var ws = (data && data.words) || [], x0 = [], x1 = [], y0 = [], y1 = [], i, b, t;
+    for (i = 0; i < ws.length; i++) {
+      t = String(ws[i].text || ""); b = ws[i].bbox;
+      if (!b || (ws[i].confidence || 0) < 40 || !/[A-Za-z0-9\u0600-\u06FF<]{2,}/.test(t)) continue;
+      x0.push(b.x0); x1.push(b.x1); y0.push(b.y0); y1.push(b.y1);
+    }
+    if (x0.length < 4) return null;
+    return { x0: quant(x0, 0.03), x1: quant(x1, 0.97), y0: quant(y0, 0.03), y1: quant(y1, 0.97), n: x0.length };
+  }
+  // من البلاصة ديال الكتابة كنكبرو حتى نوصلو لحرف البطاقة: فين كيتبدل اللون ديال الخلفية
+  function cardEdges(img, tb) {
+    var W = img.width, H = img.height, sc = Math.min(1, 500 / Math.max(W, H));
+    var w = Math.max(1, Math.round(W * sc)), h = Math.max(1, Math.round(H * sc));
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+    var d = g.getImageData(0, 0, w, h).data;
+    var bx0 = Math.round(tb.x0 * sc), bx1 = Math.round(tb.x1 * sc), by0 = Math.round(tb.y0 * sc), by1 = Math.round(tb.y1 * sc);
+    var px = function (x, y) { var i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    var dist = function (q, c) { return Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) + Math.abs(q[2] - c[2]); };
+    var med = function (L) { var R = [], G = [], B = []; for (var i = 0; i < L.length; i++) { R.push(L[i][0]); G.push(L[i][1]); B.push(L[i][2]); } return [quant(R, 0.5), quant(G, 0.5), quant(B, 0.5)]; };
+    // لون الطابلة (ولا اللي ورا البطاقة): من الحواشي ديال التصويرة. لون البطاقة: من وسط الكتابة
+    var edge = [], inner = [], x, y, bd = Math.max(1, Math.round(Math.min(w, h) * 0.04));
+    for (x = 0; x < w; x += 3) for (y = 0; y < bd; y++) { edge.push(px(x, y)); edge.push(px(x, h - 1 - y)); }
+    for (y = 0; y < h; y += 3) for (x = 0; x < bd; x++) { edge.push(px(x, y)); edge.push(px(w - 1 - x, y)); }
+    for (y = by0; y < by1; y += 2) for (x = bx0; x < bx1; x += 2) inner.push(px(x, y));
+    var bg = med(edge), card = med(inner);
+    var bw = bx1 - bx0, bh = by1 - by0, t0 = by0, t1 = by1, l0 = bx0, l1 = bx1;
+    if (inner.length > 10 && dist(card, bg) > 60) {
+      var tbl = function (x, y) { return dist(px(x, y), bg) < 55; };
+      var rowCard = function (y, a, b) { var n = 0, t = 0; for (var xx = a; xx < b; xx += 2) { t++; if (tbl(xx, y)) n++; } return t && n / t < 0.75; };
+      var colCard = function (x, a, b) { var n = 0, t = 0; for (var yy = a; yy < b; yy += 2) { t++; if (tbl(x, yy)) n++; } return t && n / t < 0.75; };
+      var mw = Math.round(Math.max(bw * 1.6, w * 0.1)), mh = Math.round(Math.max(bh * 1.2, h * 0.08));
+      while (t0 > 0 && by0 - t0 < mh && rowCard(t0 - 1, bx0, bx1)) t0--;
+      while (t1 < h - 1 && t1 - by1 < mh && rowCard(t1 + 1, bx0, bx1)) t1++;
+      while (l0 > 0 && bx0 - l0 < mw && colCard(l0 - 1, t0, t1)) l0--;
+      while (l1 < w - 1 && l1 - bx1 < mw && colCard(l1 + 1, t0, t1)) l1++;
+    } else {
+      // الطابلة بحال البطاقة فاللون: كنزيدو هامش ثابت
+      l0 -= bw * 0.1; l1 += bw * 0.1; t0 -= bh * 0.15; t1 += bh * 0.15;
+    }
+    // البطاقة عرضها تقريبا 1.6 ديال الطول: إلا خرجنا على هاد الشكل كنكبرو الجيهة الناقصة
+    var cw = l1 - l0, ch = t1 - t0;
+    if (cw < ch * 1.45) { var ax = (ch * 1.58 - cw) / 2; l0 -= ax; l1 += ax; }
+    else if (cw > ch * 1.75) { var ay = (cw / 1.58 - ch) / 2; t0 -= ay; t1 += ay; }
+    return { x0: Math.max(0, Math.min(tb.x0, l0 / sc)), x1: Math.min(W, Math.max(tb.x1, l1 / sc)), y0: Math.max(0, Math.min(tb.y0, t0 / sc)), y1: Math.min(H, Math.max(tb.y1, t1 / sc)) };
+  }
+  // نسخة رمادية للقراية: كل حبر غامق (حتى الأحمر ديال الرقم) كيولي كحل، والخلفية بيضا
+  function inkUrl(c) {
+    var o = document.createElement("canvas"); o.width = c.width; o.height = c.height;
+    var g = o.getContext("2d"); g.drawImage(c, 0, 0);
+    var im = g.getImageData(0, 0, o.width, o.height), d = im.data, n = d.length, i, v, H = [], lo, hi;
+    for (i = 0; i < n; i += 4) { v = Math.min(d[i], d[i + 1], d[i + 2]); d[i] = v; if ((i & 63) === 0) H.push(v); }
+    lo = quant(H, 0.02); hi = quant(H, 0.9);
+    var k = hi > lo + 10 ? 255 / (hi - lo) : 1;
+    for (i = 0; i < n; i += 4) { v = Math.max(0, Math.min(255, (d[i] - lo) * k)); d[i] = d[i + 1] = d[i + 2] = v; }
+    g.putImageData(im, 0, 0);
+    return o.toDataURL("image/jpeg", 0.92);
+  }
+  function cardCut(side, data, cb) {
+    var small = Scan[side], full = Scan["Full" + side], tb = textBox(data);
+    if (!tb || !full || Scan["cut" + side]) { cb(false); return; }
+    var im = new Image();
+    im.onload = function () {
+      var s0 = new Image();
+      s0.onload = function () {
+        var W = s0.width, H = s0.height, bw = tb.x1 - tb.x0, bh = tb.y1 - tb.y0;
+        if (bw < 20 || bh < 20) { cb(false); return; }
+        var e = cardEdges(s0, tb);
+        // شوية ديال الهامش باش ما يتقطع حتى حرف
+        var x0 = Math.max(0, e.x0 - bw * 0.04), x1 = Math.min(W, e.x1 + bw * 0.04);
+        var y0 = Math.max(0, e.y0 - bh * 0.06), y1 = Math.min(H, e.y1 + bh * 0.06);
+        if ((x1 - x0) * (y1 - y0) > W * H * 0.45) { cb(false); return; }
+        var k = im.width / W, cw = (x1 - x0) * k, ch = (y1 - y0) * k;
+        var sc = Math.min(3, 1600 / Math.max(cw, ch));
+        var c = document.createElement("canvas");
+        c.width = Math.round(cw * sc); c.height = Math.round(ch * sc);
+        var g = c.getContext("2d");
+        g.imageSmoothingQuality = "high";
+        g.drawImage(im, x0 * k, y0 * k, cw, ch, 0, 0, c.width, c.height);
+        var u = c.toDataURL("image/jpeg", 0.92);
+        Scan[side] = u; Scan["cut" + side] = true; Scan["ocr" + side] = inkUrl(c);
+        var pv = $("scanPrev" + side);
+        if (pv) pv.src = u;
+        if (side === "F" && !Scan.faceEdited) faceFromCard(u);
+        cb(true);
+      };
+      s0.onerror = function () { cb(false); };
+      s0.src = small;
+    };
+    im.onerror = function () { cb(false); };
+    im.src = full;
+  }
   function scanRead() {
     if (Scan.busy || !(Scan.F || Scan.B)) return;
     Scan.busy = true; scanBtnState();
@@ -2486,7 +2622,21 @@
             }
             cur = sides[i++];
             scanStatus(T("كيقرا ") + label[cur] + "…");
-            w.recognize(Scan[cur]).then(function (r) {
+            var side = cur;
+            w.recognize(Scan[side]).then(function (r0) {
+              // إلا كانت البطاقة صغيرة فالتصويرة: كنقصوها ونعاودو القراية
+              return new Promise(function (ok) {
+                cardCut(side, r0 && r0.data, function (cut) {
+                  if (!cut) { ok(r0); return; }
+                  scanStatus(T("كيقرا ") + label[side] + "… " + T("(قصينا البطاقة)"));
+                  w.recognize(Scan["ocr" + side] || Scan[side], { rotateAuto: true }).then(function (r1) {
+                    // القراية الأولى كتبقى من ورا الثانية، باش إلا شي حاجة ما تقراتش فالثانية نلقاوها
+                    var a1 = (r1 && r1.data && r1.data.lines) || [], a0 = (r0 && r0.data && r0.data.lines) || [];
+                    ok({ data: { lines: a1.concat(a0) } });
+                  }, function () { ok(r0); });
+                });
+              });
+            }).then(function (r) {
               var ls = (r && r.data && r.data.lines) || [], k;
               for (k = 0; k < ls.length; k++) out.push({ side: cur, text: ls[k].text || "" });
               if (cur !== "B") { next(); return; }
@@ -2495,7 +2645,7 @@
               var back = function () { try { w.setParameters({ tessedit_char_whitelist: "" }).then(next, next); } catch (eP) { next(); } };
               try {
                 w.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<" }).then(function () {
-                  return w.recognize(Scan.B);
+                  return w.recognize(Scan.ocrB || Scan.B, { rotateAuto: true });
                 }).then(function (r2) {
                   var l2 = (r2 && r2.data && r2.data.lines) || [], q;
                   for (q = 0; q < l2.length; q++) mrz.push({ side: "M", text: l2[q].text || "" });
@@ -2592,6 +2742,8 @@
         var tail = comp.slice(comp.indexOf("R", mrz1) + 1), mc, best = "", cre = /([A-Z]{1,2})([0-9OQDILSZB]{5,6})(?=<|K|$)/g;
         while ((mc = cre.exec(tail))) if ((mc[2].match(/\d/g) || []).length >= 4) best = mc[1] + ocrDigits(mc[2]);
         if (best) res.mrzCin = best;
+        // الحرف الأول ديال الرقم ممكن يتقرا غلط (J ← ] ولا 7): كنخليو الأرقام ونقلبو على الحرف فالوجه
+        else if ((mc = tail.match(/<<[0-9]([^<]{1,2}?)([0-9OQDILSZB]{5,6})</)) && (ocrDigits(mc[2]).match(/\d/g) || []).length >= 5) res.mrzDigits = ocrDigits(mc[2]);
       }
       // السطر 3: الاسم العائلي<<الاسم الشخصي
       var okCh = (comp.match(/[A-Z<]/g) || []).length;
@@ -2659,6 +2811,12 @@
     res.lastFr = res.lastFr ? res.lastFr.toUpperCase() : "";
     if (res.mrzBirth && (res.birthOk || !res.birth)) res.birth = res.mrzBirth;
     if (res.mrzCin) res.cin = res.mrzCin;
+    else if (res.mrzDigits && !(res.cin && res.cin.slice(-res.mrzDigits.length) === res.mrzDigits)) {
+      for (i = 0; i < clean.length; i++) {
+        var dm2 = noAccents(clean[i].lat).toUpperCase().replace(/\s/g, "").match(new RegExp("([A-Z]{1,2})" + res.mrzDigits + "(?!\\d)"));
+        if (dm2 && !/IDMAR|<</.test(clean[i].lat.toUpperCase())) { res.cin = dm2[1] + res.mrzDigits; break; }
+      }
+    }
     if (res.cin) res.cin = cleanCin(res.cin);
     var ad = parseCinAddress(clean);
     res.addrAr = ad.ar; res.addrFr = ad.fr;
@@ -2675,6 +2833,8 @@
   // ===== العنوان من ظهر البطاقة =====
   var AR_CH = /[\u0600-\u06FF]/;
   var ADDR_LBL_FR = /^(FILS|FILLE|ET\s+DE|SEXE|N[°O]?\s*ETAT|ETAT\s+CIVIL|IDMAR|I<MAR)/;
+  var ADDR_KW_FR = /\b(?:HAY|RUE|ZANKAT|LOT|LOTISSEMENT|DOUAR|DERB|BLOC|AV|AVENUE|BD|BOULEVARD|RES|RESIDENCE|CITE|IMM|APPT|QUARTIER|NR|N°)\b/;
+  var ADDR_KW_AR = /(?:^|\s)(?:حي|زنقة|شارع|تجزئة|تجزثة|تجزثئة|دوار|درب|بلوك|إقامة|اقامة|عمارة|رقم|ممر|زقاق)(?:\s|$)/;
   function parseCinAddress(clean) {
     var out = { ar: "", fr: "" }, i, raw, m, k;
     for (i = 0; i < clean.length; i++) {
@@ -2704,6 +2864,17 @@
         }
         if (AR_CH.test(ra)) out.ar = ra;
       }
+    }
+    // إلا ما تقراش «العنوان» ولا «Adresse»: كنقلبو فالظهر على سطر فيه كلمات ديال العنوان
+    for (i = 0; i < clean.length && (!out.ar || !out.fr); i++) {
+      if (clean[i].side !== "B") continue;
+      raw = clean[i].raw;
+      var la = trim(clean[i].lat.replace(/[|_]+/g, " ").replace(/\s+/g, " ")), lu = noAccents(la).toUpperCase();
+      if (!out.fr && !/<</.test(lu) && ADDR_KW_FR.test(lu) && /\d/.test(lu) && la.replace(/[^A-Za-z]/g, "").length >= 6) {
+        out.fr = trim(la.replace(/^(?:ADRESSE\s*:?\s*)/i, "").replace(/(?:\s+[a-zA-Z]{1,2})+$/, "").replace(/[^A-Za-zÀ-ÿ0-9°]+$/, ""));
+      }
+      var aa = trim(raw.replace(/[A-Za-zÀ-ÿ:;|_<]+/g, " ").replace(/\s+/g, " ").replace(/^العنوان\s*/, ""));
+      if (!out.ar && ADDR_KW_AR.test(aa) && (/\d/.test(aa) || /(?:حي|دوار|تجزئة|درب)\s/.test(aa))) out.ar = aa;
     }
     return out;
   }
