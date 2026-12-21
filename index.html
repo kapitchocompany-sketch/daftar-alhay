@@ -1347,6 +1347,11 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "تعديل العنوان": "Modifier l'adresse",
+    "عمّر العنوان كيف ما مكتوب فالبطاقة الوطنية. إلا كان مسجل من قبل، غادي يبان ليك هنا وتختارو بلا ما تعاود تعمرو.": "Saisissez l'adresse telle qu'elle figure sur la CIN. Si elle est déjà enregistrée, elle apparaîtra ici et vous pourrez la choisir.",
+    "مثال: حي السلام زنقة 3 رقم 12": "Ex. : Hay Salam Rue 3 N° 12",
+    "عمّر العنوان.": "Saisissez l'adresse.",
+    "صحح العنوان إلا كان فيه غلط.": "Corrigez l'adresse si elle contient une erreur.",
     "السطور اللي تحت فالظهر": "lignes du bas du verso",
     "شوف النص اللي تقرا من البطاقة": "Voir le texte lu sur la carte",
     "العنوان": "Adresse",
@@ -1618,7 +1623,7 @@
   }
 
   /* ---------- مساعدات البيانات ---------- */
-  function streetName(a) { return pick(a.zokka, zokkaFr(a)) || T("بلا زنقة"); }
+  function streetName(a) { return pick(a.zokka, zokkaFr(a)) || pick(a.hay, hayFr(a)) || T("بلا زنقة"); }
   function darNum(a) { var n = parseInt(String(a.dar || "").replace(/[^\d]/g, ""), 10); return isNaN(n) ? 99999 : n; }
   function addrById(id) {
     var i;
@@ -1664,7 +1669,20 @@
     }
     return out;
   }
+  // العنوان كامل كيف ما تكتب (ولا مبني من الأجزاء فالعناوين القديمة)
+  function addrFullAr(a) {
+    if (!a) return "";
+    if (trim(a.full)) return trim(a.full);
+    var b = [];
+    if (trim(a.hay)) b.push(trim(a.hay));
+    if (trim(a.zokka)) b.push(trim(a.zokka));
+    if (trim(a.dar)) b.push("رقم " + trim(a.dar));
+    if (trim(a.apt)) b.push("شقة " + trim(a.apt));
+    return b.join(" ");
+  }
+  function addrFullFr(a) { return a ? (trim(a.addr_fr) || addrFrBuilt(a)) : ""; }
   function addrLine(a) {
+    if (a && (trim(a.full) || (FRM && trim(a.addr_fr)))) return pick(addrFullAr(a), addrFullFr(a));
     var bits = [], hy = pick(a.hay, hayFr(a));
     if (hy) bits.push(hy);
     bits.push(streetName(a));
@@ -1720,10 +1738,11 @@
   }
   function addrPartsRows(a) {
     if (!a) return "";
-    return kvBi(T("البلد"), "المغرب", "Maroc") + kvBi(T("الجهة"), REGIONS[regionKey()][0], REGIONS[regionKey()][1]) + prefRow() + communeRow() + cityRow() + kvBi(T("الحي"), trim(a.hay), hayFr(a)) + kvBi(T("الزنقة"), trim(a.zokka), zokkaFr(a)) + kvBi(T("رقم الدار"), darAr(a), darFr(a));
+    return kvBi(T("البلد"), "المغرب", "Maroc") + kvBi(T("الجهة"), REGIONS[regionKey()][0], REGIONS[regionKey()][1]) + prefRow() + communeRow() + cityRow() + kvBi(T("العنوان"), addrFullAr(a), addrFullFr(a));
   }
   function addrFrRow(a, pid) {
-    if (!a || !FRM) return "";
+    // العنوان بالفرنسية كيبان دابا فسطر «العنوان»
+    if (!a || !FRM || true) return "";
     if (a.addr_fr) return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v">' + ltr(a.addr_fr) +
       ' <button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">' + T("تعديل") + "</button></span></div>";
     return '<div class="kv"><span class="k">' + T("العنوان بالفرنسية") + '</span><span class="v"><button type="button" class="linkbtn" data-act="person-addr-fr" data-id="' + a.id + '" data-pid="' + pid + '">+ ' + T("زيد العنوان بالفرنسية") + "</button></span></div>";
@@ -1918,7 +1937,7 @@
     return has(s.toLowerCase(), q);
   }
   function matchAddr(a, q) {
-    var s = [a.hay, a.zokka, a.dar, a.apt, a.addr_fr, zokkaFr(a), hayFr(a)].join(" ");
+    var s = [a.full, a.hay, a.zokka, a.dar, a.apt, a.addr_fr, zokkaFr(a), hayFr(a)].join(" ");
     return has(s.toLowerCase(), q);
   }
 
@@ -2034,6 +2053,26 @@
   }
 
   /* ---------- استمارة الشخص: عنوان ← أسرة ← شخص ---------- */
+  function normAddr(x, fr) {
+    return noAccents(latinDigits(dropCity(trim(String(x || "")).replace(/\s+/g, " "), fr))).toLowerCase()
+      .replace(/\b(n°?|nr|no|num)\b/g, "").replace(/(^|\s)(رقم|الرقم|دار)(?=\s|$)/g, " ").replace(/[^a-z0-9\u0600-\u06ff]/g, "");
+  }
+  function findAddrMatchesText(text, fr) {
+    var out = [], t = trim(text), i, a;
+    if (!t) return out;
+    var n = normAddr(t, fr), p = fr ? splitAddrFr(t) : splitAddrAr(t);
+    var nn = function (x) { return normAddr(x, fr); };
+    for (i = 0; i < state.addresses.length; i++) {
+      a = state.addresses[i];
+      var same = n && nn(fr ? addrFullFr(a) : addrFullAr(a)) === n;
+      if (!same && p.dar && trim(a.dar) === p.dar && nn(a.apt) === nn(p.apt)) {
+        var z = fr ? zokkaFr(a) : a.zokka, h = fr ? hayFr(a) : a.hay;
+        same = p.zokka ? nn(z) === nn(p.zokka) : (p.hay ? nn(h) === nn(p.hay) : false);
+      }
+      if (same) out.push(a);
+    }
+    return out;
+  }
   function findAddrMatches(zokka, dar, apt) {
     var out = [], d = trim(dar), z = trim(zokka).toLowerCase(), ap = trim(apt).toLowerCase(), i, a;
     if (!d) return out;
@@ -2143,24 +2182,13 @@
 
     box.innerHTML =
       T('<div class="sechead" style="margin-top:4px">العنوان</div>') +
-      T('<div class="banner">عمّر الزنقة، رقم الدار ورقم الشقة. إلا كان العنوان مسجل من قبل، غادي يبان ليك هنا وكتختارو بلا ما تعاود تعمرو.</div>') +
-      '<div class="ar-only">' + T('<div class="field"><label for="aZokka">الشارع أو الزنقة</label><input id="aZokka" type="text" placeholder="مثال: زنقة 3"></div>') + "</div>" +
-      '<div class="fr-only"><div class="field"><label for="aZokkaFr">' + T("الزنقة بالفرنسية") + '</label><input id="aZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Rue 3"></div></div>' +
-      '<div class="row">' +
-        T('<div class="field"><label for="aDar">رقم الدار</label><input id="aDar" type="text" inputmode="numeric" placeholder="12"></div>') +
-        T('<div class="field"><label for="aApt">رقم الشقة</label><input id="aApt" type="text" placeholder="4"></div>') +
-      "</div>" +
-      '<div class="ar-only">' + T('<div class="field"><label for="aHay">الحي</label><input id="aHay" type="text" placeholder="اسم الحي"></div>') + "</div>" +
-      '<div class="fr-only"><div class="field"><label for="aHayFr">' + T("الحي بالفرنسية") + '</label><input id="aHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Hay Salam"></div>' +
-      '<div class="field"><label for="aAddrFr">' + T("العنوان بالفرنسية") + " " + T("(اختياري)") + '</label><input id="aAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="N° 12, Rue ..., Hay ..."></div></div>' +
+      '<div class="banner">' + T("عمّر العنوان كيف ما مكتوب فالبطاقة الوطنية. إلا كان مسجل من قبل، غادي يبان ليك هنا وتختارو بلا ما تعاود تعمرو.") + "</div>" +
+      '<div class="ar-only"><div class="field"><label for="aFull">' + T("العنوان") + '</label><input id="aFull" type="text" placeholder="' + T("مثال: حي السلام زنقة 3 رقم 12") + '"></div></div>' +
+      '<div class="fr-only"><div class="field"><label for="aAddrFr">' + T("العنوان") + '</label><input id="aAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="Hay Salam Rue 3 N° 12"></div></div>' +
       '<div id="sugBox"></div>' +
       T('<div class="sechead" id="famHead" style="display:none">أسرة جديدة</div>') +
       '<div id="familyBox" style="display:none">' + familyFieldsHTML() + "</div>";
-    $("aHay").value = state.settings.hay || "";
-    if ($("aHayFr")) $("aHayFr").value = state.settings.hay_fr || "";
-    if (form.prefillZokka && $("aZokka")) $("aZokka").value = form.prefillZokka;
-    if (form.prefillDar && $("aDar")) $("aDar").value = form.prefillDar;
-    if (form.prefillApt && $("aApt")) $("aApt").value = form.prefillApt;
+    if (form.prefillZokka && $("aFull")) $("aFull").value = trim(form.prefillZokka + (form.prefillDar ? " رقم " + form.prefillDar : ""));
     updateSug();
     if (form.photo && $("fPhotoPrev")) {
       $("fPhotoPrev").src = form.photo;
@@ -2172,10 +2200,8 @@
   function updateSug() {
     var sb = $("sugBox"), fb = $("familyBox");
     if (!sb || !fb) return;
-    var z = FRM ? ($("aZokkaFr") ? $("aZokkaFr").value : "") : ($("aZokka") ? $("aZokka").value : "");
-    var d = $("aDar") ? $("aDar").value : "";
-    var ap = $("aApt") ? $("aApt").value : "";
-    var matches = findAddrMatches(z, d, ap);
+    var txt = FRM ? ($("aAddrFr") ? $("aAddrFr").value : "") : ($("aFull") ? $("aFull").value : "");
+    var matches = findAddrMatchesText(txt, FRM);
     if (matches.length && !form.forceNewAddr) {
       var html = T('<div class="sechead">هاد العنوان مسجل من قبل — اختارو:</div>');
       for (var i = 0; i < matches.length; i++) {
@@ -2720,6 +2746,20 @@
     x = dropCity(trim(x.replace(/\s+/g, " ")), fr);
     return fr ? titleCaseFr(x) : x;
   }
+  // كنستخرجو الحي والزنقة والرقم من العنوان الكامل، باش تبقى اللائحة مرتبة بالزنقات
+  function addrFromText(fullAr, fullFr, a) {
+    var pa = fullAr ? splitAddrAr(fullAr) : {}, pf = fullFr ? splitAddrFr(fullFr) : {};
+    a.full = fullAr;
+    a.addr_fr = fullFr;
+    a.hay = pa.hay || (fullAr ? state.settings.hay || "" : "");
+    a.zokka = pa.zokka || "";
+    a.dar = pa.dar || pf.dar || "";
+    a.apt = pa.apt || pf.apt || "";
+    a.zokka_fr = pf.zokka || "";
+    a.hay_fr = pf.hay || "";
+    a.updated_at = nowISO();
+    return a;
+  }
   function addrFrNice(a, p) {
     var city = "", w = trim(a).split(" "), last = w[w.length - 1] || "";
     if (w.length > 1 && /^[A-Za-zÀ-ÿ'\-]+$/.test(last) && dropCity(a, true) !== trim(a)) city = placeFrNice(last);
@@ -2777,21 +2817,11 @@
     }
     var addrNote = "", m0;
     if (r.addrAr || r.addrFr) {
-      var pa = r.addrAr ? splitAddrAr(r.addrAr) : {}, pf = r.addrFr ? splitAddrFr(r.addrFr) : {};
-      if (r.addrAr && !pa.zokka && !pa.hay) pa.zokka = addrRest(r.addrAr, false);
-      if (r.addrFr && !pf.zokka && !pf.hay) pf.zokka = addrRest(r.addrFr, true);
-      if (!pa.dar && (m0 = (r.addrAr || "").match(/(?:^|\s)(\d{1,5})(?:\s|$)/))) pa.dar = m0[1];
-      if (!pf.dar && (m0 = (r.addrFr || "").match(/(?:^|\s)(\d{1,5})(?:\s|$)/))) pf.dar = m0[1];
-      if ($("aDar") && !form.addressId) {
-        // عنوان جديد: كنعمرو الخانات ديالو
-        mark("aZokka", pa.zokka, true, T("العنوان"));
-        mark("aZokkaFr", pf.zokka, true, T("العنوان"));
-        mark("aDar", pa.dar || pf.dar, true, T("العنوان"));
-        mark("aApt", pa.apt || pf.apt, true, T("العنوان"));
-        mark("aHay", pa.hay, false, T("العنوان"));
-        mark("aHayFr", pf.hay, false, T("العنوان"));
-        if (r.addrFr) mark("aAddrFr", addrFrNice(r.addrFr, pf), true, T("العنوان"));
-        if (!(pa.zokka || pf.zokka || pa.dar || pf.dar || pa.hay || pf.hay) || (FRM ? !pf.zokka && !(pa.dar || pf.dar) : !pa.zokka && !(pa.dar || pf.dar))) addrNote = FRM ? (r.addrFr || r.addrAr) : (r.addrAr || r.addrFr);
+      if (($("aFull") || $("aAddrFr")) && !form.addressId) {
+        // عنوان جديد: كنعمرو العنوان كيف ما مكتوب فالبطاقة
+        mark("aFull", r.addrAr, true, T("العنوان"));
+        mark("aAddrFr", r.addrFr ? titleCaseFr(r.addrFr) : "", true, T("العنوان"));
+        if (!(FRM ? r.addrFr : r.addrAr)) addrNote = r.addrAr || r.addrFr;
         try { updateSug(); } catch (eS) {}
       } else {
         addrNote = FRM ? (r.addrFr || r.addrAr) : (r.addrAr || r.addrFr);
@@ -2814,8 +2844,7 @@
       warn = true;
     }
     if (!FRM && !r.firstAr && r.firstFr && !trim($("pFirst") ? $("pFirst").value : "x")) msg += "\n" + T("الاسم بالعربية ما تقراش، كتبو بيدك.");
-    var cardAddr = FRM ? (r.addrFr || r.addrAr) : (r.addrAr || r.addrFr);
-    if (addrNote || cardAddr) msg += "\n" + T("العنوان فالبطاقة: ") + (addrNote || cardAddr);
+    if (addrNote) msg += "\n" + T("العنوان فالبطاقة: ") + addrNote;
     var miss = [], has2 = function (id) { var e = $(id); return !!(e && trim(e.value)); };
     if (!(FRM ? has2("pFirstFr") && has2("pLastFr") : has2("pFirst") && has2("pLast"))) miss.push(T("السمية"));
     if (!has2("pCin")) miss.push(T("رقم البطاقة"));
@@ -2923,15 +2952,12 @@
     var addr = form.addressId ? addrById(form.addressId) : null;
     var createdAddr = false;
     if (!addr) {
-      var zokka = $("aZokka") ? trim($("aZokka").value) : "";
-      var zokkaFrIn = $("aZokkaFr") ? trim($("aZokkaFr").value).replace(/\s+/g, " ") : "";
-      var dar = $("aDar") ? trim($("aDar").value) : "";
-      var apt = $("aApt") ? trim($("aApt").value) : "";
-      var hay = $("aHay") ? trim($("aHay").value) : "";
-      if (!dar && !(FRM ? zokkaFrIn : zokka)) { flagField(FRM ? "aZokkaFr" : "aZokka", T("عمّر الشارع أو الزنقة ورقم الدار.")); return; }
-      var matches = findAddrMatches(FRM ? zokkaFrIn : zokka, dar, apt);
+      var fullAr = $("aFull") ? trim($("aFull").value).replace(/\s+/g, " ") : "";
+      var fullFr = $("aAddrFr") ? trim($("aAddrFr").value).replace(/\s+/g, " ") : "";
+      if (!(FRM ? fullFr : fullAr)) { flagField(FRM ? "aAddrFr" : "aFull", T("عمّر العنوان.")); return; }
+      var matches = findAddrMatchesText(FRM ? fullFr : fullAr, FRM);
       if (matches.length && !form.forceNewAddr) { toast(T("هاد العنوان كاين. اختارو من اللائحة فوق.")); return; }
-      addr = { id: uid(), hay: hay || state.settings.hay || "", zokka: zokka, dar: dar, apt: apt, addr_fr: $("aAddrFr") ? trim($("aAddrFr").value).replace(/\s+/g, " ") : "", zokka_fr: $("aZokkaFr") ? trim($("aZokkaFr").value).replace(/\s+/g, " ") : "", hay_fr: $("aHayFr") ? trim($("aHayFr").value).replace(/\s+/g, " ") : "", created_at: nowISO(), updated_at: nowISO() };
+      addr = addrFromText(fullAr, fullFr, { id: uid(), created_at: nowISO() });
       state.addresses.push(addr);
       createdAddr = true;
     }
@@ -3066,8 +3092,8 @@
       rows = T('<div class="hint">مازال ما كاين حتى أسرة فهاد الدار.</div>');
     }
     openSheet(
-      T("<h3>دار ") + esc(a.dar || "—") + (a.apt ? T(" · شقة ") + esc(a.apt) : "") + " · " + esc(streetName(a)) + "</h3>" +
-      '<div class="sub">' + esc(pick(a.hay, hayFr(a))) + (pick(a.hay, hayFr(a)) ? " · " : "") + famWord(fams.length) + " · " + peopleWord(personsOfAddress(id).length) + "</div>" +
+      "<h3>" + esc(addrLine(a)) + "</h3>" +
+      '<div class="sub">' + famWord(fams.length) + " · " + peopleWord(personsOfAddress(id).length) + "</div>" +
       addrPartsRows(a) + '<div style="height:10px"></div>' +
       rows +
       '<div class="sheet-actions" style="margin-top:14px">' +
@@ -3220,14 +3246,9 @@
     if (!a) return;
     addrEditReturn = pid || null;
     openSheet(
-      T("<h3>تعديل العنوان</h3><div class=\"sub\">صحح الزنقة، رقم الدار ولا الشقة إلا كان فيهم غلط.</div>") +
-      '<div class="ar-only">' + T('<div class="field"><label for="eHay">الحي</label><input id="eHay" type="text" value="') + esc(a.hay || "") + '"></div>' +
-      T('<div class="field"><label for="eZokka">الشارع أو الزنقة</label><input id="eZokka" type="text" value="') + esc(a.zokka || "") + '"></div></div>' +
-      '<div class="fr-only"><div class="field"><label for="eHayFr">' + T("الحي بالفرنسية") + '</label><input id="eHayFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.hay_fr || "") + '" placeholder="' + esc(hayFr({ hay: a.hay }) || "Hay Salam") + '"></div>' +
-      '<div class="field"><label for="eZokkaFr">' + T("الزنقة بالفرنسية") + '</label><input id="eZokkaFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(a.zokka_fr || "") + '" placeholder="' + esc(autoZokkaFr(a.zokka) || "Rue 3") + '"></div></div>' +
-      T('<div class="row"><div class="field"><label for="eDar">رقم الدار</label><input id="eDar" type="text" value="') + esc(a.dar || "") + '"></div>' +
-      T('<div class="field"><label for="eApt">رقم الشقة</label><input id="eApt" type="text" value="') + esc(a.apt || "") + '"></div></div>' +
-      '<div class="fr-only"><div class="field"><label for="eAddrFr">' + T("العنوان بالفرنسية") + '</label><input id="eAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(addrFrHint(a)) + '" value="' + esc(a.addr_fr || "") + '"></div>' +
+      "<h3>" + T("تعديل العنوان") + '</h3><div class="sub">' + T("صحح العنوان إلا كان فيه غلط.") + "</div>" +
+      '<div class="ar-only"><div class="field"><label for="eFull">' + T("العنوان") + '</label><input id="eFull" type="text" value="' + esc(addrFullAr(a)) + '"></div></div>' +
+      '<div class="fr-only"><div class="field"><label for="eAddrFr">' + T("العنوان") + '</label><input id="eAddrFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="' + esc(addrFrHint(a)) + '" value="' + esc(a.addr_fr || "") + '"></div>' +
       '<div class="hint" style="margin:-6px 2px 14px">' + T("كيتستعمل فالشهادة بالفرنسية، ومشترك بين كاع اللي ساكنين فهاد الدار.") + "</div></div>" +
       '<div class="sheet-actions"><button class="btn-primary" data-act="addr-edit-save" data-id="' + id + T('">حفظ</button>') +
       '<button class="btn-line" data-act="addr-edit-cancel" data-id="' + id + T('">إلغاء</button></div>')
@@ -3576,6 +3597,7 @@
   }
 
   function addrLineAr(a) {
+    if (a && trim(a.full)) return trim(a.full);
     var bits = [];
     if (a.hay) bits.push(a.hay);
     bits.push(trim(a.zokka) || "بلا زنقة");
@@ -4509,13 +4531,13 @@
   function saveAddressEdit(id) {
     var a = addrById(id);
     if (!a) return;
-    a.hay = trim($("eHay").value);
-    if ($("eHayFr")) a.hay_fr = trim($("eHayFr").value).replace(/\s+/g, " ");
-    a.zokka = trim($("eZokka").value);
-    a.dar = trim($("eDar").value);
-    a.apt = trim($("eApt").value);
-    if ($("eAddrFr")) a.addr_fr = trim($("eAddrFr").value).replace(/\s+/g, " ");
-    if ($("eZokkaFr")) a.zokka_fr = trim($("eZokkaFr").value).replace(/\s+/g, " ");
+    var nAr = $("eFull") ? trim($("eFull").value).replace(/\s+/g, " ") : addrFullAr(a);
+    var nFr = $("eAddrFr") ? trim($("eAddrFr").value).replace(/\s+/g, " ") : (a.addr_fr || "");
+    if (nAr !== addrFullAr(a) || nFr !== trim(a.addr_fr || "")) {
+      var keepHay = a.hay;
+      addrFromText(nAr, nFr, a);
+      if (!nAr) { a.hay = keepHay; }
+    }
     a.updated_at = nowISO();
     storeSave();
     var back = addrEditReturn; addrEditReturn = null;
@@ -4555,7 +4577,7 @@
         renderHeadPrev();
         return;
       }
-      if (t.id === "aZokka" || t.id === "aZokkaFr" || t.id === "aDar" || t.id === "aApt" || t.id === "aHay") updateSug();
+      if (t.id === "aFull" || t.id === "aAddrFr") updateSug();
     } catch (e) { showFatal(e && e.message); }
   }
 
