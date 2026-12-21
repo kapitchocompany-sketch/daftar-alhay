@@ -194,6 +194,9 @@
   div.btn-line.file-btn{border:1px solid var(--line-2); min-height:52px; padding:13px 16px; border-radius:var(--r-sm); font-weight:700; color:var(--ink-2); background:var(--surface); width:100%}
   .photo-btns{display:flex; gap:8px}
   .kids{display:flex; flex-direction:column; gap:8px}
+  .wifebox{border:1px dashed var(--line-2); border-radius:var(--r-sm); padding:12px 12px 0; margin:-4px 0 16px}
+  .wifehd{font-size:13px; font-weight:800; color:var(--ink-2); margin-bottom:10px}
+  .addr .callbtn{align-self:center}
   .kidrow{display:flex; gap:8px; align-items:center}
   .kidrow .kidin{flex:1; min-width:0}
   .kidx{flex:none; width:44px; height:44px; border-radius:12px; border:1px solid var(--line-2); background:var(--surface); color:var(--muted); font-size:16px; cursor:pointer}
@@ -1352,6 +1355,7 @@
   };
   (function () { var k; for (k in FR11) if (FR11.hasOwnProperty(k)) FR2[k] = FR11[k]; })();
   var FR12 = {
+    "معلومات الزوجة (اختياري)": "Informations de l'épouse (facultatif)",
     "زيد ابن": "Ajouter un enfant",
     "سمية الابن ولا البنت": "Prénom de l'enfant",
     "حيّد": "Retirer",
@@ -2029,6 +2033,7 @@
             '<div class="meta">' + (a.apt ? T("شقة ") + esc(a.apt) + " · " : "") + (fams2.length ? famWord(fams2.length) + " · " + peopleWord(personsOfAddress(a.id).length) : T("دار خاوية")) + "</div>" +
             (sub ? '<div class="people">' + sub + "</div>" : "") +
           "</div>" +
+          addrCall(a, fams2) +
           (fams2[0] && fams2[0].photo ? '<img class="thumb" src="' + fams2[0].photo + '" alt="">' : "") +
           "</div>";
       }
@@ -2121,16 +2126,59 @@
     for (i = 0; i < ins.length; i++) if (trim(ins[i].value)) out.push(trim(ins[i].value).replace(/\s+/g, " "));
     return out.join(box.getAttribute("data-fr") ? ", " : "، ");
   }
+  // ===== معلومات الزوجة: رقم البطاقة، المهنة، تاريخ الازدياد =====
+  // كتتسجل كشخص فالأسرة (العلاقة: الزوجة)، باش تبان فالفيشة وفالشهادة
+  function wifeInfoHTML(pre, w) {
+    w = w || {};
+    return '<div class="wifebox"><div class="wifehd">' + T("معلومات الزوجة (اختياري)") + "</div>" +
+      '<div class="field"><label for="' + pre + 'WifeCin">' + T("رقم البطاقة الوطنية") + '</label><input id="' + pre + 'WifeCin" type="text" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="JB123456" value="' + esc(w.cin || "") + '"></div>' +
+      '<div class="field"><label for="' + pre + 'WifeMihna">' + T("المهنة") + '</label><input id="' + pre + 'WifeMihna" type="text"' + (FRM ? ' dir="ltr"' : "") + ' value="' + esc((FRM ? w.mihna_fr : w.mihna) || "") + '"></div>' +
+      '<div class="field"><label for="' + pre + 'WifeBirth">' + T("تاريخ الازدياد") + '</label><input id="' + pre + 'WifeBirth" type="date" value="' + esc(w.birth || "") + '"></div>' +
+      "</div>";
+  }
+  function wifePerson(fam) {
+    var ps = fam ? personsOfFamily(fam.id) : [], i;
+    for (i = 0; i < ps.length; i++) if (ps[i].rel === "الزوجة") return ps[i];
+    return null;
+  }
+  function splitName(full, frOrder) {
+    var w = trim(full).replace(/\s+/g, " ").split(" ");
+    if (!w[0]) return { first: "", last: "" };
+    if (w.length === 1) return { first: w[0], last: "" };
+    // بالفرنسية: «ALAOUI Fatima» = العائلي من بعد الشخصي؛ بالعربية: «فاطمة العلوي»
+    if (frOrder) return { last: w[0].toUpperCase(), first: w.slice(1).join(" ") };
+    return { first: w[0], last: w.slice(1).join(" ") };
+  }
+  // كتسجل ولا كتعدل الزوجة كشخص إلا تعمرات شي معلومة من الثلاثة
+  function saveWifeInfo(fam, pre) {
+    if (!fam || !$(pre + "WifeCin")) return null;
+    var cin = cleanCin($(pre + "WifeCin").value), mihna = trim($(pre + "WifeMihna").value).replace(/\s+/g, " "), birth = $(pre + "WifeBirth").value;
+    var w = wifePerson(fam);
+    if (!w && !cin && !mihna && !birth) return null;
+    if (!w) {
+      var nmA = splitName(fam.wife, false), nmF = splitName(fam.wife_fr, true);
+      if (!nmA.first && !nmF.first) return null;
+      w = { id: uid(), family_id: fam.id, first: nmA.first, last: nmA.last, first_fr: nmF.first, last_fr: nmF.last, rel: "الزوجة", created_at: nowISO() };
+      state.persons.push(w);
+    }
+    w.cin = cin;
+    w.birth = birth;
+    if (FRM) w.mihna_fr = mihna; else w.mihna = mihna;
+    w.updated_at = nowISO();
+    return w;
+  }
   function familyFieldsHTML() {
     return '<div class="ar-only">' + T('<div class="field"><label for="fHead">رب الأسرة</label>') +
         T('<input id="fHead" type="text" placeholder="سمية رب الأسرة"></div>') +
       T('<div class="field"><label for="fWife">الزوجة</label>') +
         T('<input id="fWife" type="text" placeholder="سمية الزوجة، إلا كانت"></div>') +
-      '<div class="field"><label>' + T("الأبناء") + "</label>" + kidsBox("fChildren", "", false) + "</div></div>" +
+      "</div>" +
       '<div class="fr-only">' +
       '<div class="field"><label for="fNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="fNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="AZNAG Mohamed"></div>' +
       '<div class="field"><label for="fWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="fWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" placeholder="ALAOUI Fatima"></div>' +
-      '<div class="field"><label>' + T("الأبناء بالفرنسية") + "</label>" + kidsBox("fChildrenFr", "", true) + "</div></div>" +
+      "</div>" + wifeInfoHTML("f", null) +
+      '<div class="ar-only"><div class="field"><label>' + T("الأبناء") + "</label>" + kidsBox("fChildren", "", false) + "</div></div>" +
+      '<div class="fr-only"><div class="field"><label>' + T("الأبناء بالفرنسية") + "</label>" + kidsBox("fChildrenFr", "", true) + "</div></div>" +
       '<div class="field"><label>' + T("صورة رب الأسرة (اختياري)") + '</label><div class="photo-box">' +
         '<img id="fPhotoPrev" alt="" style="display:none">' +
         '<div style="flex:1">' + photoBtns("fPhoto") +
@@ -3256,6 +3304,7 @@
     }
 
     syncFamilyFields(fam, rec, old ? pFullAr(old) : "");
+    if (createdFam && rel !== "الزوجة") saveWifeInfo(fam, "f");
     fam.updated_at = nowISO();
 
     if (addr.hay && addr.hay !== state.settings.hay) {
@@ -3372,6 +3421,19 @@
     var d = String(tel || "").replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); }).replace(/[^\d+]/g, "");
     return d.replace(/\D/g, "").length >= 3 ? d : "";
   }
+  // زر الاتصال فالكارط ديال الدار: الهاتف ديال رب الأسرة، وإلا ما كانش، أول واحد عندو هاتف
+  function addrCall(a, fams) {
+    var best = null, i, j, ps;
+    for (i = 0; i < fams.length && !best; i++) {
+      ps = personsOfFamily(fams[i].id);
+      for (j = 0; j < ps.length; j++) if (!ps[j].status && telHref(ps[j].tel) && ps[j].rel === "رب الأسرة") { best = ps[j]; break; }
+    }
+    if (!best) {
+      ps = personsOfAddress(a.id);
+      for (j = 0; j < ps.length; j++) if (!ps[j].status && telHref(ps[j].tel)) { best = ps[j]; break; }
+    }
+    return best ? callIcon(best.tel, pFull(best)) : "";
+  }
   function callIcon(tel, who) {
     var d = telHref(tel);
     if (!d) return "";
@@ -3422,10 +3484,13 @@
       T("<h3>تعديل الأسرة</h3><div class=\"sub\">رب الأسرة، الزوجة والأبناء.</div>") +
       '<div class="ar-only">' + T('<div class="field"><label for="eHead">رب الأسرة</label><input id="eHead" type="text" value="') + esc(f.head || "") + '"></div>' +
       T('<div class="field"><label for="eWife">الزوجة</label><input id="eWife" type="text" value="') + esc(f.wife || "") + '"></div>' +
-      '<div class="field"><label>' + T("الأبناء") + "</label>" + kidsBox("eChildren", f.children, false) + "</div></div>" +
-      '<div class="fr-only"><div class="field"><label for="eNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="eNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.name_fr || "") + '" placeholder="' + esc((function () { var h = famHeadPerson(f); return (h && pFullFr(h)) || "AZNAG Mohamed"; })()) + '"></div>' +
+      "</div>" + '<div class="fr-only">' +
+      '<div class="field"><label for="eNameFr">' + T("اسم الأسرة بالفرنسية") + '</label><input id="eNameFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.name_fr || "") + '" placeholder="' + esc((function () { var h = famHeadPerson(f); return (h && pFullFr(h)) || "AZNAG Mohamed"; })()) + '"></div>' +
       '<div class="hint" style="margin:-6px 2px 14px">' + T("إلا خليتيها خاوية، كياخد الاسم بالفرنسية ديال رب الأسرة.") + "</div>" +
-      '<div class="field"><label for="eWifeFr">' + T("الزوجة بالفرنسية") + '</label><input id="eWifeFr" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.wife_fr || "") + '" placeholder="' + esc(wifeFr({ id: f.id }) || "ALAOUI Fatima") + '"></div>' +
+      '<div class="field"><label for="eWifeFr0">' + T("الزوجة بالفرنسية") + '</label><input id="eWifeFr0" type="text" dir="ltr" autocorrect="off" spellcheck="false" value="' + esc(f.wife_fr || "") + '" placeholder="' + esc(wifeFr({ id: f.id }) || "ALAOUI Fatima") + '"></div></div>' +
+      wifeInfoHTML("e", wifePerson(f)) +
+      '<div class="ar-only"><div class="field"><label>' + T("الأبناء") + "</label>" + kidsBox("eChildren", f.children, false) + "</div></div>" +
+      '<div class="fr-only">' +
       '<div class="field"><label>' + T("الأبناء بالفرنسية") + "</label>" + kidsBox("eChildrenFr", f.children_fr, true) + "</div>" +
       '<div class="hint" style="margin:-6px 2px 14px">' + T("الأفراد المسجلين بالاسم بالفرنسية كيتزادو بوحدهم.") + "</div></div>" +
       '<div class="field"><label>' + T("صورة رب الأسرة") + '</label><div class="photo-box">' +
@@ -4732,10 +4797,11 @@
     if (!f) return;
     f.head = trim($("eHead").value);
     if ($("eNameFr")) f.name_fr = trim($("eNameFr").value).replace(/\s+/g, " ");
-    if ($("eWifeFr")) f.wife_fr = trim($("eWifeFr").value).replace(/\s+/g, " ");
+    if ($("eWifeFr0")) f.wife_fr = trim($("eWifeFr0").value).replace(/\s+/g, " ");
     if ($("eChildrenFr")) f.children_fr = kidsVal("eChildrenFr");
     f.wife = trim($("eWife").value);
     f.children = kidsVal("eChildren");
+    saveWifeInfo(f, "e");
     f.photo = editPhoto;
     f.updated_at = nowISO();
     storeSave();
